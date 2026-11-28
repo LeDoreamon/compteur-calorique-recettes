@@ -20,7 +20,7 @@ S.inv={frigo:frigo,placards:[],congelateur:[],epices:[]};
 const liam=(sb.RCP||[]).filter(r=>r.profile==='liam'&&r.slots&&r.slots.length);
 
 console.log('\n=== AM. Le catalogue colle a l\'inventaire ===');
-t('58 recettes visibles pour Liam (catalogue v9 du 31/10/2026, brunoise et tartiflette ajoutees)',()=>eq(liam.length,58));
+t('64 recettes visibles pour Liam (catalogue v10 du 28/11/2026 : 9 nouvelles, 3 en pause faute d\'ingredient)',()=>eq(liam.length,64));
 t('*** chaque ingredient existe dans l\'inventaire ***',()=>{
   const manque=[];
   liam.forEach(r=>(r.used||[]).forEach(u=>{
