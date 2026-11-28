@@ -408,7 +408,7 @@ body.auth-ouvert #root { display: none; }
     <a id="set-guide" href="guide.pdf" target="_blank" rel="noopener" style="display:block;box-sizing:border-box;width:100%;margin-top:10px;padding:10px;background:transparent;border:0.5px solid var(--border);border-radius:8px;color:var(--text2);font-size:13px;text-align:center;text-decoration:none;">📖 Guide d'utilisation (PDF)</a>
     <button onclick="closeSettings();deconnexion()" style="width:100%;margin-top:10px;padding:10px;background:transparent;border:0.5px solid rgba(224,92,79,.4);border-radius:8px;color:var(--red);font-size:13px;cursor:pointer;">⏻ Se déconnecter</button>
     <button onclick="closeSettings();demanderSuppressionCompte()" style="display:block;margin:14px auto 0;background:none;border:0;padding:6px 10px;color:var(--red);font-size:12px;cursor:pointer;font-family:inherit;text-decoration:underline;">Supprimer mon compte</button>
-    <div style="font-size:11px;color:var(--text3);text-align:center;margin-top:12px;opacity:.7;">Dorayaki · build 2026-11-23 11h54 · <button onclick="montrerNouveautes()" style="background:none;border:0;padding:0;color:var(--blue);font-size:11px;cursor:pointer;font-family:inherit;text-decoration:underline;">Quoi de neuf ?</button></div>
+    <div style="font-size:11px;color:var(--text3);text-align:center;margin-top:12px;opacity:.7;">Dorayaki · build 2026-11-28 20h12 · <button onclick="montrerNouveautes()" style="background:none;border:0;padding:0;color:var(--blue);font-size:11px;cursor:pointer;font-family:inherit;text-decoration:underline;">Quoi de neuf ?</button></div>
   </div>
 </div>
 
@@ -684,12 +684,13 @@ body.auth-ouvert #root { display: none; }
     <button onclick="lookupBarcode(document.getElementById('scan-code').value)" style="padding:11px 17px;background:var(--green);border:none;border-radius:9px;color:var(--bg);font-size:14px;font-weight:700;cursor:pointer;">OK</button>
   </div>
 </div>
-<script src="catalogue.js?v=2026-11-23-1154"></script>
+<script src="catalogue.js?v=2026-11-28-2012"></script>
 <script>
 // Nouveautes : a chaque build, une entree en tete (BUILD_ID = sw.js CACHE sans
 // « macros- »). Montrees une fois par appareil, a la premiere ouverture qui suit.
-const BUILD_ID='2026-11-23-1154';
+const BUILD_ID='2026-11-28-2012';
 const NOUVEAUTES=[
+  {b:'2026-11-28-2012',points:[]},
   {b:'2026-11-23-1154',points:[
     'Pas et activités : une activité récente au nom très long revient à la ligne au lieu d’élargir la fenêtre.'
   ]},
@@ -5106,6 +5107,9 @@ function _ingMorceaux(nom){
     if(seg.length===1&&/[sx]$/.test(k)&&!out[k.slice(0,-1)]&&!_ING_GENERIQUES[k.slice(0,-1)])out[k.slice(0,-1)]=2;   /* « oeufs » trouve aussi « oeuf » (2 = singulier) */
     if(seg.length===1&&_ING_SYN[k])_ING_SYN[k].forEach(function(x){out[x]=1;});
   }
+  /* le nom entier compte toujours, meme s'il commence par un petit mot (28/11/2026 : « Dés de jambon », dont
+     « dés » se lit « des » : seul « jambon » servait de repere, pris par le « Jambon de poulet » de la meme recette) */
+  if(mots.length>1&&!mots.every(function(w){return _ING_VIDES[w]||w.length<3;}))out[mots.join(' ')]=1;
   _ingMorceaux.sing=out;
   return Object.keys(out);
 }

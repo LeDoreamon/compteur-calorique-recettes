@@ -23,7 +23,7 @@ t('*** catalogue : chaque ingredient est surligne au moins une fois ***',()=>{
 });
 t('*** le nom exact de la fiche remplace la mention ***',()=>{
   const e=etapes(R('liam_v6_omelette_jambon')).map(lisible);
-  eq(e[0],"Poêler 75 g d'[allumettes de jambon] avec 50 g d'[oignons émincés], 4 min.");
+  eq(e[0],"Poêler 75 g de [des de jambon] avec 50 g d'[oignons émincés], 4 min.");   /* 28/11/2026 : allumettes de jambon epuisees, des de jambon ; le nom entier sert de repere meme s'il commence par « des » */
   eq(e[2],"À mi-cuisson, déposer 40 g de [St Morêt léger] au centre.");
 });
 t('*** aucun reste du texte d\'origine apres le nom (huile d\'olive, flocons d\'avoine, pates 21 g) ***',()=>{
