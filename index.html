@@ -408,7 +408,7 @@ body.auth-ouvert #root { display: none; }
     <a id="set-guide" href="guide.pdf" target="_blank" rel="noopener" style="display:block;box-sizing:border-box;width:100%;margin-top:10px;padding:10px;background:transparent;border:0.5px solid var(--border);border-radius:8px;color:var(--text2);font-size:13px;text-align:center;text-decoration:none;">📖 Guide d'utilisation (PDF)</a>
     <button onclick="closeSettings();deconnexion()" style="width:100%;margin-top:10px;padding:10px;background:transparent;border:0.5px solid rgba(224,92,79,.4);border-radius:8px;color:var(--red);font-size:13px;cursor:pointer;">⏻ Se déconnecter</button>
     <button onclick="closeSettings();demanderSuppressionCompte()" style="display:block;margin:14px auto 0;background:none;border:0;padding:6px 10px;color:var(--red);font-size:12px;cursor:pointer;font-family:inherit;text-decoration:underline;">Supprimer mon compte</button>
-    <div style="font-size:11px;color:var(--text3);text-align:center;margin-top:12px;opacity:.7;">Dorayaki · build 2026-11-28 20h12 · <button onclick="montrerNouveautes()" style="background:none;border:0;padding:0;color:var(--blue);font-size:11px;cursor:pointer;font-family:inherit;text-decoration:underline;">Quoi de neuf ?</button></div>
+    <div style="font-size:11px;color:var(--text3);text-align:center;margin-top:12px;opacity:.7;">Dorayaki · build 2026-11-30 17h14 · <button onclick="montrerNouveautes()" style="background:none;border:0;padding:0;color:var(--blue);font-size:11px;cursor:pointer;font-family:inherit;text-decoration:underline;">Quoi de neuf ?</button></div>
   </div>
 </div>
 
@@ -684,12 +684,15 @@ body.auth-ouvert #root { display: none; }
     <button onclick="lookupBarcode(document.getElementById('scan-code').value)" style="padding:11px 17px;background:var(--green);border:none;border-radius:9px;color:var(--bg);font-size:14px;font-weight:700;cursor:pointer;">OK</button>
   </div>
 </div>
-<script src="catalogue.js?v=2026-11-28-2012"></script>
+<script src="catalogue.js?v=2026-11-30-1714"></script>
 <script>
 // Nouveautes : a chaque build, une entree en tete (BUILD_ID = sw.js CACHE sans
 // « macros- »). Montrees une fois par appareil, a la premiere ouverture qui suit.
-const BUILD_ID='2026-11-28-2012';
+const BUILD_ID='2026-11-30-1714';
 const NOUVEAUTES=[
+  {b:'2026-11-30-1714',points:[
+    'Quand le réseau est trop faible, le badge « hors ligne » explique ce qui se passe en clair au lieu d’un message technique.'
+  ]},
   {b:'2026-11-28-2012',points:[]},
   {b:'2026-11-23-1154',points:[
     'Pas et activités : une activité récente au nom très long revient à la ligne au lieu d’élargir la fenêtre.'
@@ -3274,7 +3277,18 @@ function _applyState(d){
   /* migrations de format, en dernier : l'etat est entierement charge */
   if(!_schemaTropRecent&&_migrerSchema(d.schema))_etatCorrige=true;
 }
-function showSyncErr(){_alerte(_lastSyncErr||'Aucun détail enregistré pour le moment.\n\nDéclenche une sauvegarde (ajoute un repas) puis retape.');}
+/* Message du badge « hors ligne » en clair (30/11/2026, Liam : « Lecture — AbortError: Fetch is aborted » en captant mal).
+   Le detail technique reste dans le journal et dans « Copier le rapport ». */
+function _libErreurSynchro(m){
+  m=String(m||'');
+  var lecture=/^Lecture/.test(m),suite=lecture
+    ?'L\'appli affiche la copie enregistrée sur ce téléphone. Ce que tu saisis est gardé ici et partira vers le cloud dès que le réseau le permettra.'
+    :'Ta saisie est gardée sur ce téléphone et partira vers le cloud dès que le réseau le permettra.';
+  if(/AbortError|aborted|timeout/i.test(m))return 'Le cloud n\'a pas répondu à temps\n\nLe réseau est trop faible en ce moment. '+suite;
+  if(/Load failed|Failed to fetch|NetworkError|Network request failed|TypeError/i.test(m))return 'Pas de connexion au cloud\n\nAucun réseau en ce moment. '+suite;
+  return m;
+}
+function showSyncErr(){_alerte(_lastSyncErr?_libErreurSynchro(_lastSyncErr):'Aucun détail enregistré pour le moment.\n\nDéclenche une sauvegarde (ajoute un repas) puis retape.');}
 // Le badge existe a deux endroits : en tete de page et sur l'accueil. Un seul
 // point de rafraichissement evite qu'un des deux reste fige.
 function _majBadgesSync(){
