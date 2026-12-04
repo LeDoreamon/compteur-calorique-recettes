@@ -10724,7 +10724,7 @@ function renderPlat(){
   // Mode d'emploi, toujours visible ; en modification, ce que l'enregistrement change
   if(p.edit)h+='<div style="background:rgba(233,161,59,.08);border:0.5px solid rgba(233,161,59,.3);border-radius:10px;padding:11px 12px;margin-bottom:14px;font-size:12px;color:var(--text2);line-height:1.5;">'
     +'Corrige les ingrédients, leurs quantités ou le nombre de parts. Ton stock suit l’écart : un ingrédient ajouté ou augmenté est <strong style="color:var(--text);">retiré du stock</strong>, un ingrédient enlevé ou diminué y <strong style="color:var(--text);">revient</strong>.'
-    +(p.edit.mangees>0?' Les '+_libParts(p.edit.mangees)+' déjà mangée'+(p.edit.mangees>1?'s':'')+' restent comptées.':'')
+    +(p.edit.mangees>0?' Ce qui est déjà mangé ('+_libParts(p.edit.mangees)+') reste compté.':'')
     +' Les repas déjà notés ne changent pas.</div>';
   else h+='<div style="background:rgba(233,161,59,.08);border:0.5px solid rgba(233,161,59,.3);border-radius:10px;padding:11px 12px;margin-bottom:14px;font-size:12px;color:var(--text2);line-height:1.5;">'
     +'<div style="color:var(--gold);font-weight:600;margin-bottom:4px;">Comment ça marche</div>'
