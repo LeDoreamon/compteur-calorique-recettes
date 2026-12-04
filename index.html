@@ -408,7 +408,7 @@ body.auth-ouvert #root { display: none; }
     <a id="set-guide" href="guide.pdf" target="_blank" rel="noopener" style="display:block;box-sizing:border-box;width:100%;margin-top:10px;padding:10px;background:transparent;border:0.5px solid var(--border);border-radius:8px;color:var(--text2);font-size:13px;text-align:center;text-decoration:none;">📖 Guide d'utilisation (PDF)</a>
     <button onclick="closeSettings();deconnexion()" style="width:100%;margin-top:10px;padding:10px;background:transparent;border:0.5px solid rgba(224,92,79,.4);border-radius:8px;color:var(--red);font-size:13px;cursor:pointer;">⏻ Se déconnecter</button>
     <button onclick="closeSettings();demanderSuppressionCompte()" style="display:block;margin:14px auto 0;background:none;border:0;padding:6px 10px;color:var(--red);font-size:12px;cursor:pointer;font-family:inherit;text-decoration:underline;">Supprimer mon compte</button>
-    <div style="font-size:11px;color:var(--text3);text-align:center;margin-top:12px;opacity:.7;">Dorayaki · build 2026-12-04 13h45 · <button onclick="montrerNouveautes()" style="background:none;border:0;padding:0;color:var(--blue);font-size:11px;cursor:pointer;font-family:inherit;text-decoration:underline;">Quoi de neuf ?</button></div>
+    <div style="font-size:11px;color:var(--text3);text-align:center;margin-top:12px;opacity:.7;">Dorayaki · build 2026-12-04 14h19 · <button onclick="montrerNouveautes()" style="background:none;border:0;padding:0;color:var(--blue);font-size:11px;cursor:pointer;font-family:inherit;text-decoration:underline;">Quoi de neuf ?</button></div>
   </div>
 </div>
 
@@ -684,12 +684,15 @@ body.auth-ouvert #root { display: none; }
     <button onclick="lookupBarcode(document.getElementById('scan-code').value)" style="padding:11px 17px;background:var(--green);border:none;border-radius:9px;color:var(--bg);font-size:14px;font-weight:700;cursor:pointer;">OK</button>
   </div>
 </div>
-<script src="catalogue.js?v=2026-12-04-1345"></script>
+<script src="catalogue.js?v=2026-12-04-1419"></script>
 <script>
 // Nouveautes : a chaque build, une entree en tete (BUILD_ID = sw.js CACHE sans
 // « macros- »). Montrees une fois par appareil, a la premiere ouverture qui suit.
-const BUILD_ID='2026-12-04-1345';
+const BUILD_ID='2026-12-04-1419';
 const NOUVEAUTES=[
+  {b:'2026-12-04-1419',points:[
+    'Plats maison : un bouton ✎ à côté de la croix permet de modifier un plat (ingrédients, quantités, parts, rangement). Ton stock suit les changements et les parts déjà mangées restent comptées.'
+  ]},
   {b:'2026-12-04-1345',points:[
     'Plats maison : une petite croix permet de supprimer un plat. L’appli demande d’abord s’il faut remettre en stock les ingrédients des parts restantes, puis confirme.'
   ]},
@@ -10646,6 +10649,48 @@ function ouvrirPreparerPlat(){
   renderPlat();
   ov.style.display='flex';
 }
+/* Modifier un plat maison (04/12/2026, idee de Liam : un ingredient faux obligeait a tout refaire).
+   La fenetre de preparation se rouvre remplie ; a l'enregistrement, le stock suit l'ecart de chaque ingredient
+   (plus = retire, moins ou retire = rendu) et les parts deja mangees restent comptees. Les repas deja notes gardent
+   leurs macros. Un ingredient hors stock d'un plat d'avant ce jour n'a pas ses macros : on les deduit par difference
+   (macros du plat entier moins les ingredients du stock), reparties selon le poids. */
+function _ingsPourModif(it){
+  var p=it.plat||{},ings=[],sans=[],connu={kcal:0,prot:0,gluc:0,lip:0,fib:0};
+  (Array.isArray(p.ings)?p.ings:[]).forEach(function(g){
+    if(!g||!(+g.q>0))return;
+    var a=g.id?resolveInv(g.id,g.n):findItemByName(g.n);
+    if(a&&!_estPlat(a)){
+      var o={id:a.id,name:a.name,qty:_r1(g.q)};ings.push(o);
+      var m=_platIngMacros(o);if(m){connu.kcal+=m.kcal;connu.prot+=m.prot;connu.gluc+=m.gluc;connu.lip+=m.lip;connu.fib+=(m.fib||0);}
+    }else{
+      var l={id:null,name:g.n||'Ingrédient',qty:_r1(g.q)};
+      if(g.m100&&+g.m100.kcal>=0)l.m100={kcal:+g.m100.kcal||0,prot:+g.m100.prot||0,gluc:+g.m100.gluc||0,lip:+g.m100.lip||0};
+      if(l.m100&&typeof g.m100.fib==='number')l.m100.fib=g.m100.fib;
+      if(l.m100){var m2=_platIngMacros(l);connu.kcal+=m2.kcal;connu.prot+=m2.prot;connu.gluc+=m2.gluc;connu.lip+=m2.lip;connu.fib+=(m2.fib||0);}
+      else sans.push(l);
+      ings.push(l);
+    }
+  });
+  if(sans.length){
+    var mp=it.macPiece||{},n=+p.parts||1,poids=sans.reduce(function(s,g){return s+g.qty;},0);
+    var reste=function(k){return Math.max(0,(+mp[k]||0)*n-connu[k]);};
+    var m100={kcal:Math.round(reste('kcal')/poids*100),prot:_r1(reste('prot')/poids*100),gluc:_r1(reste('gluc')/poids*100),lip:_r1(reste('lip')/poids*100)};
+    if(typeof mp.fib==='number')m100.fib=_r1(reste('fib')/poids*100);
+    sans.forEach(function(g){g.m100=Object.assign({},m100);});
+  }
+  return ings;
+}
+function modifierPlat(cat,id){
+  var it=(S.inv[cat]||[]).find(function(i){return i.id===id;});if(!it||!it.plat)return;
+  var ings=_ingsPourModif(it),anciens={};
+  ings.forEach(function(g){if(g.id)anciens[g.id]=(anciens[g.id]||0)+g.qty;});
+  var tot=Math.max(1,Math.round(+it.plat.parts||1));
+  ouvrirPreparerPlat();
+  _plat.nom=it.name||'';_plat.ings=ings;_plat.parts=tot;_plat.cat=PLAT_DLC_JOURS[cat]?cat:'frigo';
+  _plat.dlc=it.dlc||'';_plat.dessert=!!it.dessert;
+  _plat.edit={cat:cat,id:id,anciens:anciens,mangees:Math.max(0,tot-(+it.qty||0))};
+  renderPlat();
+}
 function fermerPreparerPlat(){var ov=document.getElementById('plat-overlay');if(ov)ov.style.display='none';_plat=null;}
 var _PL_LBL='font-size:10px;color:var(--text3);text-transform:uppercase;letter-spacing:.07em;display:block;margin:0 0 5px;';
 var _PL_IN='width:100%;box-sizing:border-box;padding:9px 11px;background:var(--bg);border:0.5px solid rgba(246,237,227,.12);border-radius:8px;color:var(--text);font-size:13px;outline:none;';
@@ -10674,10 +10719,14 @@ function renderPlat(){
   var _cadre=document.getElementById('plat-cadre'),_haut=(_cadre&&ov.style.display!=='none')?(_cadre.scrollTop||0):0;
   var _det=document.getElementById('plat-libre'),_detOuvert=!!(_det&&_det.open&&ov.style.display!=='none');
   h+='<div id="plat-cadre" style="background:var(--bg2);border:0.5px solid rgba(233,161,59,.35);border-radius:14px;padding:18px;width:100%;max-width:440px;max-height:92vh;overflow-y:auto;box-sizing:border-box;">';
-  h+='<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;"><div style="font-size:16px;font-weight:600;color:var(--text);">🍳 Préparer un plat</div>'
+  h+='<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;"><div style="font-size:16px;font-weight:600;color:var(--text);">'+(p.edit?'✎ Modifier le plat':'🍳 Préparer un plat')+'</div>'
     +'<button onclick="fermerPreparerPlat()" style="background:none;border:0;color:var(--text3);font-size:20px;cursor:pointer;line-height:1;">✕</button></div>';
-  // Mode d'emploi, toujours visible
-  h+='<div style="background:rgba(233,161,59,.08);border:0.5px solid rgba(233,161,59,.3);border-radius:10px;padding:11px 12px;margin-bottom:14px;font-size:12px;color:var(--text2);line-height:1.5;">'
+  // Mode d'emploi, toujours visible ; en modification, ce que l'enregistrement change
+  if(p.edit)h+='<div style="background:rgba(233,161,59,.08);border:0.5px solid rgba(233,161,59,.3);border-radius:10px;padding:11px 12px;margin-bottom:14px;font-size:12px;color:var(--text2);line-height:1.5;">'
+    +'Corrige les ingrédients, leurs quantités ou le nombre de parts. Ton stock suit l’écart : un ingrédient ajouté ou augmenté est <strong style="color:var(--text);">retiré du stock</strong>, un ingrédient enlevé ou diminué y <strong style="color:var(--text);">revient</strong>.'
+    +(p.edit.mangees>0?' Les '+_libParts(p.edit.mangees)+' déjà mangée'+(p.edit.mangees>1?'s':'')+' restent comptées.':'')
+    +' Les repas déjà notés ne changent pas.</div>';
+  else h+='<div style="background:rgba(233,161,59,.08);border:0.5px solid rgba(233,161,59,.3);border-radius:10px;padding:11px 12px;margin-bottom:14px;font-size:12px;color:var(--text2);line-height:1.5;">'
     +'<div style="color:var(--gold);font-weight:600;margin-bottom:4px;">Comment ça marche</div>'
     +'Pour un plat que tu ne manges pas en une fois : gâteau, lasagnes, chili, meal prep…'
     +'<ol style="margin:6px 0 0;padding-left:18px;">'
@@ -10722,6 +10771,7 @@ function renderPlat(){
   // Decoupage
   h+='<div style="display:flex;align-items:center;gap:10px;margin-bottom:8px;"><label for="plat-parts" style="'+_PL_LBL+'margin:0;flex:1;">Nombre de parts</label>'
     +'<input id="plat-parts" type="number" min="1" max="60" step="1" inputmode="numeric" value="'+p.parts+'" oninput="_plat.parts=Math.max(1,Math.round(+this.value||1));majResumePlat()" style="'+_PL_IN+'width:80px;text-align:center;"></div>';
+  if(p.edit&&p.edit.mangees>0)h+='<div style="font-size:11px;color:var(--text3);margin:-4px 0 8px;">Dont '+_libParts(p.edit.mangees)+' déjà mangée'+(p.edit.mangees>1?'s':'')+'.</div>';
   h+='<div id="plat-resume" style="background:var(--bg3);border-radius:10px;padding:10px 12px;margin-bottom:14px;font-size:12px;color:var(--text2);line-height:1.55;">'+_resumePlatHTML()+'</div>';
   // Rangement
   h+='<div style="'+_PL_LBL+'">Rangement</div><div style="display:flex;gap:6px;margin-bottom:10px;">'
@@ -10730,7 +10780,7 @@ function renderPlat(){
     +'</div>';
   h+='<label style="'+_PL_LBL+'">À consommer avant le</label><input id="plat-dlc" type="date" value="'+_attr(p.dlc)+'" onchange="_plat.dlc=this.value" style="'+_PL_IN+'margin-bottom:10px;">';
   h+='<label style="display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--text2);cursor:pointer;margin-bottom:16px;"><input type="checkbox" id="plat-dessert" '+(p.dessert?'checked ':'')+'onchange="_plat.dessert=this.checked" style="width:16px;height:16px;accent-color:var(--gold);"> C’est un dessert (proposé en fin de repas)</label>';
-  h+='<div style="display:flex;gap:8px;"><button onclick="creerPlat()"'+(p.occupe?' disabled':'')+' style="flex:1;padding:11px;background:var(--gold);border:0;border-radius:9px;color:#1a120b;font-size:14px;font-weight:700;cursor:pointer;">✓ Créer le plat</button>'
+  h+='<div style="display:flex;gap:8px;"><button onclick="creerPlat()"'+(p.occupe?' disabled':'')+' style="flex:1;padding:11px;background:var(--gold);border:0;border-radius:9px;color:#1a120b;font-size:14px;font-weight:700;cursor:pointer;">'+(p.edit?'✓ Enregistrer les modifications':'✓ Créer le plat')+'</button>'
     +'<button onclick="fermerPreparerPlat()" style="padding:11px 14px;background:transparent;border:0.5px solid rgba(246,237,227,.15);border-radius:9px;color:var(--text3);font-size:13px;cursor:pointer;">Annuler</button></div>';
   h+='</div>';
   ov.innerHTML=h;
@@ -10821,16 +10871,28 @@ async function creerPlat(){
   if(!p.ings.length){p.err='Ajoute au moins un ingrédient.';return renderPlat();}
   var n=Math.max(1,Math.round(+p.parts||1)),t=_platTotaux();
   if(!(t.kcal>0)){p.err='Les ingrédients n’ont pas de calories connues : vérifie leurs macros.';return renderPlat();}
+  var ed=p.edit,orig=null;
+  if(ed){
+    orig=(S.inv[ed.cat]||[]).find(function(i){return i.id===ed.id;});
+    if(!orig){p.err='Ce plat n’est plus dans ton inventaire.';return renderPlat();}
+    if(n<ed.mangees){p.err='Tu en as déjà mangé '+_libParts(ed.mangees)+' : il faut au moins '+Math.ceil(ed.mangees)+' part'+(Math.ceil(ed.mangees)>1?'s':'')+'.';return renderPlat();}
+  }
+  // Ecart de stock par article : creation = tout ; modification = nouvelle quantite moins l'ancienne
+  var ecart={};
+  p.ings.forEach(function(g){if(g.id)ecart[g.id]=(ecart[g.id]||0)+g.qty;});
+  if(ed)Object.keys(ed.anciens).forEach(function(k){ecart[k]=(ecart[k]||0)-ed.anciens[k];});
   // Plus que le stock disponible : on previent, le stock tombera a zero
-  var trop=p.ings.filter(function(g){var it=g.id&&findItem(g.id);return it&&it.qty!==null&&g.qty>it.qty+1e-9;});
+  var trop=Object.keys(ecart).filter(function(k){var it=findItem(k);return it&&it.qty!==null&&ecart[k]>it.qty+1e-9;})
+    .map(function(k){var it=findItem(k);return {name:it.name,qty:ecart[k],id:k};});
   if(trop.length){
     p.occupe=true;
-    var ok=await _confirmer('Plus que ton stock ?\n\n'+trop.map(function(g){var it=findItem(g.id);return g.name+' : '+_fmtMacG(g.qty)+' utilisé(s), '+_fmtMacG(it.qty)+' en stock';}).join('\n')+'\n\nLe stock de ces articles passera à zéro.',{ok:'Continuer'});
+    var ok=await _confirmer('Plus que ton stock ?\n\n'+trop.map(function(g){var it=findItem(g.id);return g.name+' : '+_fmtMacG(g.qty)+(ed?' de plus':' utilisé(s)')+', '+_fmtMacG(it.qty)+' en stock';}).join('\n')+'\n\nLe stock de ces articles passera à zéro.',{ok:'Continuer'});
     if(!_plat)return;p.occupe=false;
     if(!ok)return;
   }
-  // 1. Les ingredients sortent du stock
-  p.ings.forEach(function(g){var it=g.id&&findItem(g.id);if(it&&it.qty!==null)it.qty=Math.max(0,_r1(it.qty-g.qty));});
+  if(ed&&!(S.inv[ed.cat]||[]).some(function(i){return i===orig;})){p.err='Ce plat n’est plus dans ton inventaire.';return renderPlat();}
+  // 1. Les ingredients sortent du stock (en modification : seul l'ecart ; negatif = rendu)
+  Object.keys(ecart).forEach(function(k){var it=findItem(k);if(it&&it.qty!==null&&Math.abs(ecart[k])>1e-9)it.qty=Math.max(0,_r1(it.qty-ecart[k]));});
   // 2. Le plat entre dans l'inventaire, compte en parts
   var poids=t.poids>0?t.poids:0,pg=poids>0?Math.round(poids/n):0;
   var part={kcal:Math.round(t.kcal/n),prot:_r1(t.prot/n),gluc:_r1(t.gluc/n),lip:_r1(t.lip/n)};
@@ -10838,7 +10900,9 @@ async function creerPlat(){
   var it={id:'plat_'+Date.now().toString(36)+Math.random().toString(36).slice(2,5),name:nom,qty:n,unit:'parts',urgent:0,
     added:S.today,dlc:p.dlc||undefined,dlcAuto:false,macSource:'manual',macPiece:part,
     macManual:{kcal:part.kcal,prot:part.prot,gluc:part.gluc,lip:part.lip},
-    plat:{creeLe:S.today,parts:n,poidsEstime:Math.round(poids),ings:p.ings.map(function(g){var o={n:g.name,q:_r1(g.qty),u:g.id?_platUniteIng(findItem(g.id)):'g'};if(g.id)o.id=g.id;return o;})}};   /* id : pour remettre en stock a la suppression (04/12/2026) */
+    plat:{creeLe:S.today,parts:n,poidsEstime:Math.round(poids),ings:p.ings.map(function(g){var o={n:g.name,q:_r1(g.qty),u:g.id?_platUniteIng(findItem(g.id)):'g'};if(g.id)o.id=g.id;
+      else if(g.m100)o.m100=Object.assign({},g.m100);   /* macros d'un ingredient hors stock : pour modifier le plat ensuite */
+      return o;})}};   /* id : pour remettre en stock a la suppression (04/12/2026) */
   if(!it.dlc)delete it.dlc;
   if(pg>0){
     it.pieceG=pg;
@@ -10846,6 +10910,21 @@ async function creerPlat(){
     if(!t.fibInc)it.mac100.fib=_r1(t.fib/poids*100);
   }
   if(p.dessert){it.dessert=true;it.dessertQty=1;}
+  if(ed){
+    /* meme article (identifiant, date de creation, champs inconnus gardes) ; parts restantes = total moins ce qui a ete mange */
+    ['dlc','pieceG','mac100','dessert','dessertQty'].forEach(function(k){delete orig[k];});
+    ['name','dlc','dlcAuto','macSource','macPiece','macManual','pieceG','mac100','dessert','dessertQty'].forEach(function(k){if(it[k]!==undefined)orig[k]=it[k];});
+    orig.unit='parts';orig.qty=Math.max(0,Math.round((n-ed.mangees)*1000)/1000);
+    it.plat.creeLe=(orig.plat&&orig.plat.creeLe)||S.today;orig.plat=it.plat;
+    if(ed.cat!==p.cat){
+      S.inv[ed.cat]=(S.inv[ed.cat]||[]).filter(function(i){return i!==orig;});
+      if(!S.inv[p.cat])S.inv[p.cat]=[];
+      S.inv[p.cat].push(orig);
+    }
+    fermerPreparerPlat();saveState();render();
+    try{_infoToast('✎ '+nom+' modifié',_libParts(orig.qty)+' de '+part.kcal+' kcal. Ton stock a suivi les changements d’ingrédients.');}catch(e){}
+    return;
+  }
   if(!S.inv[p.cat])S.inv[p.cat]=[];
   S.inv[p.cat].push(it);
   fermerPreparerPlat();
@@ -10889,6 +10968,8 @@ function renderPlatsMaison(){
       +(d?'<span style="font-size:11px;padding:1px 6px;border-radius:4px;background:'+d.bg+';color:'+d.color+';white-space:nowrap;">'+d.label+'</span>':'')
       /* ✕ toujours visible (04/12/2026, Liam : il n'apparaissait qu'en mode Modifier, introuvable) ; supprimerPlat demande
          d'abord s'il faut remettre en stock les ingredients des parts restantes, puis confirme */
+      /* ✎ Modifier (04/12/2026, idee de Liam), a cote du ✕ */
+      +'<button onclick="event.stopPropagation();modifierPlat(\''+x.cat+'\',\''+it.id+'\')" title="Modifier ce plat" aria-label="Modifier ce plat" style="background:var(--gold-bg);border:0.5px solid rgba(233,161,59,.5);border-radius:6px;color:var(--gold);font-size:11px;cursor:pointer;padding:3px 8px;flex-shrink:0;">✎</button>'
       +'<button onclick="event.stopPropagation();supprimerPlat(\''+x.cat+'\',\''+it.id+'\')" title="Supprimer ce plat" aria-label="Supprimer ce plat" style="background:var(--red-bg);border:0.5px solid var(--red);border-radius:6px;color:var(--red);font-size:11px;cursor:pointer;padding:3px 8px;flex-shrink:0;">✕</button>'
       +'</div>';
   }).join('');

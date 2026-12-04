@@ -139,6 +139,7 @@ Toutes les suites `tN.js` sont jouées dans l'ordre numérique ; le script sort 
 | `t121.js` | Activités récentes (« Récent — touche pour remplir ») : un nom long revient à la ligne dans son bouton, largeur bornée à la fenêtre, durée collée à son unité |
 | `t122.js` | Badge « hors ligne » : délai dépassé ou absence de réseau expliqués en français (lecture ou écriture), autres erreurs inchangées, détail technique gardé dans le rapport |
 | `t123.js` | Supprimer un plat maison : ✕ visible, question « remettre en stock ? » au prorata des parts restantes (articles du stock seulement, à la pièce arrondis), confirmation ensuite, annulation sans effet, anciens plats retrouvés par nom, identifiants gardés à la création |
+| `t124.js` | Modifier un plat maison : bouton ✎ à côté du ✕, fenêtre remplie (nom, ingrédients, parts, parts déjà mangées), stock qui suit l'écart (plus = retiré, moins ou enlevé = rendu, avertissement sur l'écart seul), parts mangées gardées, refus sous les parts mangées, rangement changé, macros d'un ingrédient hors stock déduites par différence pour un ancien plat, puis enregistrées à la création. |
 | `audit.py` | Analyse statique : handlers orphelins, ids dupliqués, code mort, secrets |
 
 ## Point ouvert signalé par les tests
