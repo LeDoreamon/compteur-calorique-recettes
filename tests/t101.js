@@ -12,13 +12,10 @@ const prepa=()=>{
   S.deletedItems=[];
 };
 console.log('\n=== LXXI. Plats maison : retirer un plat ===');
-t('*** mode Modifier : un ✕ rouge sur chaque plat, comme les autres articles ***',()=>{
-  prepa();X('S.editMode=true');const h=X('renderPlatsMaison()');
-  if(!/event\.stopPropagation\(\);deleteInvItem\('frigo','pl_nuggets'\)/.test(h))throw new Error('bouton absent');
-  if(h.indexOf('Retirer ce plat')<0)throw new Error('libelle accessible');
-});
-t('hors mode Modifier : pas de bouton (rien de supprimable par megarde)',()=>{
-  prepa();X('S.editMode=false');if(/deleteInvItem/.test(X('renderPlatsMaison()')))throw new Error('bouton visible hors edition');
+t('*** un ✕ rouge sur chaque plat, en mode Modifier ou non (04/12/2026 : avant, seulement en mode Modifier) ***',()=>{
+  [true,false].forEach(m=>{prepa();X('S.editMode='+m);const h=X('renderPlatsMaison()');
+    if(!/event\.stopPropagation\(\);supprimerPlat\('frigo','pl_nuggets'\)/.test(h))throw new Error('bouton absent, mode Modifier='+m);
+    if(h.indexOf('Supprimer ce plat')<0)throw new Error('libelle accessible');});
 });
 t('*** retirer : le plat quitte la carte, les ingredients restent deduits, il passe dans « Recemment supprimes » ***',()=>{
   prepa();X("deleteInvItem('frigo','pl_nuggets')");

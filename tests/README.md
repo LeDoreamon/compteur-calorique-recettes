@@ -138,6 +138,7 @@ Toutes les suites `tN.js` sont jouées dans l'ordre numérique ; le script sort 
 | `t120.js` | Repas libre noté entre minuit et 4 h : rangé tout de suite dans aujourd'hui (marque `nuit`, dans l'état enregistré), question hier/aujourd'hui qui le déplace sans retoucher au stock, deux repas en attente sans écrasement, aucune marque pour un jour choisi ou après 4 h |
 | `t121.js` | Activités récentes (« Récent — touche pour remplir ») : un nom long revient à la ligne dans son bouton, largeur bornée à la fenêtre, durée collée à son unité |
 | `t122.js` | Badge « hors ligne » : délai dépassé ou absence de réseau expliqués en français (lecture ou écriture), autres erreurs inchangées, détail technique gardé dans le rapport |
+| `t123.js` | Supprimer un plat maison : ✕ visible, question « remettre en stock ? » au prorata des parts restantes (articles du stock seulement, à la pièce arrondis), confirmation ensuite, annulation sans effet, anciens plats retrouvés par nom, identifiants gardés à la création |
 | `audit.py` | Analyse statique : handlers orphelins, ids dupliqués, code mort, secrets |
 
 ## Point ouvert signalé par les tests
