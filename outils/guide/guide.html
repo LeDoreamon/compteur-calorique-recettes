@@ -330,7 +330,7 @@ td { padding:5px 7px; border-bottom:1px solid var(--ligne); vertical-align:top; 
         <li>le <b>nom du repas</b>, modifiable, et le moment (que tu peux encore changer) ;</li>
         <li>les <b>calories, protéines, glucides, lipides et fibres</b>, chacune modifiable ;</li>
         <li><b>Déduire de l'inventaire ?</b> : les articles proposés, avec leur quantité, à cocher ou décocher ;</li>
-        <li><b>Estimé — hors inventaire</b> : chaque aliment reconnu sur sa ligne (nom, quantité, calories). Change une quantité, le total suit. Un aliment mal reconnu (un croissant à la place d'un Paris-brest) ? Corrige son nom et touche <span class="bouton">↻</span> : l'IA recalcule <b>cette ligne seule</b>. ✕ retire la ligne.</li>
+        <li><b>Estimé — hors inventaire</b> : chaque aliment reconnu sur sa ligne (nom, quantité, calories). À la pièce, le poids supposé s'affiche (« ≈ 50 g »). Change une quantité, le total suit. Un aliment mal reconnu (un croissant à la place d'un Paris-brest) ? Corrige son nom et touche <span class="bouton">↻</span> : l'IA recalcule <b>cette ligne seule</b>. ✕ retire la ligne.</li>
       </ul>
       <p>Si l'IA a compris autre chose que ce que tu as écrit, elle te demande d'abord <b>« Est-ce bien : … ? »</b> : <span class="bouton">Oui, c'est ça</span> ou <span class="bouton">Non, je reformule</span>.</p>
       <p>Touche <span class="bouton">✓ Ajouter au tracker</span>. Le repas apparaît dans l'onglet Repas, dans la carte de son moment, et le <b>point du coach</b> s'affiche quelques secondes (5.4).</p>
@@ -370,10 +370,10 @@ td { padding:5px 7px; border-bottom:1px solid var(--ligne); vertical-align:top; 
   <p><span class="bouton">🔢 Manuel</span> ouvre l'écran de confirmation vide : nom, moment, calories et macros lues sur une étiquette ou une carte.</p>
 
   <h2><span class="n">4.7</span>Refaire un repas habituel</h2>
-  <p>En bas du menu +, tes repas les plus fréquents des 30 derniers jours (« 2 fois en 30 j »), puis les plus récents. Le <span class="bouton">+</span> l'ajoute tel quel, au même moment, et retire les mêmes ingrédients du stock.</p>
+  <p>En bas du menu +, tes repas les plus fréquents des 30 derniers jours (« 2 fois en 30 j »), puis les plus récents, seulement s'il te reste de quoi les refaire. Le <span class="bouton">+</span> l'ajoute tel quel, au même moment, et retire les mêmes ingrédients du stock.</p>
 
   <h2><span class="n">4.8</span>Après minuit : hier ou aujourd'hui ?</h2>
-  <p>Entre minuit et 4 h du matin, un repas ajouté « aujourd'hui » déclenche une question : <span class="bouton">Hier</span> ou <span class="bouton">Aujourd'hui</span>. Un en-cas à 1 h du matin compte souvent encore pour la veille.</p>
+  <p>Entre minuit et 4 h du matin, un repas ajouté « aujourd'hui » déclenche une question : <span class="bouton">Hier</span> ou <span class="bouton">Aujourd'hui</span>. Un en-cas à 1 h du matin compte souvent encore pour la veille. Sans réponse, le repas reste noté et la question revient.</p>
 </section>
 
 <!-- ============ 5 ============ -->
@@ -605,7 +605,8 @@ td { padding:5px 7px; border-bottom:1px solid var(--ligne); vertical-align:top; 
         <li>Choisis en combien de <b>parts</b> tu le découpes. Pas besoin de peser : le poids d'une part est estimé par la somme des ingrédients.</li>
         <li>Choisis le rangement (Frigo ou Congélateur) et la date limite.</li>
       </ol>
-      <p>Le plat entier rejoint ton inventaire ; il ne compte pas dans ta journée tant que tu n'en manges pas. Pour en manger : <b>+ › Mon inventaire</b>, en parts ou en grammes. Fini, il disparaît tout seul ; il n'est jamais ajouté aux courses. En mode Modifier, la ✕ rouge le retire à la main (par exemple si quelqu'un d'autre a mangé la dernière part).</p>
+      <p>Le plat entier rejoint ton inventaire ; il ne compte pas dans ta journée tant que tu n'en manges pas. Pour en manger : <b>+ › Mon inventaire</b>, en parts ou en grammes. Fini, il disparaît tout seul ; il n'est jamais ajouté aux courses.</p>
+      <p><span class="bouton">✎</span> <b>modifie</b> le plat : ton stock suit l'écart et les parts déjà mangées restent comptées. <span class="bouton">✕</span> le <b>supprime</b>, en proposant de remettre en stock les ingrédients des parts restantes.</p>
     </div>
     <figure><img src="img/31-plat-maison.png"><figcaption>Préparer un plat : le mode d'emploi est dans la fenêtre.</figcaption></figure>
   </div>
