@@ -1,5 +1,5 @@
-// build 2026-12-07 16h49
-const CACHE='macros-2026-12-07-1649';
+// build 2026-12-11 18h22
+const CACHE='macros-2026-12-11-1822';
 // Reseau d'abord, mais pas indefiniment : sur une connexion faible, la copie
 // en cache est servie au bout de DELAI_RESEAU ms. La requete continue et met
 // le cache a jour pour le lancement suivant.
