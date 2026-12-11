@@ -408,7 +408,7 @@ body.auth-ouvert #root { display: none; }
     <a id="set-guide" href="guide.pdf" target="_blank" rel="noopener" style="display:block;box-sizing:border-box;width:100%;margin-top:10px;padding:10px;background:transparent;border:0.5px solid var(--border);border-radius:8px;color:var(--text2);font-size:13px;text-align:center;text-decoration:none;">📖 Guide d'utilisation (PDF)</a>
     <button onclick="closeSettings();deconnexion()" style="width:100%;margin-top:10px;padding:10px;background:transparent;border:0.5px solid rgba(224,92,79,.4);border-radius:8px;color:var(--red);font-size:13px;cursor:pointer;">⏻ Se déconnecter</button>
     <button onclick="closeSettings();demanderSuppressionCompte()" style="display:block;margin:14px auto 0;background:none;border:0;padding:6px 10px;color:var(--red);font-size:12px;cursor:pointer;font-family:inherit;text-decoration:underline;">Supprimer mon compte</button>
-    <div style="font-size:11px;color:var(--text3);text-align:center;margin-top:12px;opacity:.7;">Dorayaki · build 2026-12-07 16h49 · <button onclick="montrerNouveautes()" style="background:none;border:0;padding:0;color:var(--blue);font-size:11px;cursor:pointer;font-family:inherit;text-decoration:underline;">Quoi de neuf ?</button></div>
+    <div style="font-size:11px;color:var(--text3);text-align:center;margin-top:12px;opacity:.7;">Dorayaki · build 2026-12-11 18h22 · <button onclick="montrerNouveautes()" style="background:none;border:0;padding:0;color:var(--blue);font-size:11px;cursor:pointer;font-family:inherit;text-decoration:underline;">Quoi de neuf ?</button></div>
   </div>
 </div>
 
@@ -684,12 +684,15 @@ body.auth-ouvert #root { display: none; }
     <button onclick="lookupBarcode(document.getElementById('scan-code').value)" style="padding:11px 17px;background:var(--green);border:none;border-radius:9px;color:var(--bg);font-size:14px;font-weight:700;cursor:pointer;">OK</button>
   </div>
 </div>
-<script src="catalogue.js?v=2026-12-07-1649"></script>
+<script src="catalogue.js?v=2026-12-11-1822"></script>
 <script>
 // Nouveautes : a chaque build, une entree en tete (BUILD_ID = sw.js CACHE sans
 // « macros- »). Montrees une fois par appareil, a la premiere ouverture qui suit.
-const BUILD_ID='2026-12-07-1649';
+const BUILD_ID='2026-12-11-1822';
 const NOUVEAUTES=[
+  {b:'2026-12-11-1822',points:[
+    'Séance du programme : une durée courte (moins de 10 min) est enregistrée telle que tu l’as tapée, avec les calories annoncées par le bouton.'
+  ]},
   {b:'2026-12-07-1649',points:[
     'La question « hier ou aujourd’hui ? » ne s’affiche plus en pleine journée après la copie d’une journée entière.'
   ]},
@@ -2655,16 +2658,24 @@ function renderProgramme(){
         +'<option value="">Choisir une séance\u2026</option>'
         +P.map(function(x){return '<option value="'+x.id+'"'+(x.id===cur?' selected':'')+'>'+x.nom+' \u00b7 ~'+kcalSeance(x,null,jour)+' kcal</option>';}).join('')
       +'</select>'
-      +'<input id="burn-prog-min" type="number" min="10" max="180" value="'+(s?s.min:'')+'" placeholder="min" oninput="renderProgrammeApercu()" style="width:62px;flex:0 0 auto;box-sizing:border-box;padding:9px 8px;background:var(--bg);border:0.5px solid rgba(246,237,227,.12);border-radius:8px;color:var(--text);font-size:13px;text-align:center;outline:none;">'
+      +'<input id="burn-prog-min" type="number" min="1" max="'+SEANCE_MIN_MAX+'" inputmode="numeric" value="'+(s?s.min:'')+'" placeholder="min" oninput="renderProgrammeApercu()" style="width:62px;flex:0 0 auto;box-sizing:border-box;padding:9px 8px;background:var(--bg);border:0.5px solid rgba(246,237,227,.12);border-radius:8px;color:var(--text);font-size:13px;text-align:center;outline:none;">'
     +'</div>'
     +'<div id="burn-prog-apercu"></div>';
   renderProgrammeApercu();
+}
+/* Duree saisie pour une seance du programme : la meme pour l'apercu du bouton et l'enregistrement (11/12/2026, video de
+   Liam : 8 min affichees « ~52 kcal », enregistrees 30 min / 196 kcal, car l'ajout ramenait toute duree hors 10-180 a celle
+   du programme). Comme une activite libre : de 1 a 300 min ; vide ou illisible = duree prevue de la seance. */
+var SEANCE_MIN_MAX=300;
+function _minSeance(s){
+  var v=Math.round(parseFloat(String((document.getElementById('burn-prog-min')||{}).value||'').replace(',','.')));
+  return (v>=1&&v<=SEANCE_MIN_MAX)?v:s.min;
 }
 function renderProgrammeApercu(){
   var a=document.getElementById('burn-prog-apercu');if(!a)return;
   var s=_programme().find(function(x){return x.id===_valSel();});
   if(!s){a.innerHTML='';return;}
-  var min=parseFloat((document.getElementById('burn-prog-min')||{}).value)||s.min,jour=_burnCurDay();
+  var min=_minSeance(s),jour=_burnCurDay();
   a.innerHTML=(s.exos?'<div style="font-size:11px;color:var(--text3);line-height:1.45;margin:7px 0 8px;">'+s.exos+'.</div>':'<div style="height:8px;"></div>')
     +'<button onclick="ajouterSeanceProgramme()" style="width:100%;padding:10px;background:rgba(233,161,59,.12);border:0.5px solid rgba(233,161,59,.45);border-radius:9px;color:var(--gold);font-size:13px;font-weight:600;cursor:pointer;">'
     +'Ajouter \u00b7 '+Math.round(min)+' min \u00b7 ~'+kcalSeance(s,min,jour)+' kcal</button>'
@@ -2752,8 +2763,7 @@ function _valSel(){var e=document.getElementById('burn-prog-sel');return e?e.val
 function ajouterSeanceProgramme(){
   var s=_programme().find(function(x){return x.id===_valSel();});
   if(!s)return;
-  var min=Math.round(parseFloat((document.getElementById('burn-prog-min')||{}).value)||s.min);
-  if(!(min>=10&&min<=180))min=s.min;
+  var min=_minSeance(s);
   _burnActs.push({name:'Séance \u2014 '+s.nom,min:min,kcal:kcalSeance(s,min,_burnCurDay())});
   var e=document.getElementById('burn-prog-sel');if(e)e.value='';
   renderProgramme();renderBurnActs();updateBurnTotals();

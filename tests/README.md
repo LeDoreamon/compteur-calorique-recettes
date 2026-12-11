@@ -141,6 +141,7 @@ Toutes les suites `tN.js` sont jouées dans l'ordre numérique ; le script sort 
 | `t123.js` | Supprimer un plat maison : ✕ visible, question « remettre en stock ? » au prorata des parts restantes (articles du stock seulement, à la pièce arrondis), confirmation ensuite, annulation sans effet, anciens plats retrouvés par nom, identifiants gardés à la création |
 | `t124.js` | Modifier un plat maison : bouton ✎ à côté du ✕, fenêtre remplie (nom, ingrédients, parts, parts déjà mangées), stock qui suit l'écart (plus = retiré, moins ou enlevé = rendu, avertissement sur l'écart seul), parts mangées gardées, refus sous les parts mangées, rangement changé, macros d'un ingrédient hors stock déduites par différence pour un ancien plat, puis enregistrées à la création. |
 | `t125.js` | Garde nocturne en plein jour : copier une journée entière ne recopie plus la marque « nuit » ; une question restée sans réponse et vue après 4 h ne dit plus « Il est tard » ni l'heure ; la nuit, rien ne change. |
+| `t126.js` | Séance du programme : la durée enregistrée est celle du bouton « Ajouter · N min · ~K kcal » (8 min restent 8 min), de 1 à 300 min ; vide, 0 ou au-delà : durée prévue, annoncée aussi par le bouton. |
 | `audit.py` | Analyse statique : handlers orphelins, ids dupliqués, code mort, secrets |
 
 ## Point ouvert signalé par les tests
