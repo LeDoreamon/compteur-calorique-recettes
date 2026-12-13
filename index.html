@@ -361,6 +361,29 @@ body.auth-ouvert #root { display: none; }
 .cm-bravo { font-size: 11.5px; color: var(--menthe); padding: 3px 0 5px; line-height: 1.4; }
 .cm-aide { font-size: 11.5px; color: var(--text3); padding: 2px 0 4px; }
 .pastille-nova{display:inline-flex;align-items:center;margin-left:6px;vertical-align:-1px;color:var(--orange);opacity:.85;}.icone-nova{display:block;}
+/* Écran de chargement du démarrage (13/12/2026) : contenu visible après 0,6 s, pixel art net */
+#chargement{position:fixed;inset:0;z-index:390;background:var(--bg);display:flex;align-items:center;justify-content:center;padding:24px 16px;box-sizing:border-box;transition:opacity .25s;}
+#chargement .chg-boite{width:100%;max-width:340px;text-align:center;animation:chgApparait .35s ease-out .6s both;}
+@keyframes chgApparait{from{opacity:0;transform:translateY(6px);}to{opacity:1;transform:none;}}
+#chg-scene{width:288px;height:176px;max-width:100%;image-rendering:pixelated;image-rendering:crisp-edges;display:block;margin:0 auto 8px;}
+.chg-legende{font-size:13px;color:var(--gold);min-height:18px;margin-bottom:14px;}
+.chg-etapes{list-style:none;margin:0 auto 14px;padding:0;display:inline-block;text-align:left;}
+.chg-etapes li{font-size:13px;color:var(--text3);padding:3px 0;display:flex;gap:8px;align-items:center;}
+.chg-etapes li.fait{color:var(--text2);}
+.chg-etapes li.fait .chg-puce{color:var(--green);}
+.chg-etapes li.encours{color:var(--text);}
+.chg-etapes li.encours .chg-puce{color:var(--gold);}
+.chg-puce{width:16px;flex:0 0 16px;text-align:center;}
+.chg-points::after{content:'';display:inline-block;width:1.2em;text-align:left;animation:chgPoints 1.2s steps(1) infinite;}
+@keyframes chgPoints{0%{content:'';}25%{content:'.';}50%{content:'..';}75%{content:'...';}}
+.chg-astuce{font-size:12px;color:var(--text2);line-height:1.5;background:var(--bg2);border:0.5px solid var(--border);border-radius:10px;padding:10px 12px;min-height:36px;}
+.chg-lent{display:none;margin-top:14px;}
+#chargement.lent .chg-lent{display:block;}
+.chg-lent-txt{font-size:12.5px;color:var(--orange);margin-bottom:9px;}
+.chg-btn{width:100%;padding:11px;background:var(--gold);border:0;border-radius:10px;color:#1a120b;font-size:14px;font-weight:700;cursor:pointer;}
+.chg-lent-note{font-size:11px;color:var(--text3);margin-top:6px;line-height:1.4;}
+@media (prefers-reduced-motion: reduce){#chargement .chg-boite{animation:chgFondu .01s linear .6s both;}.chg-points::after{animation:none;content:'…';}}
+@keyframes chgFondu{from{opacity:0;}to{opacity:1;}}
 </style>
 </head>
 <body>
@@ -408,7 +431,7 @@ body.auth-ouvert #root { display: none; }
     <a id="set-guide" href="guide.pdf" target="_blank" rel="noopener" style="display:block;box-sizing:border-box;width:100%;margin-top:10px;padding:10px;background:transparent;border:0.5px solid var(--border);border-radius:8px;color:var(--text2);font-size:13px;text-align:center;text-decoration:none;">📖 Guide d'utilisation (PDF)</a>
     <button onclick="closeSettings();deconnexion()" style="width:100%;margin-top:10px;padding:10px;background:transparent;border:0.5px solid rgba(224,92,79,.4);border-radius:8px;color:var(--red);font-size:13px;cursor:pointer;">⏻ Se déconnecter</button>
     <button onclick="closeSettings();demanderSuppressionCompte()" style="display:block;margin:14px auto 0;background:none;border:0;padding:6px 10px;color:var(--red);font-size:12px;cursor:pointer;font-family:inherit;text-decoration:underline;">Supprimer mon compte</button>
-    <div style="font-size:11px;color:var(--text3);text-align:center;margin-top:12px;opacity:.7;">Dorayaki · build 2026-12-11 18h22 · <button onclick="montrerNouveautes()" style="background:none;border:0;padding:0;color:var(--blue);font-size:11px;cursor:pointer;font-family:inherit;text-decoration:underline;">Quoi de neuf ?</button></div>
+    <div style="font-size:11px;color:var(--text3);text-align:center;margin-top:12px;opacity:.7;">Dorayaki · build 2026-12-14 00h18 · <button onclick="montrerNouveautes()" style="background:none;border:0;padding:0;color:var(--blue);font-size:11px;cursor:pointer;font-family:inherit;text-decoration:underline;">Quoi de neuf ?</button></div>
   </div>
 </div>
 
@@ -684,12 +707,16 @@ body.auth-ouvert #root { display: none; }
     <button onclick="lookupBarcode(document.getElementById('scan-code').value)" style="padding:11px 17px;background:var(--green);border:none;border-radius:9px;color:var(--bg);font-size:14px;font-weight:700;cursor:pointer;">OK</button>
   </div>
 </div>
-<script src="catalogue.js?v=2026-12-11-1822"></script>
+<script src="catalogue.js?v=2026-12-14-0018"></script>
 <script>
 // Nouveautes : a chaque build, une entree en tete (BUILD_ID = sw.js CACHE sans
 // « macros- »). Montrees une fois par appareil, a la premiere ouverture qui suit.
-const BUILD_ID='2026-12-11-1822';
+const BUILD_ID='2026-12-14-0018';
 const NOUVEAUTES=[
+  {b:'2026-12-14-0018',points:[
+    'Démarrage : l’appli attend le cloud jusqu’à 15 secondes, et un petit dorayaki cuisinier t’occupe pendant le chargement.',
+    'Si la connexion traîne, « Ouvrir sans attendre » ouvre tout de suite les données de ton téléphone.'
+  ]},
   {b:'2026-12-11-1822',points:[
     'Séance du programme : une durée courte (moins de 10 min) est enregistrée telle que tu l’as tapée, avec les calories annoncées par le bouton.'
   ]},
@@ -1145,7 +1172,8 @@ function selectProfile(n){
   render();
   document.getElementById('profile-screen').style.display='none';
   try{document.body.classList.remove('auth-ouvert');}catch(e){}
-  loadState().then(()=>{render();_verifierNouveautes();_tutoSiNouveau();_synchroCles();setTimeout(_nettoyageDonnees,4000);});
+  _ouvrirChargement();   /* couvre l'appli tant que l'état n'est pas chargé (avant : compte vide affiché) */
+  loadState().then(()=>{_fermerChargement();render();_verifierNouveautes();_tutoSiNouveau();_synchroCles();setTimeout(_nettoyageDonnees,4000);});
 }
 // ─── EDIT MODE ───────────────────────────
 function toggleEditMode(){S.editMode=!S.editMode;render();}
@@ -3303,6 +3331,7 @@ function _libErreurSynchro(m){
   var lecture=/^Lecture/.test(m),suite=lecture
     ?'L\'appli affiche la copie enregistrée sur ce téléphone. Ce que tu saisis est gardé ici et partira vers le cloud dès que le réseau le permettra.'
     :'Ta saisie est gardée sur ce téléphone et partira vers le cloud dès que le réseau le permettra.';
+  if(/sans attendre/.test(m))return 'Ouverte sans attendre le cloud\n\nTu as choisi d\'ouvrir l\'appli pendant que la connexion traînait. '+suite;
   if(/AbortError|aborted|timeout/i.test(m))return 'Le cloud n\'a pas répondu à temps\n\nLe réseau est trop faible en ce moment. '+suite;
   if(/Load failed|Failed to fetch|NetworkError|Network request failed|TypeError/i.test(m))return 'Pas de connexion au cloud\n\nAucun réseau en ce moment. '+suite;
   return m;
@@ -3796,14 +3825,232 @@ async function _saveStateNow(){
 // par defaut, revision 0) et chaque enregistrement tombait dans le conflit
 // « modifie sur un autre appareil » : rien ne partait (15/10/2026).
 function _etatReconnu(d){return !!(d&&typeof d==='object'&&(d.inv||d.dayMeals||(d.profil&&typeof d.profil==='object')||typeof d.rev==='number'));}
+/* ═══ Démarrage : 15 s au plus, écran de chargement animé (13/12/2026, validé par Liam) ═══
+   Avant : 7 s pour lire l'état, mais le renouvellement du jeton (securetoken) n'avait aucune limite, et pendant
+   l'attente l'appli s'affichait avec un compte vide (0 kcal, inventaire vide). Maintenant : un seul délai,
+   DELAI_DEMARRAGE, pour le jeton, l'état et l'activité ; un écran couvre l'appli tant que rien n'est chargé (contenu
+   visible après CHARGEMENT_VISIBLE, donc rien ne clignote sur une bonne connexion) ; à CHARGEMENT_LENT, le
+   personnage s'impatiente devant le four et « Ouvrir sans attendre » ouvre la copie du téléphone. */
+var DELAI_DEMARRAGE=15000,CHARGEMENT_VISIBLE=600,CHARGEMENT_LENT=7000;
+var _demarrage=null;   /* {ctrl, stop, couper} pendant un chargement */
+function _course(p,dem){return dem?Promise.race([p,dem.stop]):p;}
+function ouvrirSansAttendre(){if(_demarrage&&_demarrage.couper)_demarrage.couper('ouvert sans attendre');}
+var ETAPES_CHARGEMENT=['Connexion à ton compte','Récupération de tes repas','Préparation de ta journée'];
+var ASTUCES_CHARGEMENT=[
+  'Le ✎ d’un plat maison corrige ses ingrédients : ton stock suit l’écart.',
+  'Touche la courbe de poids, dans le Bilan, pour voir la pesée d’un jour.',
+  '« Refaire un repas habituel », dans le +, remet un repas fréquent en un toucher.',
+  'Jusqu’à 4 photos pour un même repas : l’IA les analyse ensemble.',
+  'Un aliment mal reconnu ? Corrige son nom et touche ↻ : l’IA recalcule cette ligne seule.',
+  'Le 👨‍🍳 Mode cuisine d’une recette garde l’écran allumé pendant que tu cuisines.',
+  'Le ⧉ à côté d’un repas le copie vers un autre jour.',
+  '« Trier par DLC », dans l’inventaire, montre tout ce qui périme bientôt.',
+  '💬 Point du coach réaffiche le dernier conseil, recalculé pour le jour affiché.',
+  'La part de chaque repas dans ta journée se règle dans « Modifier le profil ».'];
+var _chg=null;   /* {el, ctx, f, scene, astuce, lent, tInt, tLent, debut} */
+function _ouvrirChargement(){
+  _fermerChargement(true);
+  var el;try{el=document.createElement('div');}catch(e){return;}
+  el.id='chargement';el.setAttribute('aria-busy','true');
+  var loc=_copieLocaleInfo();
+  el.innerHTML='<div class="chg-boite">'
+    +'<canvas id="chg-scene" width="'+PX_L+'" height="'+PX_H+'" aria-hidden="true"></canvas>'
+    +'<div id="chg-legende" class="chg-legende"></div>'
+    +'<ul id="chg-etapes" class="chg-etapes" role="status" aria-live="polite">'+_htmlEtapesChargement(1)+'</ul>'
+    +'<div id="chg-astuce" class="chg-astuce"></div>'
+    +'<div class="chg-lent"><div class="chg-lent-txt">⏳ Connexion lente, je continue d’essayer…</div>'
+      +(loc?'<button type="button" class="chg-btn" onclick="ouvrirSansAttendre()">Ouvrir sans attendre</button>'
+        +'<div class="chg-lent-note">Avec les données de ce téléphone, enregistrées le '+loc+'.</div>'
+        :'<div class="chg-lent-note">Aucune copie sur ce téléphone : j’attends le cloud encore quelques secondes.</div>')
+    +'</div></div>';
+  try{document.body.appendChild(el);}catch(e){return;}
+  var cv=document.getElementById('chg-scene'),ctx=null;
+  try{ctx=cv&&cv.getContext?cv.getContext('2d'):null;}catch(e){ctx=null;}
+  var calme=false;try{calme=!!(window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches);}catch(e){}
+  _chg={el:el,ctx:ctx,f:0,astuce:Math.floor(Math.random()*ASTUCES_CHARGEMENT.length),lent:false,calme:calme,debut:Date.now()};
+  _tourChargement(true);
+  /* mouvement réduit : une image fixe par scène, changée toutes les 4 s */
+  _chg.tInt=setInterval(function(){_tourChargement(false);},calme?4000:125);
+  _chg.tLent=setTimeout(_chargementLent,CHARGEMENT_LENT);
+}
+function _fermerChargement(net){
+  if(!_chg)return;var c=_chg;_chg=null;
+  clearInterval(c.tInt);clearTimeout(c.tLent);
+  try{
+    if(net||!c.el.style){c.el.remove();return;}
+    c.el.style.opacity='0';setTimeout(function(){try{c.el.remove();}catch(e){}},260);
+  }catch(e){}
+}
+function _chargementLent(){
+  if(!_chg)return;_chg.lent=true;_chg.f=0;
+  try{_chg.el.classList.add('lent');}catch(e){}
+  _tourChargement(true);
+}
+/* date de la copie gardée sur ce téléphone, « 13/12 à 18h05 », ou '' */
+function _copieLocaleInfo(){
+  try{
+    var d=JSON.parse(localStorage.getItem(ACTIVE_PROFILE+'_st')||'null');
+    if(!_etatReconnu(d))return '';
+    var t=d.savedAt?new Date(d.savedAt):null;
+    if(!t||isNaN(t.getTime()))return 'à une date inconnue';
+    var p=function(n){return String(n).padStart(2,'0');};
+    return p(t.getDate())+'/'+p(t.getMonth()+1)+' à '+p(t.getHours())+'h'+p(t.getMinutes());
+  }catch(e){return '';}
+}
+function _htmlEtapesChargement(n){
+  return ETAPES_CHARGEMENT.map(function(lib,i){
+    var k=i+1,cls=k<n?'fait':(k===n?'encours':'');
+    return '<li class="'+cls+'"><span class="chg-puce">'+(k<n?'✓':(k===n?'●':'○'))+'</span><span'+(k===n?' class="chg-points"':'')+'>'+lib+'</span></li>';
+  }).join('');
+}
+function _etapeChargement(n){var u=document.getElementById('chg-etapes');if(u&&_chg)u.innerHTML=_htmlEtapesChargement(n);}
+var LEGENDES_CHG=['Je fouette la pâte','Je fais sauter les crêpes','Je coupe les carottes','Je surveille la soupe'];
+function _tourChargement(force){
+  var c=_chg;if(!c)return;
+  var SC=32,scene=c.lent?4:Math.floor(c.f/SC)%4,img=c.calme?(c.lent?6:scene*SC+10):c.f;
+  if(force||c.f%SC===0){
+    var lg=document.getElementById('chg-legende');
+    if(lg)lg.textContent=c.lent?'Le four prend son temps… et moi aussi j’attends':LEGENDES_CHG[scene]+'…';
+    var a=document.getElementById('chg-astuce');
+    if(a){if(!force)c.astuce=(c.astuce+1)%ASTUCES_CHARGEMENT.length;a.textContent='💡 '+ASTUCES_CHARGEMENT[c.astuce];}
+  }
+  if(c.ctx){try{_pxScene(c.ctx,c.lent?4:scene,img);}catch(e){}}
+  if(c.calme){c.f+=SC;}else c.f++;
+}
+/* ─── Pixel art : le petit dorayaki cuisinier (72 × 44 px, agrandi ×4, rendu net) ─── */
+var PX_L=72,PX_H=44;
+var PX={o:'#3b2314',l:'#e6a85e',b:'#c57d3b',d:'#8f5223',r:'#6b2630',R:'#c2453a',k:'#1a120b',w:'#fbf3e4',W:'#d8cdbb',
+  p:'#ef8f86',m:'#7d868e',M:'#c9d1d8',g:'#4b5157',G:'#353a3f',h:'#7a4a22',H:'#a8703c',c:'#efe3cc',z:'#f6d28c',
+  f:'#f2b13e',F:'#e3572b',y:'#ffe08a',a:'#ec8a2e',v:'#6fb26a',e:'#8fc9ef',s:'rgba(246,237,227,.55)',n:'#2a1f18'};
+var SPR_CORPS=[
+  '......oooooo......',
+  '....oolllllloo....',
+  '...ollllllllllo...',
+  '..ollbbbbbbbbbbo..',
+  '.obbbbbbbbbbbbbbo.',
+  '.obbbbbbbbbbbbbbo.',
+  '.obbbbbbbbbbbbbbo.',
+  '.oddddddddddddddo.',
+  'orrrrrrrrrrrrrrrro',
+  '.odbbbbbbbbbbbbdo.',
+  '.obbbbbbbbbbbbbbo.',
+  '..odbbbbbbbbbbdo..',
+  '...ooddddddddoo...'];
+var SPR_TOQUE=['..wwwwww..','.wwwwwwww.','wwwwwwwwww','.wwWwwWww.','..WWWWWW..'];
+var SPR_BOL=['oooooooooooo','ozzzzzzzzzzo','.occcccccco.','.occcccccco.','..occcccco..','...oooooo...'];
+var SPR_POELE=['o..........o','oggggggggggo','.oooooooooo.'];
+var SPR_MARMITE=['.oooooooooooo.','omRRRRRRRRRRmo','omggggggggggmo','omggggggggggmo','omggggggggggmo','omggggggggggmo','omggggggggggmo','.oooooooooooo.'];
+function _pxSpr(ctx,spr,x,y){
+  for(var j=0;j<spr.length;j++){var l=spr[j];for(var i=0;i<l.length;i++){var ch=l.charAt(i);if(ch!=='.'){ctx.fillStyle=PX[ch];ctx.fillRect(x+i,y+j,1,1);}}}
+}
+function _pxP(ctx,ch,x,y,w,h){ctx.fillStyle=PX[ch];ctx.fillRect(x,y,w||1,h||1);}
+function _pxLigne(ctx,ch,x0,y0,x1,y1){
+  var dx=Math.abs(x1-x0),sx=x0<x1?1:-1,dy=-Math.abs(y1-y0),sy=y0<y1?1:-1,err=dx+dy;
+  for(var n=0;n<80;n++){_pxP(ctx,ch,x0,y0);if(x0===x1&&y0===y1)break;var e2=2*err;if(e2>=dy){err+=dy;x0+=sx;}if(e2<=dx){err+=dx;y0+=sy;}}
+}
+/* o : {cx,cy,mg:[x,y],md:[x,y],yeux:dx,bouche:'sourire'|'plat'|'o',pied:levé ?,montre,goutte} */
+function _pxPerso(ctx,f,o){
+  var cx=o.cx,cy=o.cy;
+  /* jambes et pieds (le pied droit tape quand il s'impatiente) */
+  _pxP(ctx,'d',cx+5,cy+13,2,1);_pxP(ctx,'d',cx+4,cy+14,3,1);
+  if(o.pied){_pxP(ctx,'d',cx+11,cy+13,3,1);}else{_pxP(ctx,'d',cx+11,cy+13,2,1);_pxP(ctx,'d',cx+11,cy+14,3,1);}
+  _pxSpr(ctx,SPR_CORPS,cx,cy);
+  _pxSpr(ctx,SPR_TOQUE,cx+4,cy-5);
+  /* visage : yeux (clignent), joues, bouche */
+  var dx=o.yeux||0,cligne=(f%30)===29;
+  if(cligne){_pxP(ctx,'k',cx+6+dx,cy+5);_pxP(ctx,'k',cx+11+dx,cy+5);}
+  else{_pxP(ctx,'k',cx+6+dx,cy+4,1,2);_pxP(ctx,'k',cx+11+dx,cy+4,1,2);_pxP(ctx,'w',cx+6+dx,cy+4);_pxP(ctx,'w',cx+11+dx,cy+4);}
+  _pxP(ctx,'p',cx+4,cy+6);_pxP(ctx,'p',cx+13,cy+6);
+  if(o.bouche==='plat')_pxP(ctx,'k',cx+7,cy+6,4,1);
+  else if(o.bouche==='o')_pxP(ctx,'k',cx+8,cy+5,2,2);
+  else{_pxP(ctx,'k',cx+7,cy+5);_pxP(ctx,'k',cx+8,cy+6,2,1);_pxP(ctx,'k',cx+10,cy+5);}
+  if(o.goutte&&(f%16)<11){_pxP(ctx,'e',cx+16,cy+1);_pxP(ctx,'e',cx+15,cy+2,3,2);}
+  /* bras en « tuyau » et mains */
+  _pxLigne(ctx,'d',cx,cy+8,o.mg[0],o.mg[1]);_pxP(ctx,'l',o.mg[0]-1,o.mg[1],2,2);
+  _pxLigne(ctx,'d',cx+17,cy+8,o.md[0],o.md[1]);_pxP(ctx,'l',o.md[0],o.md[1],2,2);
+  if(o.montre){_pxP(ctx,'M',o.mg[0]-1,o.mg[1]+2,2,1);_pxP(ctx,'y',o.mg[0]-1,o.mg[1]+2);}
+}
+function _pxDecor(ctx,plan){
+  ctx.clearRect(0,0,PX_L,PX_H);
+  _pxP(ctx,'n',0,40,PX_L,4);                 /* sol */
+  if(plan){_pxP(ctx,'H',33,34,39,1);_pxP(ctx,'h',33,35,39,5);_pxP(ctx,'d',33,37,39,1);}   /* plan de travail */
+}
+function _pxScene(ctx,s,f){
+  var cx=16,cy=25,osc=[0,1,2,1,0,-1,-2,-1][f%8],per={cx:cx,cy:cy,mg:[14,36],md:[37,30],yeux:1,bouche:'sourire'};
+  if(s===0){          /* le fouet dans le bol */
+    _pxDecor(ctx,true);_pxSpr(ctx,SPR_BOL,37,28);
+    var wx=43+osc;_pxLigne(ctx,'g',wx,21,wx,26);_pxP(ctx,'M',wx-1,27,3,1);_pxP(ctx,'M',wx-1,28);_pxP(ctx,'M',wx+1,28);
+    if(f%8<2){_pxP(ctx,'z',40+(f%16<8?1:5),26);_pxP(ctx,'z',46-(f%16<8?0:4),25);}
+    per.md=[wx-1,22];per.bouche=f%16<8?'sourire':'o';
+  }else if(s===1){    /* la poêle et la crêpe qui saute */
+    _pxDecor(ctx,true);
+    var t=f%16,saut=t>=6&&t<=13,secoue=t===6;
+    _pxP(ctx,'G',41,33,10,1);_pxP(ctx,(f%2?'F':'f'),43,32);_pxP(ctx,(f%2?'f':'F'),46,32);_pxP(ctx,'F',49,32);
+    var py=secoue?28:29;_pxSpr(ctx,SPR_POELE,40,py);_pxP(ctx,'h',36,py,4,1);
+    if(saut){
+      var k=t-6,hauteur=[3,7,10,11,10,7,3,1][k],yC=28-hauteur;
+      if(k%3===1)_pxP(ctx,'b',44,yC-1,2,3);            /* vue de profil : elle tourne */
+      else if(k%3===2){_pxP(ctx,'b',42,yC,8,1);_pxP(ctx,'l',42,yC+1,8,1);}
+      else{_pxP(ctx,'l',42,yC,8,1);_pxP(ctx,'b',42,yC+1,8,1);}
+    }else{_pxP(ctx,'l',42,py-1,8,1);_pxP(ctx,'b',42,py,8,1);if(t<3){_pxP(ctx,'s',43,py-3);_pxP(ctx,'s',48,py-4);}}
+    per.md=[34,py];per.yeux=saut?0:1;per.bouche=saut?'o':'sourire';
+  }else if(s===2){    /* le couteau, la planche et la carotte */
+    _pxDecor(ctx,true);_pxP(ctx,'H',37,32,20,2);_pxP(ctx,'h',37,33,20,1);
+    var coupes=Math.floor(f/8)%8,ph=f%8,bas=ph===4||ph===5;
+    var gx=45+coupes;_pxP(ctx,'a',gx,30,54-gx,2);_pxP(ctx,'v',54,29,1,1);_pxP(ctx,'v',55,30,2,1);_pxP(ctx,'v',54,31,1,1);
+    for(var i=0;i<coupes;i++)_pxP(ctx,'a',38+(i%4)*2,31-(i>=4?1:0),1,1);
+    var kx=gx-1,ky=bas?24:19;_pxP(ctx,'k',kx,ky,1,3);_pxP(ctx,'M',kx,ky+3,1,5);_pxP(ctx,'W',kx+1,ky+3,1,4);
+    if(bas){_pxP(ctx,'a',kx-2,29);}
+    per.md=[kx-2,ky+1];per.yeux=1;
+  }else if(s===3){    /* la marmite, la louche et la vapeur */
+    _pxDecor(ctx,true);_pxSpr(ctx,SPR_MARMITE,39,26);
+    _pxP(ctx,(f%2?'F':'f'),38,33);_pxP(ctx,(f%2?'f':'F'),53,33);
+    var a=f*Math.PI/8,hx=45+Math.round(3*Math.cos(a)),hy=20+Math.round(Math.sin(a));
+    _pxLigne(ctx,'M',hx+1,hy,hx+2,27);_pxP(ctx,'M',hx+1,26,3,1);
+    for(var v=0;v<3;v++){var yv=24-((f+v*5)%14),xv=41+v*4+((f>>1)+v)%2;if(yv>8){_pxP(ctx,'s',xv,yv);if(yv%3===0)_pxP(ctx,'s',xv+1,yv-1);}}
+    per.md=[hx-1,hy];per.yeux=(f%32)<16?1:0;
+  }else{              /* l'attente : le four, la montre, le pied qui tape */
+    _pxDecor(ctx,false);
+    var ox=44,oy=22;_pxP(ctx,'o',ox,oy,22,18);_pxP(ctx,'g',ox+1,oy+1,20,16);
+    _pxP(ctx,'M',ox+2,oy+2);_pxP(ctx,'M',ox+5,oy+2);_pxP(ctx,'M',ox+8,oy+2);_pxP(ctx,(f%8<4?'y':'f'),ox+18,oy+2);
+    _pxP(ctx,'o',ox+2,oy+4,18,8);
+    var lueur=(f%12)<6;_pxP(ctx,lueur?'f':'F',ox+3,oy+5,16,6);
+    if(lueur){_pxP(ctx,'F',ox+3,oy+10,16,1);}else{_pxP(ctx,'f',ox+5,oy+5,4,1);}
+    var gonfle=Math.min(3,Math.floor(f/40));   /* ce qui cuit gonfle doucement */
+    _pxP(ctx,'b',ox+6,oy+10,10,1);_pxP(ctx,'b',ox+7,oy+9-gonfle,8,1+gonfle);_pxP(ctx,'l',ox+8,oy+8-gonfle,6,1);
+    _pxP(ctx,'M',ox+3,oy+13,16,1);
+    for(var q=0;q<3;q++){var yq=20-((f+q*3)%6);_pxP(ctx,'s',ox+5+q*6+((f>>1)%2),yq);}
+    var cycle=f%32,montre=cycle<16;
+    per.pied=(f%4)<2;per.bouche='plat';per.goutte=true;
+    if(montre){per.mg=[18,31];per.montre=true;per.yeux=-1;per.md=[35,36];}
+    else{per.mg=[14,36];per.md=[35,34];per.yeux=1;
+      _pxP(ctx,'w',34,13,9,5);_pxP(ctx,'w',33,14,11,3);_pxP(ctx,'w',33,18);_pxP(ctx,'w',32,19);
+      var pts=1+((f>>2)%3);for(var u=0;u<pts;u++)_pxP(ctx,'k',35+u*3,15,2,1);}
+  }
+  _pxPerso(ctx,f,per);
+}
 async function loadState(){
+  var t,ctrl=new AbortController(),dem={ctrl:ctrl};
+  dem.stop=new Promise(function(_,ko){
+    dem.couper=function(raison){clearTimeout(t);try{ctrl.abort();}catch(e){}var er=new Error(raison||'délai dépassé');er.name='AbortError';ko(er);};
+    t=setTimeout(function(){dem.couper('délai de '+Math.round(DELAI_DEMARRAGE/1000)+' s dépassé');},DELAI_DEMARRAGE);
+  });
+  dem.stop.catch(function(){});   /* jamais de promesse rejetée sans suite (elle irait au journal d'erreurs) */
+  _demarrage=dem;
+  try{return await _chargerEtat(dem);}
+  finally{clearTimeout(t);if(_demarrage===dem)_demarrage=null;}
+}
+
+async function _chargerEtat(dem){
   _envoye=null;   /* apres un chargement, le premier envoi est complet */
   try{
-    const _ctrl=new AbortController();const _tid=setTimeout(()=>_ctrl.abort(),7000);
-    const r=await fetch(await fbUrl(ACTIVE_PROFILE+'/state'),{signal:_ctrl.signal});
-    clearTimeout(_tid);
+    _etapeChargement(1);
+    const _u=await _course(fbUrl(ACTIVE_PROFILE+'/state'),dem);
+    _etapeChargement(2);
+    const r=await _course(fetch(_u,{signal:dem.ctrl.signal}),dem);
     if(r.ok){
-      const d=await r.json();
+      const d=await _course(r.json(),dem);
+      _etapeChargement(3);
       if(_etatReconnu(d)){
         // Une sauvegarde locale peut n'avoir jamais atteint le serveur (coupure
         // reseau). Sa revision est alors superieure a celle du serveur : c'est
@@ -3825,7 +4072,7 @@ async function loadState(){
           _stateRev=_dRev;                 // la revision du serveur reste la reference
           _loaded=true;
           _syncStatus='ok';
-          try{const rb2=await fetch(await fbUrl(ACTIVE_PROFILE+'/burn'));if(rb2.ok){_burnData=_burnSur(await rb2.json());}}catch(e){}
+          try{const rb2=await _course(fetch(await _course(fbUrl(ACTIVE_PROFILE+'/burn'),dem),{signal:dem.ctrl.signal}),dem);if(rb2.ok){_burnData=_burnSur(await _course(rb2.json(),dem));}}catch(e){}
           setTimeout(function(){saveState();},1500);
           _infoToast('Saisie hors ligne recuperee','Des modifications faites sans reseau n\'avaient pas ete envoyees. Elles ont ete restaurees et sont en cours d\'enregistrement.');
           setTimeout(function(){autoBackup();},4000);
@@ -3842,7 +4089,7 @@ async function loadState(){
         if(_deCote)_infoToast('\ud83d\udd04 Version d\u2019un autre appareil charg\u00e9e','Des modifications faites ici n\u2019avaient pas pu \u00eatre envoy\u00e9es, et le cloud a chang\u00e9 depuis. Elles sont mises de c\u00f4t\u00e9 : R\u00e9glages \u203a Voir les sauvegardes \u203a \u00ab Revenir \u00e0 cet \u00e9tat \u00bb pour les reprendre.');
         try{localStorage.setItem(ACTIVE_PROFILE+'_st',JSON.stringify(d));}catch(e){}
         _syncStatus='ok';
-        try{const rb=await fetch(await fbUrl(ACTIVE_PROFILE+'/burn'));if(rb.ok){_burnData=_burnSur(await rb.json());}}catch(e){}
+        try{const rb=await _course(fetch(await _course(fbUrl(ACTIVE_PROFILE+'/burn'),dem),{signal:dem.ctrl.signal}),dem);if(rb.ok){_burnData=_burnSur(await _course(rb.json(),dem));}}catch(e){}
         if(_etatCorrige){_etatCorrige=false;saveState();}
         setTimeout(function(){autoBackup();},4000);   // sauvegarde du jour, sans retarder l'affichage
         return;
@@ -10361,6 +10608,7 @@ function _chargerChoix(p){
 
 // ── Ecran de connexion ──
 function afficherEcranConnexion(mode){
+  _fermerChargement(true);   /* session expirée pendant le chargement : l'écran de connexion passe devant */
   _auth.mode=mode||'accueil';_auth.err='';
   var ps=document.getElementById('profile-screen');if(!ps)return;
   ps.style.display='flex';ps.style.alignItems='flex-start';ps.style.overflowY='auto';
