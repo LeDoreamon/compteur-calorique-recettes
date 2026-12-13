@@ -63,21 +63,36 @@ t('*** le demarrage couvre le compte vide pendant l\'attente, puis se retire ***
   if(!/#chargement\{position:fixed;inset:0;z-index:390;background:var\(--bg\)/.test(src))throw new Error('ecran non couvrant');
   if(!/\.chg-boite\{[^}]*animation:chgApparait \.35s ease-out \.6s both/.test(src))throw new Error('contenu visible des le debut');
 });
-t('*** pixel art : 5 scenes, 240 images chacune, aucun pixel hors du cadre ni de couleur inconnue ***',()=>{
-  const W=X('PX_L'),H=X('PX_H');let n=0;
-  const ctx={fillStyle:'',clearRect(){},fillRect(x,y,w,h){n++;
-    if(this.fillStyle===undefined||this.fillStyle==='')throw new Error('couleur inconnue');
-    if(x<0||y<0||x+w>W||y+h>H)throw new Error('hors cadre '+[x,y,w,h]);}};
-  for(let s=0;s<5;s++)for(let f=0;f<240;f++){ctx.fillStyle='';X('_pxScene')(ctx,s,f);}
-  if(n<5*240*100)throw new Error('trop peu dessine : '+n);
+const fauxCtx=()=>{const st={n:0,min:1e9};return {st,createImageData:(w,h)=>({data:new Uint8ClampedArray(w*h*4)}),
+  putImageData(img){let n=0;for(let i=3;i<img.data.length;i+=4)if(img.data[i]>0)n++;st.n++;st.min=Math.min(st.min,n);}};};
+t('*** pixel art : 5 scenes dessinees tout du long (144 x 88), sans erreur ***',()=>{
+  const c=fauxCtx();
+  for(let s=0;s<4;s++)for(let ts=0;ts<3;ts+=0.04)X('_pxScene')(c,s,ts,0);
+  for(let ts=0;ts<9;ts+=0.04)X('_pxScene')(c,4,ts,7+ts);
+  eq(X('PX_L')+'x'+X('PX_H'),'144x88');
+  if(c.st.n<500)throw new Error('trop peu d\'images : '+c.st.n);
+  if(c.st.min<1800)throw new Error('image presque vide : '+c.st.min+' pixels');
 });
-t('dessins reguliers : chaque ligne d\'un dessin a la meme largeur',()=>{
-  ['SPR_CORPS','SPR_TOQUE','SPR_BOL','SPR_POELE','SPR_MARMITE'].forEach(k=>{const s=X(k);
-    if(new Set(s.map(r=>r.length)).size!==1)throw new Error(k);
-    s.join('').split('').forEach(ch=>{if(ch!=='.'&&!X('PX')[ch])throw new Error(k+' : '+ch);});});
+t('*** bras articules : jamais etires, chaque outil est a portee de main ***',()=>{
+  X('_pxStats.brasMax=0;_pxStats.horsPortee=0');const c=fauxCtx();
+  for(let s=0;s<4;s++)for(let ts=0;ts<3;ts+=0.02)X('_pxScene')(c,s,ts,0);
+  for(let ts=0;ts<8;ts+=0.02)X('_pxScene')(c,4,ts,8);
+  eq(X('_pxStats.horsPortee'),0,'bras tire au-dela de sa longueur :');
+  if(X('_pxStats.brasMax')>X('BRAS_L1+BRAS_L2-0.5'))throw new Error('portee '+X('_pxStats.brasMax'));
 });
-t('mouvement reduit : une image fixe par scene, changee toutes les 4 s',()=>{
-  if(!/setInterval\(function\(\)\{_tourChargement\(false\);\},calme\?4000:125\)/.test(src))throw new Error('rythme');
+t('*** devant le four, il est agace (sourcils, paupieres, bouche), jamais souriant ***',()=>{
+  const c=fauxCtx();let colere=0;
+  for(let ts=0;ts<8;ts+=0.1){X('_pxScene')(c,4,ts,8);const o=X('_pxDernierPerso');
+    if(!o.paupieres)throw new Error('paupieres');if(['grogne','serre'].indexOf(o.bouche)<0)throw new Error('bouche '+o.bouche);
+    if(o.colere)colere++;}
+  if(colere<20)throw new Error('pas assez de colere : '+colere);
+});
+t('palette : des couleurs valides',()=>{
+  const p=X('PXC');Object.keys(p).forEach(k=>p[k].forEach(c=>{if(!/^#[0-9a-f]{6}$/i.test(c))throw new Error(k+' '+c);}));
+});
+t('fluide : environ 30 images/s au rythme de l\'ecran, scenes de 3 s ; mouvement reduit : image fixe',()=>{
+  if(!/n-\(c\.der\|\|0\)>=33/.test(src))throw new Error('cadence');eq(X('SCENE_DUREE'),3);
+  if(!/if\(calme\)_chg\.tInt=setInterval\(function\(\)\{_tourChargement\(false\);\},1000\);/.test(src))throw new Error('rythme calme');
   if(!/@media \(prefers-reduced-motion: reduce\)\{#chargement \.chg-boite\{animation:chgFondu/.test(src))throw new Error('css');
 });
 
