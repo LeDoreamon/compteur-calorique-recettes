@@ -224,7 +224,8 @@ t('*** aucune animation de transition a l\'arrivee ***',()=>{
 });
 t('le rendu final suit le chargement des donnees',()=>{
   const i=src.indexOf('function selectProfile');
-  if(!/loadState\(\)\.then\(\(\)=>\{?render\(\)/.test(src.slice(i,i+900)))
+  /* depuis le 13/12/2026, l'ecran de chargement se ferme juste avant ce rendu */
+  if(!/loadState\(\)\.then\(\(\)=>\{?(_fermerChargement\(\);)?render\(\)/.test(src.slice(i,i+1100)))
     throw new Error('pas de rendu apres chargement');
 });
 t('*** un seul onglet est rendu, l\'accueil ***',()=>{
