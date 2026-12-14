@@ -434,7 +434,7 @@ body.auth-ouvert #root { display: none; }
     <a id="set-guide" href="guide.pdf" target="_blank" rel="noopener" style="display:block;box-sizing:border-box;width:100%;margin-top:10px;padding:10px;background:transparent;border:0.5px solid var(--border);border-radius:8px;color:var(--text2);font-size:13px;text-align:center;text-decoration:none;">📖 Guide d'utilisation (PDF)</a>
     <button onclick="closeSettings();deconnexion()" style="width:100%;margin-top:10px;padding:10px;background:transparent;border:0.5px solid rgba(224,92,79,.4);border-radius:8px;color:var(--red);font-size:13px;cursor:pointer;">⏻ Se déconnecter</button>
     <button onclick="closeSettings();demanderSuppressionCompte()" style="display:block;margin:14px auto 0;background:none;border:0;padding:6px 10px;color:var(--red);font-size:12px;cursor:pointer;font-family:inherit;text-decoration:underline;">Supprimer mon compte</button>
-    <div style="font-size:11px;color:var(--text3);text-align:center;margin-top:12px;opacity:.7;">Dorayaki · build 2026-12-14 02h44 · <button onclick="montrerNouveautes()" style="background:none;border:0;padding:0;color:var(--blue);font-size:11px;cursor:pointer;font-family:inherit;text-decoration:underline;">Quoi de neuf ?</button></div>
+    <div style="font-size:11px;color:var(--text3);text-align:center;margin-top:12px;opacity:.7;">Dorayaki · build 2026-12-14 23h41 · <button onclick="montrerNouveautes()" style="background:none;border:0;padding:0;color:var(--blue);font-size:11px;cursor:pointer;font-family:inherit;text-decoration:underline;">Quoi de neuf ?</button></div>
   </div>
 </div>
 
@@ -710,12 +710,15 @@ body.auth-ouvert #root { display: none; }
     <button onclick="lookupBarcode(document.getElementById('scan-code').value)" style="padding:11px 17px;background:var(--green);border:none;border-radius:9px;color:var(--bg);font-size:14px;font-weight:700;cursor:pointer;">OK</button>
   </div>
 </div>
-<script src="catalogue.js?v=2026-12-14-0244"></script>
+<script src="catalogue.js?v=2026-12-14-2341"></script>
 <script>
 // Nouveautes : a chaque build, une entree en tete (BUILD_ID = sw.js CACHE sans
 // « macros- »). Montrees une fois par appareil, a la premiere ouverture qui suit.
-const BUILD_ID='2026-12-14-0244';
+const BUILD_ID='2026-12-14-2341';
 const NOUVEAUTES=[
+  {b:'2026-12-14-2341',points:[
+    'Copier un repas pour le lendemain puis en retirer un aliment qui n’était plus en stock (le dernier yaourt, par exemple) ne le remet plus dans l’inventaire : seul ce qui a vraiment été retiré du stock y revient.'
+  ]},
   {b:'2026-12-14-0244',points:[
     'Kakin a deux nouvelles animations dans le point du coach : pour une excellente journée, il saute à droite, à gauche, puis fait une pirouette en l’air ; le soir, il lance sa toque, enfile son bonnet de nuit et plonge dans son lit.'
   ]},
@@ -1688,7 +1691,8 @@ function executeCook(){
   /* parts = nombre de portions : ×2 = deux portions (la 2e demain) ; ×1,4 = UNE portion agrandie, comptee en entier */
   const parts=mult>=2?mult:1;
   const _rm=ccRecipeMacros();const _per={kcal:Math.round(_rm.kcal/parts),prot:Math.round(_rm.prot/parts),gluc:Math.round(_rm.gluc/parts),lip:Math.round(_rm.lip/parts)};
-  _cc.ings.forEach((g,i)=>{const el=document.getElementById('cc-'+i);const uq=el?parseFloat(el.value)||0:g.qty;const it=resolveInv(g.id,g.n);if(it&&it.qty!==null)it.qty=Math.max(0,it.qty-uq);});
+  const _pr={},_prD={};   /* ce que le stock n'a pas pu donner (voir _prendreStock) */
+  _cc.ings.forEach((g,i)=>{const el=document.getElementById('cc-'+i);const uq=el?parseFloat(el.value)||0:g.qty;_prendreStock(_pr,g.id,resolveInv(g.id,g.n),uq);});
   const ccExtras=[];
   document.querySelectorAll('#cc-extras [id^="cc-exrow-"]').forEach(row=>{
     const idx=row.id.replace('cc-exrow-','');
@@ -1699,18 +1703,21 @@ function executeCook(){
     const m=itemMealMacros(it,q);
     // l'extra est ajouté au plat entier → réparti par portion
     ccExtras.push({id:it.id,name:it.name,qty:Math.round(q/parts*10)/10,unit:it.unit||'',kcal:Math.round(m.kcal/parts),prot:Math.round(m.prot/parts),gluc:Math.round(m.gluc/parts),lip:Math.round(m.lip/parts)});
-    Object.values(S.inv).forEach(arr=>{const x=arr.find(i=>i.id===it.id);if(x&&x.qty!==null)x.qty=Math.max(0,x.qty-q);});
+    _prendreStock(_pr,it.id,it,q);
   });
   const did=S.recipeDesserts[rid]||'none';const cd=did==='autre'?S.customDesserts[rid]:null;
-  if(did!=='none'&&did!=='autre'){const d=allDesserts().find(x=>x.id===did);if(d&&d.inv){const it=resolveInv(d.inv,d.n);if(it&&it.qty!==null)it.qty=Math.max(0,it.qty-dessertDeductQty(it,d));}}
+  if(did!=='none'&&did!=='autre'){const d=allDesserts().find(x=>x.id===did);if(d&&d.inv){const it=resolveInv(d.inv,d.n);if(it)_prendreStock(_prD,'dessert',it,dessertDeductQty(it,d));}}
+  /* manque par portion : les lignes de chaque portion valent le total / parts ; le dessert va avec la 1re */
+  const _mqPortion=avecDessert=>{const l=(_pr.manque||[]).map(x=>({id:x.id,q:_r3q(x.q/parts)})).filter(x=>x.q>0);if(avecDessert&&_prD.manque)l.push.apply(l,_prD.manque);return l.length?l:null;};
   delete S.recipeDesserts[rid];delete S.customDesserts[rid];delete S.customInputs[rid];
   if(!S.dayMeals[day])S.dayMeals[day]=[];
   const _pings=_cc.ings.map((g,i)=>{const el=document.getElementById('cc-'+i);const uq=el?parseFloat(el.value)||0:g.qty;if(uq<=0)return null;const it=findItem(g.id);let mm={kcal:0,prot:0,gluc:0,lip:0};if(it&&(it.mac100||it.macPiece)){mm=itemMealMacros(it,uq);}else if(g.m100){const f=uq/100;mm={kcal:(g.m100.kcal||0)*f,prot:(g.m100.prot||0)*f,gluc:(g.m100.gluc||0)*f,lip:(g.m100.lip||0)*f};}return{id:g.id,n:g.n,name:g.name,qty:Math.round(uq/parts*10)/10,unit:g.unit||'',kcal:Math.round(mm.kcal/parts),prot:Math.round(mm.prot/parts*10)/10,gluc:Math.round(mm.gluc/parts*10)/10,lip:Math.round(mm.lip/parts*10)/10};}).filter(Boolean);
   const _entry={rid,mult:1,dessert:did!=='none'?did:null,customDessert:did==='autre'&&cd&&!cd.loading&&!cd.error?cd:null,name:r.name};_entry.macros=_per;if(_pings.length)_entry.ings=_pings;if(ccExtras.length)_entry.extras=ccExtras;
+  {const mq=_mqPortion(true);if(mq)_entry.manque=mq;}
   _entry.slot=moment(_ccMoment)?_ccMoment:_momentDefaut(day);   /* moment choisi a la confirmation, toujours pose */
   S.dayMeals[day].push(_entry);
   // \u00d72 : la 2e portion part automatiquement sur le lendemain (meal prep)
-  if(mult>=2){const nd=shiftDate(day,1);if(!S.dayMeals[nd])S.dayMeals[nd]=[];const _e2={rid,mult:1,dessert:null,customDessert:null,macros:_per,name:r.name,slot:_entry.slot};if(_pings.length)_e2.ings=JSON.parse(JSON.stringify(_pings));if(ccExtras.length)_e2.extras=JSON.parse(JSON.stringify(ccExtras));S.dayMeals[nd].push(_e2);}
+  if(mult>=2){const nd=shiftDate(day,1);if(!S.dayMeals[nd])S.dayMeals[nd]=[];const _e2={rid,mult:1,dessert:null,customDessert:null,macros:_per,name:r.name,slot:_entry.slot};if(_pings.length)_e2.ings=JSON.parse(JSON.stringify(_pings));if(ccExtras.length)_e2.extras=JSON.parse(JSON.stringify(ccExtras));{const mq=_mqPortion(false);if(mq)_e2.manque=mq;}S.dayMeals[nd].push(_e2);}
   const sp=getSpicesUsedByRecipe(r);S.pendingSpiceCheck=sp.length?sp.map(s=>({id:s.id,name:s.name})):null;
   closeConfirmCook();render();saveState();
   showCoachToast(_cc&&_cc.day?_cc.day:S.today);
@@ -5599,10 +5606,35 @@ function renderCardBottom(r){
 // Meme recherche que la cuisson : identifiant, puis nom (resolveInv). Avant le 18/10/2026,
 // l'identifiant seul : un article recree depuis (nouvel identifiant, meme nom) n'etait
 // ni retire a la copie ni rendu a la suppression.
+// Ce qui n'a pas pu etre pris (14/12/2026, rapport de Liam : un yaourt copie avec le repas pour le
+// lendemain, alors qu'il n'en restait plus, revenait dans l'inventaire quand on le retirait de la copie) :
+// le stock s'arrete a 0, ce qui manquait est note sur le repas (m.manque = [{id,q}], par ligne d'article ;
+// 'dessert' pour le dessert), et un retour (repas supprime, ligne retiree ou reduite) rend d'abord
+// ce manque, jamais plus que ce qui a ete retire. Un repas d'avant ce jour n'a pas de manque : tout est rendu.
+function _r3q(v){return Math.round((+v||0)*1000)/1000;}   /* quantites : les parts de plat maison vont au millieme */
+function _manque(meal,cle){var l=(meal&&meal.manque)||[];for(var i=0;i<l.length;i++)if(l[i]&&l[i].id===cle)return +l[i].q||0;return 0;}
+function _poserManque(meal,cle,q){
+  var l=(Array.isArray(meal.manque)?meal.manque:[]).filter(function(x){return x&&x.id!==cle;});
+  q=_r3q(q);if(q>0)l.push({id:cle,q:q});
+  if(l.length)meal.manque=l;else delete meal.manque;
+}
+function _prendreStock(meal,cle,it,qty){
+  qty=+qty||0;if(qty<=0)return;
+  var pris=0;
+  if(it){if(it.qty===null)pris=qty;else{pris=Math.min(Math.max(0,it.qty),qty);it.qty=_r3q(it.qty-pris);}}   /* stock illimite : tout est pris */
+  if(meal&&cle&&qty-pris>1e-9)_poserManque(meal,cle,_manque(meal,cle)+qty-pris);
+}
+function _rendreStock(meal,cle,it,qty){
+  qty=+qty||0;if(qty<=0)return;
+  var mq=cle?_manque(meal,cle):0,non=Math.min(mq,qty);   /* d'abord ce qui n'avait jamais ete pris */
+  if(non>0)_poserManque(meal,cle,mq-non);
+  var r=_r3q(qty-non);if(r>0&&it&&it.qty!==null)it.qty=_r3q(it.qty+r);
+}
 function _mealStock(meal,sign){
   if(!meal)return;
-  const bouge=(it,qty)=>{if(it&&it.qty!==null&&qty)it.qty=Math.max(0,Math.round((it.qty+sign*qty)*10)/10);};
-  const app=(id,qty,nom)=>{if(id&&qty)bouge(resolveInv(id,nom),qty);};
+  if(sign<0)delete meal.manque;   /* copie ou « refaire » : un nouveau retrait (la copie ne garde pas le manque de l'original) */
+  const bouge=(cle,it,qty)=>{if(!qty)return;if(sign<0)_prendreStock(meal,cle,it,qty);else _rendreStock(meal,cle,it,qty);};
+  const app=(id,qty,nom)=>{if(id&&qty)bouge(id,resolveInv(id,nom),qty);};
   const r=RCP.find(x=>x.id===meal.rid);
   if(meal.ings&&meal.ings.length)meal.ings.forEach(g=>app(g.id,g.qty,g.n||g.name));
   else if(r&&r.used&&r.used.length)r.used.forEach(g=>app(g.id,g.qty,g.n));
@@ -5610,7 +5642,7 @@ function _mealStock(meal,sign){
   if(meal.dessert&&meal.dessert!=='none'&&meal.dessert!=='autre'){
     const d=allDesserts().find(x=>x.id===meal.dessert);
     /* meme quantite qu'a la cuisson : 1 yaourt d'un article en grammes = le poids d'un pot */
-    if(d&&d.inv){const it=resolveInv(d.inv,d.n);if(it)bouge(it,dessertDeductQty(it,d));}
+    if(d&&d.inv){const it=resolveInv(d.inv,d.n);if(it)bouge('dessert',it,dessertDeductQty(it,d));}
   }
 }
 function copyMealTo(dayKey,idx,target){
@@ -7964,7 +7996,7 @@ function openEditMeal(day,idx){
   (m.extras||[]).forEach(function(g){_emRows.push(_emMkRow(g));});
   if(detailed)_emBase={kcal:0,prot:0,gluc:0,lip:0};
   else{var b=m.macros||r||{};_emBase={kcal:Math.round(b.kcal||0),prot:Math.round(b.prot||0),gluc:Math.round(b.gluc||0),lip:Math.round(b.lip||0)};}
-  _emOrig=_emRows.map(function(x){return{id:x.id,oq:x.qty};});_emConvert=false;
+  _emOrig=_emRows.map(function(x){return{id:x.id,n:x.n||x.name,oq:x.qty};});_emConvert=false;
   _editMeal={day:day,idx:idx,orig:t,detailed:detailed,dess:getDessertMacros(m.dessert,m.customDessert)};
   document.getElementById('em-name').value=m.name||(r&&r.name)||'Repas';
   document.getElementById('em-kcal').value=t.kcal;
@@ -8078,16 +8110,17 @@ function updateEmTotals(){
   if(el)el.innerHTML='Total : <span style="color:var(--orange);font-weight:600;">'+R(t.kcal)+' kcal</span> · <span style="color:var(--green);">'+R(t.prot)+'g P</span> · <span style="color:var(--blue);">'+R(t.gluc)+'g G</span> · <span style="color:var(--text2);">'+R(t.lip)+'g L</span>'+(unk?' <span style="color:var(--orange);">⚠ macros inconnues pour un ingrédient</span>':'');
   return t;
 }
-function _emApplyStockDelta(orig,rows){
-  var o={},n={};
+function _emApplyStockDelta(orig,rows,meal){
+  var o={},n={},noms={};
   // Une ligne estimee (hors inventaire) n'a pas d'identifiant d'article :
   // elle ne doit jamais entrainer de mouvement de stock.
-  orig.filter(function(r){return r.id;}).forEach(function(r){o[r.id]=(o[r.id]||0)+(r.oq||0);});
-  rows.filter(function(r){return r.id&&r.src!=='ia';}).forEach(function(r){n[r.id]=(n[r.id]||0)+(r.qty||0);});
+  orig.filter(function(r){return r.id;}).forEach(function(r){o[r.id]=(o[r.id]||0)+(r.oq||0);if(r.n)noms[r.id]=r.n;});
+  rows.filter(function(r){return r.id&&r.src!=='ia';}).forEach(function(r){n[r.id]=(n[r.id]||0)+(r.qty||0);if(!noms[r.id])noms[r.id]=r.n||r.name;});
   var ids={};Object.keys(o).forEach(function(k){ids[k]=1;});Object.keys(n).forEach(function(k){ids[k]=1;});
   Object.keys(ids).forEach(function(id){
-    var d=(n[id]||0)-(o[id]||0);if(!d)return;
-    Object.values(S.inv).forEach(function(arr){var x=(arr||[]).find(function(i){return i.id===id;});if(x&&x.qty!==null)x.qty=Math.max(0,x.qty-d);});
+    var d=_r3q((n[id]||0)-(o[id]||0));if(!d)return;
+    var it=resolveInv(id,noms[id]);   /* meme recherche que la copie et la suppression (identifiant, puis nom) */
+    if(d>0)_prendreStock(meal,id,it,d);else _rendreStock(meal,id,it,-d);   /* jamais rendre ce qui n'a pas ete pris */
   });
 }
 function closeEditMeal(){document.getElementById('editmeal-overlay').style.display='none';_editMeal=null;_emRows=[];_emOrig=[];_emBase=null;_emConvert=false;}
@@ -8101,7 +8134,7 @@ function saveEditMeal(){
   if(_emMode==='ings'){
     syncEmRows();
     var rows=_emRows.filter(function(r){return r.qty>0;});
-    if(!_emConvert)_emApplyStockDelta(_emOrig,rows);
+    if(!_emConvert)_emApplyStockDelta(_emOrig,rows,m);
     var stored=rows.map(function(g){var mm=_emRowMacros(g,g.qty);return{id:g.id,n:g.n,name:g.name,qty:g.qty,unit:g.unit,kcal:Math.round(mm.kcal),prot:Math.round(mm.prot*10)/10,gluc:Math.round(mm.gluc*10)/10,lip:Math.round(mm.lip*10)/10};});
     if(_editMeal.detailed||_emConvert){
       var t={kcal:0,prot:0,gluc:0,lip:0};
@@ -12126,7 +12159,7 @@ function confirmAddMealFinal() {
   const lip  = parseInt(document.getElementById('addmeal-lip').value)||0;
   const fib  = _lireFib('addmeal-fib');
 
-  const _ings=[];
+  const _ings=[],_pr={};   /* _pr.manque : ce que le stock n'a pas pu donner (voir _prendreStock) */
   if (_addMealInvMode) {
     // Deduct AI-suggested items
     _addMealInvSuggestions.forEach((s, i) => {
@@ -12135,10 +12168,8 @@ function confirmAddMealFinal() {
       if (cb?.checked && qi) {
         const qty = parseFloat(qi.value)||0;
         if (qty > 0) {
-          Object.values(S.inv).forEach(arr => {
-            const it = arr.find(x=>x.id===s.id);
-            if (it && it.qty!==null && (s.src==='pick'||it.macPiece||it.unit==='g'||it.unit==='ml')) it.qty = Math.max(0, it.qty - qty);
-          });
+          {const it=findItem(s.id);   /* article compte sans etre retire (unite incertaine) : rien ne sera rendu */
+           _prendreStock(_pr,s.id,(it&&(s.src==='pick'||it.macPiece||it.unit==='g'||it.unit==='ml'))?it:null,qty);}
           const _it=findItem(s.id);let _m=null;
           if(_it&&(_it.mac100||_it.macPiece))_m=itemMealMacros(_it,qty,(s.unit==='g'||s.unit==='ml')?qty:undefined);
           else if(s.m&&s.baseQty>0)_m={kcal:s.m.kcal*qty/s.baseQty,prot:s.m.prot*qty/s.baseQty,gluc:s.m.gluc*qty/s.baseQty,lip:s.m.lip*qty/s.baseQty};
@@ -12155,10 +12186,7 @@ function confirmAddMealFinal() {
       if (cb?.checked && sel && qi) {
         const qty = parseFloat(qi.value)||0;
         if (qty > 0) {
-          Object.values(S.inv).forEach(arr => {
-            const it = arr.find(x=>x.id===sel.value);
-            if (it && it.qty!==null) it.qty = Math.max(0, it.qty - qty);
-          });
+          _prendreStock(_pr,sel.value,findItem(sel.value),qty);
           const _it2=findItem(sel.value);
           if(_it2){const _m2=(_it2.mac100||_it2.macPiece)?itemMealMacros(_it2,qty):null;
           _ings.push({id:_it2.id,name:_it2.name,qty:qty,unit:_it2.unit||'',fib:(_m2&&typeof _m2.fib==='number')?Math.round(_m2.fib*10)/10:undefined,kcal:Math.round((_m2&&_m2.kcal)||0),prot:Math.round(((_m2&&_m2.prot)||0)*10)/10,gluc:Math.round(((_m2&&_m2.gluc)||0)*10)/10,lip:Math.round(((_m2&&_m2.lip)||0)*10)/10});}
@@ -12179,6 +12207,7 @@ function confirmAddMealFinal() {
   const _meal={rid:id, mult:1, dessert:null, customDessert:null, macros:(fib!==null?{kcal,prot,gluc,lip,fib}:{kcal,prot,gluc,lip}), name,
                slot:_amSlot};   // obligatoire depuis le 02/11/2026 (cartes par repas du suivi)
   if(_ings.length)_meal.ings=_ings;
+  if(_pr.manque)_meal.manque=_pr.manque;
   if(fib!==null&&_fibAjoutPartiel)_meal.fibPartiel=true;
   var _jour=_addMealDay||S.today;
   // La question « c'est pour hier ou aujourd'hui ? » n'a de sens que si le jour
