@@ -91,6 +91,13 @@ t('*** le bandeau du coach montre Kakin ; un message d\'information non ***',()=
   if(docEl('coach-toast').innerHTML.indexOf('id="coach-kakin"')<0)throw new Error('pas de Kakin');
   X("_infoToast('Plat supprimé','x')");if(docEl('coach-toast').innerHTML.indexOf('coach-kakin')>=0)throw new Error('Kakin dans une info');
 });
+t('*** un message affiche juste apres une fermeture reste visible ***',()=>{
+  const fils=[];const vrai=sb.setTimeout;sb.setTimeout=(f,d)=>{if(d===420)fils.push(f);return 1;};   /* seulement le masquage de fin de fermeture */
+  try{prepa('perte');X("S.dayMeals[S.today]="+jour(800,40)+";showCoachToast(S.today);hideCoachToast();showCoachToast(S.today)");
+    fils.forEach(f=>{try{f();}catch(e){}});
+    if(docEl('coach-toast').style.display==='none')throw new Error('masque par la fermeture precedente');}
+  finally{sb.setTimeout=vrai;}
+});
 t('mouvement reduit : une image fixe ; sinon environ 30 images/s',()=>{
   const s=X('_kakinLancer.toString()');
   if(!/if\(calme\|\|typeof requestAnimationFrame!=='function'\)\{dessine\(1\.2\);return;\}/.test(s))throw new Error('calme');

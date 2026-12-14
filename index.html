@@ -434,7 +434,7 @@ body.auth-ouvert #root { display: none; }
     <a id="set-guide" href="guide.pdf" target="_blank" rel="noopener" style="display:block;box-sizing:border-box;width:100%;margin-top:10px;padding:10px;background:transparent;border:0.5px solid var(--border);border-radius:8px;color:var(--text2);font-size:13px;text-align:center;text-decoration:none;">📖 Guide d'utilisation (PDF)</a>
     <button onclick="closeSettings();deconnexion()" style="width:100%;margin-top:10px;padding:10px;background:transparent;border:0.5px solid rgba(224,92,79,.4);border-radius:8px;color:var(--red);font-size:13px;cursor:pointer;">⏻ Se déconnecter</button>
     <button onclick="closeSettings();demanderSuppressionCompte()" style="display:block;margin:14px auto 0;background:none;border:0;padding:6px 10px;color:var(--red);font-size:12px;cursor:pointer;font-family:inherit;text-decoration:underline;">Supprimer mon compte</button>
-    <div style="font-size:11px;color:var(--text3);text-align:center;margin-top:12px;opacity:.7;">Dorayaki · build 2026-12-14 02h10 · <button onclick="montrerNouveautes()" style="background:none;border:0;padding:0;color:var(--blue);font-size:11px;cursor:pointer;font-family:inherit;text-decoration:underline;">Quoi de neuf ?</button></div>
+    <div style="font-size:11px;color:var(--text3);text-align:center;margin-top:12px;opacity:.7;">Dorayaki · build 2026-12-14 02h23 · <button onclick="montrerNouveautes()" style="background:none;border:0;padding:0;color:var(--blue);font-size:11px;cursor:pointer;font-family:inherit;text-decoration:underline;">Quoi de neuf ?</button></div>
   </div>
 </div>
 
@@ -710,12 +710,15 @@ body.auth-ouvert #root { display: none; }
     <button onclick="lookupBarcode(document.getElementById('scan-code').value)" style="padding:11px 17px;background:var(--green);border:none;border-radius:9px;color:var(--bg);font-size:14px;font-weight:700;cursor:pointer;">OK</button>
   </div>
 </div>
-<script src="catalogue.js?v=2026-12-14-0210"></script>
+<script src="catalogue.js?v=2026-12-14-0223"></script>
 <script>
 // Nouveautes : a chaque build, une entree en tete (BUILD_ID = sw.js CACHE sans
 // « macros- »). Montrees une fois par appareil, a la premiere ouverture qui suit.
-const BUILD_ID='2026-12-14-0210';
+const BUILD_ID='2026-12-14-0223';
 const NOUVEAUTES=[
+  {b:'2026-12-14-0223',points:[
+    'Le point du coach ne disparaît plus quand un nouveau message arrive juste après la fermeture du précédent.'
+  ]},
   {b:'2026-12-14-0210',points:[
     'Kakin, le petit dorayaki, accompagne maintenant le point du coach : il joue la situation (dans ta cible, tout juste, au-delà, journée trop basse, activité…).',
     'Le point du coach suit les mêmes règles que la marge du jour : une activité qui couvre un dépassement n’est plus annoncée comme un dépassement.'
@@ -8983,7 +8986,8 @@ function hideCoachToast(){
   _kakinArret();
   el.className='coach-out';
   if(_coachTid){clearTimeout(_coachTid);_coachTid=null;}
-  setTimeout(function(){if(el)el.style.display='none';},420);
+  /* seulement s'il est toujours en train de se fermer : un message affiché entre-temps restait masqué (14/12/2026) */
+  setTimeout(function(){if(el&&el.className==='coach-out')el.style.display='none';},420);
 }
 function render(){
   const urgTotal=Object.values(S.inv||{}).flat().filter(i=>i&&i.urgent&&(i.qty===null||i.qty>0)).length;
