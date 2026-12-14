@@ -52,8 +52,11 @@ async function contexte(b,auth){
   await page.evaluate(()=>{document.querySelectorAll('#dz-dlg .dz-dlg-ok').forEach(b=>b.click());});
   const haut=`window.scrollTo({top:0,behavior:'instant'});`;
   const vers=(sel,dec)=>`(function(){var e=document.querySelector('${sel}');if(e)window.scrollTo({top:e.getBoundingClientRect().top+window.scrollY-(${dec||110}),behavior:'instant'});})();`;
-  const fermer=`try{closeAddMeal();}catch(e){}try{fermerMenuAjout();}catch(e){}try{closeConfirmCook();}catch(e){}try{closeSettings();}catch(e){}try{fermerEditionProfil();}catch(e){}try{hideCoachToast();}catch(e){}document.querySelectorAll('[id$="-overlay"]').forEach(function(o){o.style.display='none';});var d=document.getElementById('dz-dlg');if(d)d.remove();`;
+  const fermer=`try{closeAddMeal();}catch(e){}try{fermerMenuAjout();}catch(e){}try{closeConfirmCook();}catch(e){}try{closeSettings();}catch(e){}try{fermerEditionProfil();}catch(e){}try{hideCoachToast();}catch(e){}document.querySelectorAll('[id$="-overlay"]').forEach(function(o){o.style.display='none';});var d=document.getElementById('dz-dlg');if(d)d.remove();try{_fermerChargement(true);}catch(e){}try{if(window.__bk!==undefined){var __v=JSON.parse(window.__bk);if(__v)_burnData[S.today]=__v;else delete _burnData[S.today];delete window.__bk;}}catch(e){}`;
   const onglet=t=>`${fermer}S.mainTab='${t}';render();${haut}`;
+  /* Kakin a l'ouverture (14/12/2026) : ecran de chargement, puis l'attente agacee devant le four */
+  await prendre(page,'07-chargement',`${fermer}_ouvrirChargement();`,{attente:1700});
+  await prendre(page,'08-chargement-lent',`_chargementLent();`,{attente:1300});
   await prendre(page,'10-accueil',onglet('accueil'));
   await prendre(page,'11-accueil-suite',vers('#acc-objectif',-420));
   await prendre(page,'12-menu-ajout',onglet('accueil')+`ouvrirMenuAjout();`);
@@ -87,6 +90,8 @@ async function contexte(b,auth){
   await prendre(page,'41-bilan-mesures',`window.scrollTo({top:document.body.scrollHeight,behavior:'instant'});`);
   await prendre(page,'42-activite',`${fermer}openBurnLog(S.today);`);
   await prendre(page,'43-programme',`${fermer}ouvrirProgramme();`);
+  /* point du coach apres une activite : Kakin en bandeau (scene de l'haltere, tirage force) */
+  await prendre(page,'43b-activite-coach',`${fermer}window.__bk=JSON.stringify(_burnData[S.today]||null);_burnData[S.today]={steps:0,activities:[{name:'Séance — Haut du corps',min:50,kcal:330}]};S.mainTab='recipes';S.displayDate=S.today;render();window.scrollTo({top:0,behavior:'instant'});var __r=Math.random;Math.random=function(){return 0.1;};showCoachToast(S.today,'activite');Math.random=__r;`,{attente:1400});
   await prendre(page,'44-reglages',`${fermer}openSettings();`);
   await prendre(page,'45-reglages-suite',`(function(){var o=document.querySelector('#set-overlay > div');if(o)o.scrollTop=700;})();`);
   await prendre(page,'46-reglages-fin',`(function(){var o=document.querySelector('#set-overlay > div');if(o)o.scrollTop=o.scrollHeight;})();`);
