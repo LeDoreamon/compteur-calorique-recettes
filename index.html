@@ -434,7 +434,7 @@ body.auth-ouvert #root { display: none; }
     <a id="set-guide" href="guide.pdf" target="_blank" rel="noopener" style="display:block;box-sizing:border-box;width:100%;margin-top:10px;padding:10px;background:transparent;border:0.5px solid var(--border);border-radius:8px;color:var(--text2);font-size:13px;text-align:center;text-decoration:none;">📖 Guide d'utilisation (PDF)</a>
     <button onclick="closeSettings();deconnexion()" style="width:100%;margin-top:10px;padding:10px;background:transparent;border:0.5px solid rgba(224,92,79,.4);border-radius:8px;color:var(--red);font-size:13px;cursor:pointer;">⏻ Se déconnecter</button>
     <button onclick="closeSettings();demanderSuppressionCompte()" style="display:block;margin:14px auto 0;background:none;border:0;padding:6px 10px;color:var(--red);font-size:12px;cursor:pointer;font-family:inherit;text-decoration:underline;">Supprimer mon compte</button>
-    <div style="font-size:11px;color:var(--text3);text-align:center;margin-top:12px;opacity:.7;">Dorayaki · build 2026-12-14 02h23 · <button onclick="montrerNouveautes()" style="background:none;border:0;padding:0;color:var(--blue);font-size:11px;cursor:pointer;font-family:inherit;text-decoration:underline;">Quoi de neuf ?</button></div>
+    <div style="font-size:11px;color:var(--text3);text-align:center;margin-top:12px;opacity:.7;">Dorayaki · build 2026-12-14 02h44 · <button onclick="montrerNouveautes()" style="background:none;border:0;padding:0;color:var(--blue);font-size:11px;cursor:pointer;font-family:inherit;text-decoration:underline;">Quoi de neuf ?</button></div>
   </div>
 </div>
 
@@ -710,12 +710,15 @@ body.auth-ouvert #root { display: none; }
     <button onclick="lookupBarcode(document.getElementById('scan-code').value)" style="padding:11px 17px;background:var(--green);border:none;border-radius:9px;color:var(--bg);font-size:14px;font-weight:700;cursor:pointer;">OK</button>
   </div>
 </div>
-<script src="catalogue.js?v=2026-12-14-0223"></script>
+<script src="catalogue.js?v=2026-12-14-0244"></script>
 <script>
 // Nouveautes : a chaque build, une entree en tete (BUILD_ID = sw.js CACHE sans
 // « macros- »). Montrees une fois par appareil, a la premiere ouverture qui suit.
-const BUILD_ID='2026-12-14-0223';
+const BUILD_ID='2026-12-14-0244';
 const NOUVEAUTES=[
+  {b:'2026-12-14-0244',points:[
+    'Kakin a deux nouvelles animations dans le point du coach : pour une excellente journée, il saute à droite, à gauche, puis fait une pirouette en l’air ; le soir, il lance sa toque, enfile son bonnet de nuit et plonge dans son lit.'
+  ]},
   {b:'2026-12-14-0223',points:[
     'Le point du coach ne disparaît plus quand un nouveau message arrive juste après la fermeture du précédent.'
   ]},
@@ -4036,6 +4039,18 @@ function _pxPerso(L,E,t,o){
   var cy=base+plie+((o.respire===false||o.assis)?0:(Math.sin(t*Math.PI*2*1.1)>0.55?1:0));   /* respiration : le corps descend d'un pixel */
   var RX=o.repu?21:20,RY=o.repu?13.5:13,chap=o.chapeau||'toque',serre=chap==='bandeau';
   var demiL=function(y){var q=(y+0.5-cy)/RY;return RX*Math.sqrt(Math.max(0,1-q*q));};
+  var tourne=o.tourne===undefined?null:o.tourne;   /* pirouette : angle autour de l'axe vertical (0 = de face) */
+  var bras=function(sx,sy,cible,coude){
+    var k=_pxIK(sx,sy,cible[0],cible[1],coude||'bas',cx),e=k.e,m=k.m;
+    _pxTrait(L,sx,sy,e[0],e[1],2.1,PX_CONTOUR);_pxTrait(L,e[0],e[1],m[0],m[1],2.1,PX_CONTOUR);
+    _pxTrait(L,sx,sy,e[0],e[1],1.2,PXC.bras[0]);_pxTrait(L,e[0],e[1],m[0],m[1],1.2,PXC.bras[0]);
+    _pxTrait(L,sx-0.5,sy-0.5,e[0]-0.5,e[1]-0.5,0,PXC.bras[1]);_pxTrait(L,e[0]-0.5,e[1]-0.5,m[0]-0.5,m[1]-0.5,0,PXC.bras[1]);
+    if(o.muscle){var mx=(sx+e[0])/2,my2=(sy+e[1])/2-1.6;   /* le biceps gonfle */
+      _pxEllipse(L,mx,my2,3.2,2.7,function(){return PX_CONTOUR;});_pxEllipse(L,mx,my2,2.4,1.9,function(x,y,dx,dy){return _ton(PXC.bras.concat([PXC.croute[3]]),_relief(dx,dy)+0.2,x,y);});}
+    _pxMain(L,m[0],m[1]);
+    return k;
+  };
+  var epG=o.epaules?o.epaules[0]:[cx-RX+2,cy+1],epD=o.epaules?o.epaules[1]:[cx+RX-2,cy+1],der=o.derriere||[false,false],g=null,dd=null;   /* épaules sous la jointure : le débordement de l'anko reste visible */
   /* jambes et chaussures (derrière le corps) */
   if(o.assis){   /* assis par terre, jambes en avant, semelles vers nous */
     [-1,1].forEach(function(s){
@@ -4044,12 +4059,15 @@ function _pxPerso(L,E,t,o){
     });
   }else{
     var ec=7+Math.round(plie*0.6);   /* en squat, les pieds s'écartent */
+    if(tourne!==null)ec=Math.round(ec*Math.cos(tourne));   /* de profil, une jambe cache l'autre */
     [-ec,ec].forEach(function(dj,k){
       var lev=k===1?(o.pied||0):(o.piedG||0);
       _pxRect(L,cx+dj-2,cy+10,4,Math.max(1,base+15-lev-(cy+10)),function(x,y,i){return PXC.croute2[i===0?2:(i===3?0:1)];});
       _pxEllipse(L,cx+dj+(dj<0?-1:1),base+17.5-lev,4.5,2.6,function(x,y,dx,dy){return _ton(PXC.chaussure,_relief(dx,dy),x,y);});
     });
   }
+  if(der[0])g=bras(epG[0],epG[1],o.mg,o.coudeG);   /* bras passé derrière (pirouette) : le corps le cache */
+  if(der[1])dd=bras(epD[0],epD[1],o.md,o.coudeD);
   /* le corps : deux crêpes bombées face à face, en lentille (14/12/2026, Liam : « ça fait un peu burger »),
      bord pâle près de la jointure comme un vrai dorayaki, dessus plus doré que dessous ; le bandeau de sport serre la brioche */
   _pxEllipse(L,cx,cy,RX,RY,function(x,y,dx,dy){
@@ -4080,6 +4098,7 @@ function _pxPerso(L,E,t,o){
       else{_pxM(L,gx-1,base+20,PXC.anko[1]);_pxM(L,gx,base+20,PXC.anko[0]);_pxM(L,gx+1,base+20,PXC.anko[1]);}}
   }
   /* visage : joues d'abord, pour qu'elles ne mordent pas sur un œil qui regarde de côté */
+  var visage=function(L){
   [-13,13].forEach(function(dj){_pxEllipse(L,cx+dj,cy-4,2.4,1.3,function(x,y){return _BAYER[(y&3)*4+(x&3)]<(o.colere?12:8)?(o.colere?PX_ROUGE:PX_JOUE):null;});});
   var rg=o.regard||[0,0],ey=cy-7+rg[1],yeux=o.yeux||(o.yeuxRieurs?'rieurs':(o.paupieres?'mi':'')),cligne=!yeux&&(t%3.1)>2.98;
   [-7,7].forEach(function(dx0){
@@ -4105,12 +4124,16 @@ function _pxPerso(L,E,t,o){
   else if(b==='baille'){_pxRect(L,cx-2,my-2,5,4,PX_OEIL);_pxRect(L,cx-1,my-1,3,2,PX_LEVRE);_pxM(L,cx,my,PX_LANGUE);}
   else if(b==='gene'){_pxRect(L,cx-2,my,3,1,PX_OEIL);_pxM(L,cx+1,my-1,PX_OEIL);_pxM(L,cx+2,my-1,PX_OEIL);_pxM(L,cx+3,my-2,PX_OEIL);}   /* sourire en coin */
   else if(b==='inquiet'){for(var q=-3;q<=3;q++)_pxM(L,cx+q,my-((q+3)%2),PX_OEIL);}   /* bouche en zigzag */
+  };
+  if(tourne===null)visage(L);
+  else{var F=_pxCalque();visage(F);_pxCylindre(F,L,cx,demiL,tourne);}   /* pirouette : le visage fait le tour du corps, de dos il n'y est plus */
   /* couvre-chef */
+  var hX=cx+Math.round(o.chapeauDx||0),hY=cy+Math.round(o.chapeauDy||0);   /* couvre-chef qu'on retire ou qu'on enfile */
   if(chap==='toque'){
-    for(var ty=cy-17;ty<=cy-12;ty++)for(var tx=cx-8;tx<=cx+8;tx++){var u2=(tx-cx+8)/16;_pxM(L,tx,ty,ty===cy-15?PXC.toque[1]:_ton(PXC.toque,0.95-u2*0.75,tx,ty));}
-    _pxRect(L,cx-6,cy-22,13,6,function(x,y){return _ton(PXC.toque,0.75-(x-cx+6)/24,x,y);});   /* pas de trou entre les bouffants */
+    for(var ty=hY-17;ty<=hY-12;ty++)for(var tx=hX-8;tx<=hX+8;tx++){var u2=(tx-hX+8)/16;_pxM(L,tx,ty,ty===hY-15?PXC.toque[1]:_ton(PXC.toque,0.95-u2*0.75,tx,ty));}
+    _pxRect(L,hX-6,hY-22,13,6,function(x,y){return _ton(PXC.toque,0.75-(x-hX+6)/24,x,y);});   /* pas de trou entre les bouffants */
     [[-6,-20,5.5,5],[6,-20,5.5,5],[0,-24,7,6.5]].forEach(function(p){
-      _pxEllipse(L,cx+p[0],cy+p[1],p[2],p[3],function(x,y,dx,dy){return y>cy-16?null:_ton(PXC.toque,_relief(dx,dy)+0.15,x,y);});
+      _pxEllipse(L,hX+p[0],hY+p[1],p[2],p[3],function(x,y,dx,dy){return y>hY-16?null:_ton(PXC.toque,_relief(dx,dy)+0.15,x,y);});
     });
   }else if(serre){   /* bandeau de sport (demande de Liam du 14/12/2026) : il pince légèrement le haut de la brioche */
     for(var bb=Math.ceil(cx-demiL(cy-12)-1.2);bb<=Math.floor(cx+demiL(cy-12)+0.2);bb++)if(!L[(cy-12)*_pxW+bb])_pxM(L,bb,cy-12,PXC.croute[3]);   /* petit bourrelet au-dessus */
@@ -4119,26 +4142,16 @@ function _pxPerso(L,E,t,o){
     var kx=Math.floor(cx+demiL(cy-11)-2.1),w=Math.round(Math.sin(t*9));
     _pxTrait(L,kx,cy-11,kx+4,cy-13+w,0.6,'#d9443a');_pxTrait(L,kx,cy-11,kx+3,cy-8+w,0.6,'#b8352d');_pxM(L,kx,cy-11,'#f2725f');
   }else if(chap==='bonnet'){   /* bonnet de nuit à pompon */
-    for(var n=0;n<=14;n++){var u3=n/14,px=cx+u3*15,py=cy-15-u3*8-Math.sin(u3*Math.PI)*3,rx=12*(1-u3)+1.4*u3,ry=4.5*(1-u3)+1.4*u3;   /* la base coiffe toute la tête */
+    for(var n=0;n<=14;n++){var u3=n/14,px=hX+u3*15,py=hY-15-u3*8-Math.sin(u3*Math.PI)*3,rx=12*(1-u3)+1.4*u3,ry=4.5*(1-u3)+1.4*u3;   /* la base coiffe toute la tête */
       _pxEllipse(L,px,py,rx,ry,function(x,y){return (Math.floor((x+y)/3)%2)?'#5b7fd6':'#93abef';});}
-    for(var nb=cy-13;nb<=cy-11;nb++){var hw2=demiL(nb)+0.5;_pxRect(L,Math.ceil(cx-hw2),nb,Math.floor(hw2*2),1,nb===cy-13?'#ffffff':'#dfe6f6');}
-    _pxEllipse(L,cx+15.5,cy-24,2.3,2.3,function(x,y,dx,dy){return _ton(PXC.toque,_relief(dx,dy)+0.3,x,y);});
+    for(var nb=hY-13;nb<=hY-11;nb++){var hw2=demiL(nb-hY+cy)+0.5;_pxRect(L,Math.ceil(hX-hw2),nb,Math.floor(hw2*2),1,nb===hY-13?'#ffffff':'#dfe6f6');}
+    _pxEllipse(L,hX+15.5,hY-24,2.3,2.3,function(x,y,dx,dy){return _ton(PXC.toque,_relief(dx,dy)+0.3,x,y);});
   }
   var info={cx:cx,cy:cy,base:base};
   if(o.objets)o.objets(L,info);
   /* bras et mains, devant le corps */
-  var bras=function(sx,sy,cible,coude){
-    var k=_pxIK(sx,sy,cible[0],cible[1],coude||'bas',cx),e=k.e,m=k.m;
-    _pxTrait(L,sx,sy,e[0],e[1],2.1,PX_CONTOUR);_pxTrait(L,e[0],e[1],m[0],m[1],2.1,PX_CONTOUR);
-    _pxTrait(L,sx,sy,e[0],e[1],1.2,PXC.bras[0]);_pxTrait(L,e[0],e[1],m[0],m[1],1.2,PXC.bras[0]);
-    _pxTrait(L,sx-0.5,sy-0.5,e[0]-0.5,e[1]-0.5,0,PXC.bras[1]);_pxTrait(L,e[0]-0.5,e[1]-0.5,m[0]-0.5,m[1]-0.5,0,PXC.bras[1]);
-    if(o.muscle){var mx=(sx+e[0])/2,my2=(sy+e[1])/2-1.6;   /* le biceps gonfle */
-      _pxEllipse(L,mx,my2,3.2,2.7,function(){return PX_CONTOUR;});_pxEllipse(L,mx,my2,2.4,1.9,function(x,y,dx,dy){return _ton(PXC.bras.concat([PXC.croute[3]]),_relief(dx,dy)+0.2,x,y);});}
-    _pxEllipse(L,m[0],m[1],3.3,3.3,function(){return PX_CONTOUR;});
-    _pxEllipse(L,m[0],m[1],2.5,2.5,function(x,y,dx,dy){return _ton(PXC.main,_relief(dx,dy)+0.2,x,y);});
-    return k;
-  };
-  var g=bras(cx-RX+2,cy+1,o.mg,o.coudeG),dd=bras(cx+RX-2,cy+1,o.md,o.coudeD);   /* épaules sous la jointure : le débordement de l'anko reste visible */
+  if(!der[0])g=bras(epG[0],epG[1],o.mg,o.coudeG);
+  if(!der[1])dd=bras(epD[0],epD[1],o.md,o.coudeD);
   info.mg=g.m;info.md=dd.m;
   if(o.pouce){var pm=dd.m;_pxRect(L,pm[0]-1,pm[1]-6,3,4,PX_CONTOUR);_pxRect(L,pm[0],pm[1]-5,1,3,PXC.main[2]);}
   if(o.montre){var wx=g.e[0]+(g.m[0]-g.e[0])*0.7,wy=g.e[1]+(g.m[1]-g.e[1])*0.7;
@@ -4156,6 +4169,24 @@ function _pxPerso(L,E,t,o){
   if(o.sueur)for(var sv=0;sv<2;sv++){var sp=(t*1.6+sv*0.5)%1,sd=sv?1:-1;   /* gouttes de sueur qui volent */
     if(sp<0.8)_pxGoutte(E,cx+sd*(14+sp*9),cy-12-sp*7+sp*sp*14);}
   return info;
+}
+function _pxMain(L,x,y){_pxEllipse(L,x,y,3.3,3.3,function(){return PX_CONTOUR;});
+  _pxEllipse(L,x,y,2.5,2.5,function(xx,yy,dx,dy){return _ton(PXC.main,_relief(dx,dy)+0.2,xx,yy);});}
+/* pirouette : le visage, dessiné de face dans F, est enroulé sur le corps (rond vu d'en haut) tourné de a radians ;
+   chaque ligne est un cercle de rayon demiL(y) : un point du visage passe sur le côté, puis derrière, où il disparaît */
+function _pxCylindre(F,L,cx,demiL,a){
+  var W=_pxW,H=_pxH;
+  for(var y=0;y<H;y++){var R=demiL(y);if(R<1)continue;
+    for(var x=Math.floor(cx-R);x<=Math.ceil(cx+R);x++){var u=(x+0.5-cx)/R;if(u<=-1||u>=1||x<0||x>=W)continue;
+      var phi=Math.asin(u)-a;phi=Math.atan2(Math.sin(phi),Math.cos(phi));if(Math.abs(phi)>=Math.PI/2)continue;
+      var xs=Math.round(cx+R*Math.sin(phi)-0.5);if(xs<0||xs>=W)continue;var c=F[y*W+xs];if(c)L[y*W+x]=c;}}
+}
+/* calque tourné de a radians autour de (cx, cy), au plus proche voisin (plongeon dans le lit) */
+function _pxTourner(L,cx,cy,a){
+  var W=_pxW,H=_pxH,N=_pxCalque(),co=Math.cos(a),si=Math.sin(a);
+  for(var y=0;y<H;y++)for(var x=0;x<W;x++){var dx=x+0.5-cx,dy=y+0.5-cy,xs=Math.round(cx+dx*co+dy*si-0.5),ys=Math.round(cy-dx*si+dy*co-0.5);
+    if(xs>=0&&ys>=0&&xs<W&&ys<H){var c=L[ys*W+xs];if(c)N[y*W+x]=c;}}
+  return N;
 }
 function _pxGoutte(L,x,y){x=Math.round(x);y=Math.round(y);
   _pxM(L,x,y,'#8fc9ef');_pxRect(L,x-1,y+1,3,1,'#8fc9ef');_pxM(L,x-1,y+1,'#d8efff');_pxM(L,x,y+2,'#5aa7d8');}
@@ -4286,19 +4317,60 @@ function _pxTrophee(L,hx,hy){
   [-1,1].forEach(function(s){_pxM(L,hx+s*5,hy-10,OR[2]);_pxM(L,hx+s*6,hy-9,OR[1]);_pxM(L,hx+s*5,hy-8,OR[1]);});
   _pxRect(L,hx,hy-6,1,3,OR[1]);_pxRect(L,hx-2,hy-3,5,1,OR[2]);_pxM(L,hx-2,hy-10,'#fffbe8');
 }
+function _lisse(u){u=Math.max(0,Math.min(1,u));return u*u*(3-2*u);}   /* départ et arrivée en douceur */
+/* lit vu de face (bonne nuit) : tête de lit et oreiller derrière Kakin, couverture devant ; dy = décalage vers le bas (lit qui monte) */
+function _pxLitFond(L,dy){
+  var BOIS=PXC.bois;
+  [5,56].forEach(function(px){_pxRect(L,px,24+dy,3,64,function(x,y,i){return BOIS[i===0?4:(i===2?1:3)];});
+    _pxEllipse(L,px+1.5,23+dy,2.4,2.4,function(x,y,ddx,ddy){return _ton(BOIS,_relief(ddx,ddy)+0.3,x,y);});});
+  for(var x=8;x<56;x++){var top=27+dy-Math.round(3*Math.sin((x-7.5)/48*Math.PI));
+    for(var y=top;y<KAKIN_H;y++)_pxM(L,x,y,y===top?BOIS[5]:((x-8)%12===11?BOIS[1]:_ton(BOIS,0.5+0.12*Math.sin(x*0.5+y*1.3),x,y)));}
+  for(var oy=28;oy<=39;oy++)for(var ox=9;ox<=55;ox++){var ux=(ox+0.5-32)/23.5,uy=(oy+0.5-33.5)/6;   /* oreiller : côtés droits, coins pincés */
+    if(Math.pow(Math.abs(ux),4)+Math.pow(Math.abs(uy),2.4)>1)continue;
+    _pxM(L,ox,oy+dy,uy>0.55?'#a8a2bb':_ton(['#cfc9dc','#ece8f2','#ffffff'],0.75-uy*0.6-Math.abs(ux)*0.25,ox,oy));}
+}
+function _pxLitDevant(L,haut){
+  for(var x=4;x<60;x++){var coin=(x<6||x>57)?1:0;
+    for(var y=haut+coin;y<KAKIN_H;y++){var r=y-haut,c;
+      if(r<=2)c=r===0?'#ffffff':(r===1?'#e9ecf4':'#c3cbe0');   /* drap rabattu */
+      else{var qx=Math.floor((x-4)/7),qy=Math.floor((r-3)/6);c=(qx+qy)%2?'#4a5fae':'#3a4c94';   /* couette en carrés */
+        if(((x-4)%7===0||(r-3)%6===0)&&(x+y)%2)c='#7288d4';}   /* points de couture */
+      _pxM(L,x,y,c);}
+  }
+}
 function _kakinScene(ctx,h,t,v){
   _pxW=KAKIN_L;_pxH=KAKIN_H;
   try{
-  var B=_pxCalque(),P=_pxCalque(),C=_pxCalque(),E=_pxCalque();
+  var B=_pxCalque(),P=_pxCalque(),C=_pxCalque(),X=_pxCalque(),E=_pxCalque(),apres=null;   /* X : devant Kakin (couverture) */
   var cx=32,cy=39,sol=60,PI2=Math.PI*2,bal=Math.sin(t*PI2*0.7)*0.8;
   var o={cx:cx,cy:cy,mg:[cx-22+bal,cy+16],md:[cx+22-bal,cy+16],coudeG:'dehors',coudeD:'dehors',bouche:'sourire'};
   var ombre=function(x,rx){_pxEllipse(B,x,sol+0.5,rx||13,1.5,function(){return '#0a0705';});};
   if(h==='sport'||h==='marche')o.chapeau='bandeau';
   if(HUMEURS_KAKIN.indexOf(h)<0)h='pouce';
-  if(h==='saut'){            /* excellente journée : il saute de joie */
-    var up=Math.round(Math.abs(Math.sin(t*Math.PI*1.6))*6),air=up>2;o.dy=-up;o.respire=false;
-    o.mg=air?[cx-17,cy-12-up]:[cx-21,cy+12];o.md=air?[cx+17,cy-12-up]:[cx+21,cy+12];o.yeux='rieurs';o.bouche='grand';ombre(cx,13-up);
-    [[6,12,0],[57,14,0.33],[52,32,0.66],[8,30,0.5]].forEach(function(e){var p=(t*1.1+e[2])%1;if(p<0.65)_pxEtoile(E,e[0],e[1],p<0.3?1:2);});
+  if(h==='saut'){            /* excellente journée (demande de Liam du 14/12/2026) : un saut à droite, un à gauche, puis une pirouette en l'air */
+    var T=t%4.4,dxs=0,dys=0,pl=0,tr=null,pose='bas';
+    if(T<0.8){var u0=T/0.8;dxs=6*_lisse(u0);dys=-5*Math.sin(Math.PI*u0);pose=dys<-1.5?'haut':'bas';o.regard=[1,0];}
+    else if(T<1.0){dxs=6;pl=1;}
+    else if(T<1.8){var u1=(T-1)/0.8;dxs=6-12*_lisse(u1);dys=-5*Math.sin(Math.PI*u1);pose=dys<-1.5?'haut':'bas';o.regard=[-1,0];}
+    else if(T<2.1){dxs=-6;pl=2;pose='elan';}
+    else if(T<3.5){dxs=-6+6*_lisse((T-2.1)/0.4);pose='haut';   /* il monte, tourne sur lui-même en l'air, redescend */
+      dys=T<2.5?-8*(1-Math.pow(1-(T-2.1)/0.4,2)):(T<3.1?-8:-8*(1-Math.pow((T-3.1)/0.4,2)));
+      if(T>2.4&&T<3.2)tr=PI2*_lisse((T-2.4)/0.8);}
+    else{dys=-Math.abs(Math.sin((T-3.5)*Math.PI*2.2))*2;pl=T<3.62?1:0;pose='victoire';}
+    var X0=cx+Math.round(dxs),Y0=cy+Math.round(dys),Ys=Y0+pl;o.dx=Math.round(dxs);o.dy=Math.round(dys);o.plie=pl;o.respire=false;
+    o.yeux='rieurs';o.bouche=pose==='elan'?'o':'grand';
+    if(pose==='bas'){o.mg=[X0-21,Ys+11];o.md=[X0+21,Ys+11];}
+    else if(pose==='elan'){o.mg=[X0-23,Ys+9];o.md=[X0+23,Ys+9];}
+    else if(pose==='victoire'){o.mg=[X0-19,Ys-11];o.md=[X0+19,Ys-11];}
+    else{o.mg=[X0-17,Ys-12];o.md=[X0+17,Ys-12];}
+    if(tr!==null){   /* pirouette : le visage fait le tour, les bras levés passent devant puis derrière */
+      var co=Math.cos(tr),si=Math.sin(tr);o.tourne=tr;
+      o.epaules=[[X0-18*co,Ys+1],[X0+18*co,Ys+1]];o.mg=[X0-17*co,Ys-12];o.md=[X0+17*co,Ys-12];o.derriere=[si<0,si>0];
+      for(var s0=0;s0<2;s0++)for(var q0=0;q0<16;q0++){var ph=s0*Math.PI-tr*1.4+q0*0.07;   /* traînées du tourbillon */
+        _pxM(Math.sin(ph)>0?E:B,X0+25*Math.cos(ph),Y0+4+5.5*Math.sin(ph),_alpha('#f6ede3',0.9*(1-q0/16)));}
+    }
+    ombre(X0,Math.max(6,13+Math.round(dys*0.8)));
+    if(T>2.3)[[6,12,0],[57,14,0.33],[52,32,0.66],[8,30,0.5]].forEach(function(e){var p=(t*1.1+e[2])%1;if(p<0.65)_pxEtoile(E,e[0],e[1],p<0.3?1:2);});
   }else if(h==='pouce'){     /* dans la cible : pouce levé, clin d'œil */
     o.md=[cx+21,cy-7];o.coudeD='bas';o.pouce=true;o.yeux=(t%2.4)>1.5?'clin':'';o.bouche=o.yeux?'grand':'sourire';ombre(cx);
   }else if(h==='funambule'){ /* tout juste : en équilibre sur une corde, puis « ouf » */
@@ -4329,11 +4401,40 @@ function _kakinScene(ctx,h,t,v){
     o.objets=function(L2){_pxTrophee(L2,hx,hy);};
     for(var k=0;k<10;k++){var cc=(t*0.55+k*0.1)%1;_pxM(E,(k*13+5+Math.round(Math.sin(t*3+k)*2)+KAKIN_L)%KAKIN_L,Math.round(cc*56),['#ff7a66','#ffd86b','#8fc9ef','#9bdb9e'][k%4]);}
     ombre(cx+dx2,13);
-  }else if(h==='nuit'){      /* journée terminée : bonnet de nuit, bâillement, « zzz » */
-    var c3=t%3.6,bai=c3>2.1&&c3<3.2;o.chapeau='bonnet';o.yeux='ferme';o.bouche=bai?'baille':'sourire';
-    if(bai){o.md=[cx+7,cy-2];o.coudeD='bas';}
-    for(var z=0;z<3;z++){var zp=(t*0.5+z/3)%1;_pxZ(E,cx+18+zp*8,cy-22-zp*14,zp<0.5?3:4,_alpha('#dfe6f6',1-zp*0.8));}
-    ombre(cx);
+  }else if(h==='nuit'){      /* bonne nuit (demande de Liam du 14/12/2026) : il lance sa toque, enfile son bonnet de nuit, bâille,
+                                saut de l'ange dans un lit qui monte du bas, il s'y emmitoufle ; ensuite il dort (pas de boucle) */
+    var T=t,lit=null,couv=52,ang=0,mains=false,dyn=0,an=null;o.respire=false;
+    if(T<0.5){var a1=_lisse(T/0.5);o.md=[cx+22-13*a1,cy+16-29*a1];o.yeux='mi';o.regard=[1,-1];}   /* la main va chercher la toque */
+    else if(T<0.9){var b1=_lisse((T-0.5)/0.4);o.chapeauDx=4*b1;o.chapeauDy=-2*b1;o.md=[cx+9+4*b1,cy-13-2*b1];o.yeux='mi';o.regard=[1,-1];}
+    else if(T<1.4){var c1=(T-0.9)/0.5,r1=_lisse(c1);o.chapeauDx=4+40*c1;o.chapeauDy=-2-36*c1+40*c1*c1;   /* la toque s'envole */
+      o.md=[cx+13+9*r1,cy-15+31*r1];o.regard=[2,-1];o.bouche='o';}
+    else if(T<2.2){var d1=(T-1.4)/0.8;o.chapeau='bonnet';   /* le bonnet tombe, il l'attrape et l'enfile */
+      if(d1<0.7){o.chapeauDy=-36*(1-_lisse(d1/0.7));var m1=_lisse(d1/0.3);o.mg=[cx-22+8*m1,cy+16-31*m1];o.md=[cx+22-8*m1,cy+16-31*m1];o.regard=[0,-2];o.bouche='o';}
+      else{o.mg=[cx-13,cy-12];o.md=[cx+13,cy-12];o.yeux='rieurs';}}
+    else if(T<3.0){o.chapeau='bonnet';o.yeux='ferme';o.bouche='baille';o.md=[cx+7,cy-2];o.coudeD='bas';o.mg=[cx-16,cy-14];}   /* bâillement, il s'étire */
+    else{o.chapeau='bonnet';
+      if(T<3.4){var f1=_lisse((T-3)/0.4);o.plie=Math.round(3*f1);o.mg=[cx-23,cy+o.plie+10];o.md=[cx+23,cy+o.plie+10];o.yeux='rieurs';o.bouche='grand';}   /* élan */
+      else if(T<4.1){var g1=Math.min(1,(T-3.4)/0.5);dyn=Math.round(-11*(1-(1-g1)*(1-g1)));o.yeux=T<3.9?'rieurs':'';o.bouche=T<3.9?'grand':'o';o.regard=T<3.9?[0,0]:[0,2];
+        o.mg=[cx-29,cy+dyn-5];o.md=[cx+29,cy+dyn-5];}   /* saut de l'ange, bras en ailes ; puis il regarde le lit */
+      else if(T<4.6){var i1=(T-4.1)/0.5,w1=_lisse(i1);dyn=Math.round(-11+16*i1*i1);ang=-0.35*Math.sin(Math.PI*i1);o.yeux='rieurs';o.bouche='grand';
+        o.mg=[cx-29+19*w1,cy+dyn-5-8*w1];o.md=[cx+29-19*w1,cy+dyn-5-8*w1];
+        for(var v1=-1;v1<=1;v1++)_pxRect(E,cx+v1*9,cy+dyn-38+Math.abs(v1)*3,1,7,_alpha('#f6ede3',0.55));}   /* il plonge */
+      else{dyn=5;mains=true;
+        if(T<5.4){var j1=_lisse((T-4.6)/0.8);couv=Math.round(52-8*j1);o.dx=T<5.2?(Math.sin(T*28)>0?1:-1):0;o.yeux='rieurs';   /* il s'emmitoufle */
+          if(T<5.0){var pf=(T-4.6)/0.4;[-1,1].forEach(function(s){_pxEllipse(E,cx+s*(24+pf*8),50-pf*7,1.5+pf*1.5,1.2+pf,function(){return _alpha('#ffffff',0.8*(1-pf));});});}}
+        else{couv=44-(Math.sin((T-5.4)*PI2*0.3)>0.3?1:0);o.yeux='ferme';   /* il dort, la couette respire */
+          var zt=(T-5.6)*0.5;for(var z=0;z<3;z++){var zp=zt-z/3;if(zp<0)continue;zp%=1;_pxZ(E,cx+18+zp*8,cy+dyn-22-zp*14,zp<0.5?3:4,_alpha('#dfe6f6',1-zp*0.8));}}
+        o.mg=[cx+(o.dx||0)-11,couv+1];o.md=[cx+(o.dx||0)+11,couv+1];o.coudeG=o.coudeD='bas';}   /* coudes sous la couette */
+      o.dy=dyn;
+      if(T>=3.5)lit=Math.round(44*(1-_lisse((T-3.5)/0.5)));
+    }
+    if(lit===null||lit>24)ombre(cx,Math.max(6,13+Math.round(dyn*0.8)));
+    if(lit!==null){_pxLitFond(P,lit);_pxLitDevant(X,couv+lit);}
+    apres=function(info){
+      if(ang)C=_pxTourner(C,cx,cy+dyn,ang);
+      if(mains){_pxMain(X,info.mg[0],info.mg[1]);_pxMain(X,info.md[0],info.md[1]);}   /* les mains tiennent le bord de la couette */
+    };
+    o.lit=lit;o.couverture=lit===null?null:couv;
   }else if(h==='loupe'){     /* un macro déborde : il inspecte à la loupe, l'œil grossi */
     var sc=Math.sin(t*PI2*0.7),lx=cx+10,ly=cy-7+Math.round(sc),hx2=cx+21,hy2=cy+8+Math.round(sc);
     o.md=[hx2,hy2];o.coudeD='dehors';o.regard=[2,0];o.bouche='o';
@@ -4380,9 +4481,10 @@ function _kakinScene(ctx,h,t,v){
       ombre(cx);
     }
   }
-  _pxPerso(C,E,t,o);
+  var info=_pxPerso(C,E,t,o);
+  if(apres)apres(info);
   var img=ctx.createImageData(KAKIN_L,KAKIN_H),dd=img.data;
-  _pxFusion(dd,B,null);_pxFusion(dd,P,PX_CONTOUR);_pxFusion(dd,C,PX_CONTOUR);_pxFusion(dd,E,null);
+  _pxFusion(dd,B,null);_pxFusion(dd,P,PX_CONTOUR);_pxFusion(dd,C,PX_CONTOUR);_pxFusion(dd,X,PX_CONTOUR);_pxFusion(dd,E,null);
   ctx.putImageData(img,0,0);
   return img;
   }finally{_pxW=PX_L;_pxH=PX_H;}
@@ -4398,7 +4500,7 @@ function _kakinLancer(h,v){
   var calme=false;try{calme=!!(window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches);}catch(e){}
   var k={h:h,v:v,debut:Date.now(),der:0};_kakin=k;
   var dessine=function(tt){try{_kakinScene(ctx,h,tt,v);}catch(e){}};
-  if(calme||typeof requestAnimationFrame!=='function'){dessine(1.2);return;}   /* mouvement réduit : une image fixe */
+  if(calme||typeof requestAnimationFrame!=='function'){dessine(h==='saut'?3.8:(h==='nuit'?6.2:1.2));return;}   /* mouvement réduit : une image fixe (bras levés ; endormi dans son lit) */
   var boucle=function(){
     if(_kakin!==k)return;
     if(!cv.isConnected){_kakin=null;return;}   /* bandeau remplacé (message d'info) */

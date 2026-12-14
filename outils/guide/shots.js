@@ -66,7 +66,7 @@ async function contexte(b,auth){
   await prendre(page,'16-repas-haut',onglet('recipes')+`S.displayDate=S.today;render();${haut}`);
   await prendre(page,'17-repas-cartes',vers('.repas-moments',100));
   await prendre(page,'18-repas-marge',vers('.marge-jour',380));
-  await prendre(page,'19-point-coach',`${haut}showCoachToast(S.today);`,{attente:900});
+  await prendre(page,'19-point-coach',`${haut}showCoachToast(S.today);`,{attente:6500});   /* le soir, Kakin est au lit apres 5,4 s */
   await prendre(page,'20-repas-jour-passe',`${fermer}S.displayDate=shiftDate(S.today,-5);render();`+vers('.repas-moments',100));
   await prendre(page,'21-recettes-liste',`${fermer}S.displayDate=S.today;S.mealTab='lunch';S.openRec=null;render();`+vers('.meal-tabs',120));
   await prendre(page,'22-recette-ouverte',`${fermer}S.mealTab='lunch';S.openRec='ai_demo_4';render();`+vers('.rbody[data-rec="ai_demo_4"]',230),{attente:900});
