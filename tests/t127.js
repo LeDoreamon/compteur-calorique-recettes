@@ -87,6 +87,20 @@ t('*** devant le four, il est agace (sourcils, paupieres, bouche), jamais souria
     if(o.colere)colere++;}
   if(colere<20)throw new Error('pas assez de colere : '+colere);
 });
+t('*** dorayaki, pas burger : l\'anko deborde des crepes et coule ; pas de pixel blanc dans les yeux ***',()=>{
+  const L=X('_pxCalque()'),E=X('_pxCalque()'),W=X('PX_L'),cx=54,cy=59;
+  X('_pxPerso')(L,E,0,{cx,cy,mg:[31,75],md:[77,75],regard:[0,0],bouche:'sourire'});   /* t=0 : pas de respiration, jointure a cy */
+  const anko=X('PXC.anko'),px=(x,y)=>L[y*W+x];
+  /* les coulures descendent sous la jointure, a plusieurs endroits (les bouts de la jointure sont caches par les epaules) */
+  if(anko.indexOf(px(cx-21,cy))<0||anko.indexOf(px(cx+21,cy))<0)throw new Error('le debordement aux bouts est cache');
+  const xs=new Set();for(let y=cy+3;y<=cy+5;y++)for(let x=cx-20;x<=cx+20;x++)if(anko.indexOf(px(x,y))>=0)xs.add(x);
+  if(xs.size<3)throw new Error('pas assez de coulures : '+xs.size);
+  for(let y=cy-10;y<=cy-5;y++)for(let x=cx-10;x<=cx+10;x++)if(px(x,y)==='#ffffff')throw new Error('pixel blanc a '+[x-cx,y-cy]);
+});
+t('bras au repos presque tendu (plus de coude « carre »)',()=>{
+  const d=Math.hypot(32-(56-18),75.5-60),max=X('BRAS_L1+BRAS_L2');
+  if(d<0.9*max||d>max-0.5)throw new Error('distance '+d.toFixed(1)+' sur '+max);
+});
 t('palette : des couleurs valides',()=>{
   const p=X('PXC');Object.keys(p).forEach(k=>p[k].forEach(c=>{if(!/^#[0-9a-f]{6}$/i.test(c))throw new Error(k+' '+c);}));
 });
