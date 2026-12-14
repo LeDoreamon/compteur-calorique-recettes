@@ -74,11 +74,11 @@ t('*** 17 scenes dessinees tout du long (64 x 64), bras jamais etires ***',()=>{
   eq(X('_pxStats.horsPortee'),0,'bras tire au-dela de sa longueur :');
   eq(X('_pxW')+'x'+X('_pxH'),'144x88','taille de l\'ecran de chargement retablie :');
 });
-t('*** assis par terre (au-dela, trop bas) ; bandeau et sueur pour le sport ; bonnet la nuit ***',()=>{
+t('*** assis par terre (au-dela, trop bas) ; bandeau et sueur pour le sport ; bonnet la nuit (apres la toque) ***',()=>{
   const c=fauxCtx(),o=(h,v,tt)=>{X('_kakinScene')(c,h,tt||0.5,v||'');return X('_pxDernierPerso');};
   eq(o('assis_repu').assis,true);eq(o('assis_bas').assis,true);
   X('SPORTS_KAKIN').forEach(v=>{const p=o('sport',v);eq(p.chapeau,'bandeau',v);eq(p.sueur,true,v);});
-  eq(o('marche').chapeau,'bandeau');eq(o('nuit').chapeau,'bonnet');eq(o('pouce').chapeau,undefined,'toque par defaut :');
+  eq(o('marche').chapeau,'bandeau');eq(o('nuit','',0.2).chapeau,undefined,'toque au debut de la nuit :');eq(o('nuit','',2.6).chapeau,'bonnet');eq(o('pouce').chapeau,undefined,'toque par defaut :');
   let enLair=false;for(let tt=0;tt<1.5;tt+=0.05)if((o('saut','',tt).dy||0)<0)enLair=true;if(!enLair)throw new Error('saut sans saut');
 });
 t('le bandeau serre legerement la brioche',()=>{
@@ -98,9 +98,33 @@ t('*** un message affiche juste apres une fermeture reste visible ***',()=>{
     if(docEl('coach-toast').style.display==='none')throw new Error('masque par la fermeture precedente');}
   finally{sb.setTimeout=vrai;}
 });
+t('*** saut : a droite, a gauche, puis une pirouette de 360 degres en l\'air ***',()=>{
+  const c=fauxCtx(),o=tt=>{X('_kakinScene')(c,'saut',tt,'');return X('_pxDernierPerso');};
+  let droite=false,gauche=false;for(let tt=0;tt<1.0;tt+=0.05)if((o(tt).dx||0)>=5)droite=true;
+  for(let tt=1.2;tt<2.1;tt+=0.05)if((o(tt).dx||0)<=-5)gauche=true;
+  if(!droite||!gauche)throw new Error('droite '+droite+', gauche '+gauche);
+  let max=0;for(let tt=2.1;tt<3.5;tt+=0.02){const p=o(tt);if(p.tourne!==undefined){max=Math.max(max,p.tourne);if(!(p.dy<0))throw new Error('pirouette au sol a '+tt.toFixed(2));}}
+  if(max<6)throw new Error('tour incomplet : '+max.toFixed(2)+' rad');
+  eq(o(3.8).tourne,undefined,'de face apres le tour :');
+});
+t('pirouette : de face, rien ne change ; de dos, plus de visage',()=>{
+  const W=X('PX_L'),oeil=X('PX_OEIL'),des=(a)=>{const L=X('_pxCalque()'),E=X('_pxCalque()'),p={cx:60,cy:50,mg:[40,40],md:[80,40],respire:false};
+    if(a!==null)p.tourne=a;X('_pxPerso')(L,E,0,p);return L;};
+  const n=(L)=>L.filter(v=>v===oeil).length,f=des(null),z=des(0),d=des(Math.PI);
+  eq(f.join(),z.join(),'angle 0 = de face :');if(!(n(f)>10))throw new Error('pas de visage de face');eq(n(d),0,'visage vu de dos :');
+});
+t('*** nuit : toque lancee, bonnet enfile, baillement, saut de l\'ange dans un lit qui monte, emmitoufle, puis il dort ***',()=>{
+  const c=fauxCtx(),o=tt=>{X('_kakinScene')(c,'nuit',tt,'');return X('_pxDernierPerso');};
+  if(!(o(1.2).chapeauDx>10))throw new Error('la toque ne part pas');
+  eq(o(2.6).bouche,'baille');eq(o(2.6).lit,null,'pas de lit avant le saut :');
+  const a=o(3.7);if(!(a.lit>0))throw new Error('le lit ne monte pas : '+a.lit);if(!(a.dy<0))throw new Error('pas en l\'air au-dessus du lit');
+  const b=o(4.9);eq(b.lit,0);if(!(b.couverture<52&&b.couverture>44))throw new Error('couette : '+b.couverture);
+  [6.2,30].forEach(tt=>{const p=o(tt);eq(p.lit,0,tt+' s :');eq(p.yeux,'ferme',tt+' s :');if(!(p.couverture<=44))throw new Error('pas emmitoufle a '+tt+' s');});
+  X('_pxStats.horsPortee=0');for(let tt=0;tt<8;tt+=0.02)o(tt);eq(X('_pxStats.horsPortee'),0,'bras etire :');
+});
 t('mouvement reduit : une image fixe ; sinon environ 30 images/s',()=>{
   const s=X('_kakinLancer.toString()');
-  if(!/if\(calme\|\|typeof requestAnimationFrame!=='function'\)\{dessine\(1\.2\);return;\}/.test(s))throw new Error('calme');
+  if(!/if\(calme\|\|typeof requestAnimationFrame!=='function'\)\{dessine\(h==='saut'\?3\.8:\(h==='nuit'\?6\.2:1\.2\)\);return;\}/.test(s))throw new Error('calme');
   if(!/n-k\.der>=33/.test(s))throw new Error('cadence');
 });
 
