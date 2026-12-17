@@ -83,6 +83,7 @@ button { font-family: var(--font); font-size: 14px; cursor: pointer; }
 .pick-choix .pc-tit { flex-shrink: 0; font-size: 10px; color: var(--text3); text-transform: uppercase; letter-spacing: .06em; }
 .pick-chip { flex-shrink: 0; white-space: nowrap; padding: 4px 9px; background: var(--green-bg); border: 0.5px solid rgba(111,191,115,.45); border-radius: 12px; color: var(--text); font-size: 11.5px; cursor: pointer; }
 .pick-chip b { color: var(--green); font-weight: 600; margin-left: 3px; }
+.em-grp { font-size: 10px; font-weight: 600; text-transform: uppercase; letter-spacing: .06em; padding: 10px 0 3px; display: flex; align-items: center; gap: 5px; }
 .pick-grp { font-size: 10px; color: var(--text3); text-transform: uppercase; letter-spacing: .06em; margin: 9px 0 3px; }
 .pick-row { display: flex; align-items: center; gap: 8px; padding: 5px 4px 5px 8px; border-bottom: 0.5px solid rgba(246,237,227,.05); border-radius: 6px; }
 .pick-row.on { background: var(--green-bg); box-shadow: inset 3px 0 0 var(--green); }
@@ -434,7 +435,7 @@ body.auth-ouvert #root { display: none; }
     <a id="set-guide" href="guide.pdf" target="_blank" rel="noopener" style="display:block;box-sizing:border-box;width:100%;margin-top:10px;padding:10px;background:transparent;border:0.5px solid var(--border);border-radius:8px;color:var(--text2);font-size:13px;text-align:center;text-decoration:none;">📖 Guide d'utilisation (PDF)</a>
     <button onclick="closeSettings();deconnexion()" style="width:100%;margin-top:10px;padding:10px;background:transparent;border:0.5px solid rgba(224,92,79,.4);border-radius:8px;color:var(--red);font-size:13px;cursor:pointer;">⏻ Se déconnecter</button>
     <button onclick="closeSettings();demanderSuppressionCompte()" style="display:block;margin:14px auto 0;background:none;border:0;padding:6px 10px;color:var(--red);font-size:12px;cursor:pointer;font-family:inherit;text-decoration:underline;">Supprimer mon compte</button>
-    <div style="font-size:11px;color:var(--text3);text-align:center;margin-top:12px;opacity:.7;">Dorayaki · build 2026-12-14 23h41 · <button onclick="montrerNouveautes()" style="background:none;border:0;padding:0;color:var(--blue);font-size:11px;cursor:pointer;font-family:inherit;text-decoration:underline;">Quoi de neuf ?</button></div>
+    <div style="font-size:11px;color:var(--text3);text-align:center;margin-top:12px;opacity:.7;">Dorayaki · build 2026-12-17 13h38 · <button onclick="montrerNouveautes()" style="background:none;border:0;padding:0;color:var(--blue);font-size:11px;cursor:pointer;font-family:inherit;text-decoration:underline;">Quoi de neuf ?</button></div>
   </div>
 </div>
 
@@ -710,12 +711,15 @@ body.auth-ouvert #root { display: none; }
     <button onclick="lookupBarcode(document.getElementById('scan-code').value)" style="padding:11px 17px;background:var(--green);border:none;border-radius:9px;color:var(--bg);font-size:14px;font-weight:700;cursor:pointer;">OK</button>
   </div>
 </div>
-<script src="catalogue.js?v=2026-12-14-2341"></script>
+<script src="catalogue.js?v=2026-12-17-1338"></script>
 <script>
 // Nouveautes : a chaque build, une entree en tete (BUILD_ID = sw.js CACHE sans
 // « macros- »). Montrees une fois par appareil, a la premiere ouverture qui suit.
-const BUILD_ID='2026-12-14-2341';
+const BUILD_ID='2026-12-17-1338';
 const NOUVEAUTES=[
+  {b:'2026-12-17-1338',points:[
+    'Dans « Modifier le repas », les ingrédients sont rangés par provenance (frigo, congélateur, placards, épices), aux couleurs de l’inventaire, puis par ordre alphabétique.'
+  ]},
   {b:'2026-12-14-2341',points:[
     'Copier un repas pour le lendemain puis en retirer un aliment qui n’était plus en stock (le dernier yaourt, par exemple) ne le remet plus dans l’inventaire : seul ce qui a vraiment été retiré du stock y revient.'
   ]},
@@ -7969,6 +7973,14 @@ function _emRowMacros(row,qty){
   if(row._pu)return{kcal:row._pu.kcal*qty,prot:row._pu.prot*qty,gluc:row._pu.gluc*qty,lip:row._pu.lip*qty};
   return{kcal:0,prot:0,gluc:0,lip:0,unknown:true};
 }
+/* Modifier un repas (17/12/2026, idee de Liam) : ingredients ranges par provenance (Frigo, Congelateur,
+   Placards, Epices, puis hors inventaire), par ordre alphabetique, nom a la couleur du rangement comme dans les recettes */
+var EM_ORDRE=['frigo','congelateur','placards','epices','hors'];
+function _emCat(g){if(!g||g.src==='ia'||!g.id)return 'hors';var c=_catIngredient(resolveInv(g.id,g.n||g.name));return CINFO[c]?c:'hors';}
+function _emTrier(){
+  _emRows.forEach(function(r){r._cat=_emCat(r);});
+  _emRows.sort(function(a,b){return EM_ORDRE.indexOf(a._cat)-EM_ORDRE.indexOf(b._cat)||(a.name||'').localeCompare(b.name||'','fr',{sensitivity:'base'});});
+}
 function _emMkRow(g){
   var q=g.qty||0;
   var pu=q>0&&(g.kcal||g.prot||g.gluc||g.lip)?{kcal:(g.kcal||0)/q,prot:(g.prot||0)/q,gluc:(g.gluc||0)/q,lip:(g.lip||0)/q}:null;
@@ -7994,6 +8006,7 @@ function openEditMeal(day,idx){
   _emRows=[];
   if(detailed)(m.ings||[]).forEach(function(g){_emRows.push(_emMkRow(g));});
   (m.extras||[]).forEach(function(g){_emRows.push(_emMkRow(g));});
+  _emTrier();
   if(detailed)_emBase={kcal:0,prot:0,gluc:0,lip:0};
   else{var b=m.macros||r||{};_emBase={kcal:Math.round(b.kcal||0),prot:Math.round(b.prot||0),gluc:Math.round(b.gluc||0),lip:Math.round(b.lip||0)};}
   _emOrig=_emRows.map(function(x){return{id:x.id,n:x.n||x.name,oq:x.qty};});_emConvert=false;
@@ -8038,14 +8051,16 @@ function renderEmIngs(){
       +'<span style="font-size:10px;color:var(--text3);text-transform:uppercase;letter-spacing:.06em;">Ingrédients</span>'
       +'<button onclick="toggleEmMacros()" title="Afficher le détail des macros" style="background:none;border:none;color:'+(S.voirMacrosIng?'var(--gold)':'var(--text3)')+';font-size:14px;cursor:pointer;padding:0 4px;line-height:1;">\u{1F441}</button></div>';
   }
+  var prec=null;
   html+=_emRows.map(function(g,i){
-    var est=(g.src==='ia');
+    var est=(g.src==='ia'),cat=g._cat||_emCat(g),inf=CINFO[cat],tete='';
+    if(cat!==prec){prec=cat;tete='<div class="em-grp" style="color:'+(inf?inf.coul:'var(--text3)')+';">'+(inf?inf.sym+' '+inf.label:'Hors inventaire')+'</div>';}
     var col=est?'var(--blue)':'var(--text2)';
     var bord=est?'rgba(95,168,201,.25)':'rgba(246,237,227,.12)';
     var m=_emRowMacros(g,g.qty)||{};
-    return '<div style="display:flex;align-items:center;gap:8px;padding:6px 0 '+(S.voirMacrosIng?'2px':'6px')+';border-top:0.5px solid rgba(246,237,227,.06);">'
+    return tete+'<div style="display:flex;align-items:center;gap:8px;padding:6px 0 '+(S.voirMacrosIng?'2px':'6px')+';border-top:0.5px solid rgba(246,237,227,.06);">'
       +(est?'<span style="color:var(--blue);font-size:11px;flex-shrink:0;" title="Estimé, hors inventaire">\u25C7</span>':'')
-      +'<span style="flex:1;min-width:0;font-size:13px;color:'+col+';">'+g.name+'</span>'
+      +'<span style="flex:1;min-width:0;font-size:13px;color:'+col+';">'+(inf?'<span class="'+_clsIng(cat)+'" style="font-weight:500;">'+g.name+'</span>':g.name)+'</span>'
       +'<input type="number" id="em-ing-'+i+'" value="'+g.qty+'" min="0" oninput="updateEmTotals()" style="width:64px;padding:5px 6px;background:var(--bg);border:0.5px solid '+bord+';border-radius:6px;color:'+(est?'var(--blue)':'var(--text)')+';font-size:13px;outline:none;text-align:center;">'
       +'<span style="font-size:11px;color:var(--text3);min-width:22px;">'+g.unit+'</span>'
       +'<span id="em-ingk-'+i+'" style="font-size:11px;color:var(--orange);min-width:52px;text-align:right;">0 kcal</span>'
@@ -8085,7 +8100,7 @@ function emConfirmAdd(){
   document.getElementById('em-ing-picker').style.display='none';
   if(!it||q<=0)return;
   _emRows.push({id:it.id,name:it.name,qty:q,unit:it.unit||'',_pu:null});
-  renderEmIngs();updateEmTotals();
+  _emTrier();renderEmIngs();updateEmTotals();
 }
 function updateEmTotals(){
   var R=function(v){return Math.max(0,Math.round(v));};
