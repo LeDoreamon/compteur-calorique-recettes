@@ -435,7 +435,7 @@ body.auth-ouvert #root { display: none; }
     <a id="set-guide" href="guide.pdf" target="_blank" rel="noopener" style="display:block;box-sizing:border-box;width:100%;margin-top:10px;padding:10px;background:transparent;border:0.5px solid var(--border);border-radius:8px;color:var(--text2);font-size:13px;text-align:center;text-decoration:none;">📖 Guide d'utilisation (PDF)</a>
     <button onclick="closeSettings();deconnexion()" style="width:100%;margin-top:10px;padding:10px;background:transparent;border:0.5px solid rgba(224,92,79,.4);border-radius:8px;color:var(--red);font-size:13px;cursor:pointer;">⏻ Se déconnecter</button>
     <button onclick="closeSettings();demanderSuppressionCompte()" style="display:block;margin:14px auto 0;background:none;border:0;padding:6px 10px;color:var(--red);font-size:12px;cursor:pointer;font-family:inherit;text-decoration:underline;">Supprimer mon compte</button>
-    <div style="font-size:11px;color:var(--text3);text-align:center;margin-top:12px;opacity:.7;">Dorayaki · build 2026-12-17 13h38 · <button onclick="montrerNouveautes()" style="background:none;border:0;padding:0;color:var(--blue);font-size:11px;cursor:pointer;font-family:inherit;text-decoration:underline;">Quoi de neuf ?</button></div>
+    <div style="font-size:11px;color:var(--text3);text-align:center;margin-top:12px;opacity:.7;">Dorayaki · build 2026-12-18 15h20 · <button onclick="montrerNouveautes()" style="background:none;border:0;padding:0;color:var(--blue);font-size:11px;cursor:pointer;font-family:inherit;text-decoration:underline;">Quoi de neuf ?</button></div>
   </div>
 </div>
 
@@ -711,12 +711,15 @@ body.auth-ouvert #root { display: none; }
     <button onclick="lookupBarcode(document.getElementById('scan-code').value)" style="padding:11px 17px;background:var(--green);border:none;border-radius:9px;color:var(--bg);font-size:14px;font-weight:700;cursor:pointer;">OK</button>
   </div>
 </div>
-<script src="catalogue.js?v=2026-12-17-1338"></script>
+<script src="catalogue.js?v=2026-12-18-1520"></script>
 <script>
 // Nouveautes : a chaque build, une entree en tete (BUILD_ID = sw.js CACHE sans
 // « macros- »). Montrees une fois par appareil, a la premiere ouverture qui suit.
-const BUILD_ID='2026-12-17-1338';
+const BUILD_ID='2026-12-18-1520';
 const NOUVEAUTES=[
+  {b:'2026-12-18-1520',points:[
+    'Analyse des photos de repas : l’appli appelle directement le modèle Gemini le plus récent (un peu plus rapide), et passe par Gemini Flash-Lite avant Groq quand ton quota gratuit Gemini du jour est épuisé.'
+  ]},
   {b:'2026-12-17-1338',points:[
     'Dans « Modifier le repas », les ingrédients sont rangés par provenance (frigo, congélateur, placards, épices), aux couleurs de l’inventaire, puis par ordre alphabétique.'
   ]},
@@ -2508,7 +2511,14 @@ const MODELE_VISION='qwen/qwen3.8-27b';
 const MODELE_RECETTES='openai/gpt-oss-120b';
 // Photos de repas : Gemini Flash (cle facultative, Google AI Studio), plus precis
 // que la vision Groq. Sans cle ou en cas d'echec, repli sur Groq.
-const MODELE_GEMINI='gemini-2.5-flash',MODELE_GEMINI_REPLI='gemini-flash-latest',MODELE_GEMINI_LEGER='gemini-flash-lite-latest';   /* LEGER : si Flash est sature (503) */
+/* Gemini (18/12/2026) : Google a retire 2.5 Flash ; l'alias « dernier Flash » (3.8 Flash, quota gratuit de Liam :
+   5 requetes/min, 20/jour) est appele directement, au lieu d'un essai perdu sur 2.5 a chaque analyse.
+   LEGER (« dernier Flash-Lite », 3.5 Flash Lite : 15/min, 500/jour) prend le relais si Flash est retire,
+   sature (503) ou a epuise son quota (429), avant Groq. */
+const MODELE_GEMINI='gemini-flash-latest',MODELE_GEMINI_LEGER='gemini-flash-lite-latest';
+var _modeleGemini='';   /* modele qui a vraiment repondu (modelVersion), montre dans le rapport « Un souci ? » */
+try{_modeleGemini=String(localStorage.getItem('dz_modele_gemini')||'');}catch(e){}
+function _noterModeleGemini(m){m=String(m||'').replace(/[^A-Za-z0-9._-]/g,'').slice(0,60);if(!m)return;_modeleGemini=m;try{localStorage.setItem('dz_modele_gemini',m);}catch(e){}}
 function getGeminiKey(){try{return localStorage.getItem('gemini_key')||'';}catch(e){return '';}}
 // Deux formats Google : historique « AIza… » et nouveau « AQ.… » (2026)
 function _cleGeminiValide(k){return /^(AIza[0-9A-Za-z_-]{30,}|AQ\.[0-9A-Za-z_.-]{20,})$/.test(String(k||''));}
@@ -3104,7 +3114,7 @@ function _texteRapport(){
   var inst=false;try{inst=(window.matchMedia&&window.matchMedia('(display-mode: standalone)').matches)||navigator.standalone===true;}catch(e){}
   var l=['Rapport Dorayaki','Build : '+BUILD_ID,'Date : '+new Date().toLocaleString('fr-FR'),
     'Appareil : '+_sansSecret((navigator&&navigator.userAgent)||'?'),'Mode : '+(inst?'appli installée':'navigateur'),
-    'IA : '+(ia.join(' + ')||'aucune'),'Synchro : '+(typeof _syncStatus!=='undefined'?_syncStatus:'?')+(_lastSyncErr?' ('+_sansSecret(_lastSyncErr)+')':''),
+    'IA : '+(ia.join(' + ')||'aucune')+(_modeleGemini?' (dernier modèle Gemini : '+_modeleGemini+')':''),'Synchro : '+(typeof _syncStatus!=='undefined'?_syncStatus:'?')+(_lastSyncErr?' ('+_sansSecret(_lastSyncErr)+')':''),
     '','Erreurs ('+j.length+') :'];
   if(!j.length)l.push('aucune');
   j.slice().reverse().forEach(function(e){
@@ -5276,9 +5286,9 @@ async function _callGemini(messages,maxTokens,system,temperature,_modele,_sansBo
     });
     return {role:m.role==='assistant'?'model':'user',parts:parts};
   });
-  // Les modeles 2.5 « reflechissent » dans le budget de sortie : on le garde large
+  // Les modeles Flash « reflechissent » dans le budget de sortie : on le garde large
   const body={contents:contents,generationConfig:{temperature:temperature==null?0.2:temperature,maxOutputTokens:Math.max(2048,(maxTokens||300)*4)}};
-  /* Photo de repas : reflexion bornee (06/11/2026, Liam : analyse de photo tres longue). Sans borne, 2.5 Flash
+  /* Photo de repas : reflexion bornee (06/11/2026, Liam : analyse de photo tres longue). Sans borne, Flash
      reflechit autant qu'il veut avant de repondre ; reconnaitre et peser une assiette n'en demande pas tant.
      Un modele qui refuserait le reglage est relance une fois sans lui. */
   const _photo=contents.some(function(c){return c.parts.some(function(x){return !!x.inline_data;});});
@@ -5294,11 +5304,11 @@ async function _callGemini(messages,maxTokens,system,temperature,_modele,_sansBo
   }catch(e){throw new Error(e.name==='AbortError'?'NETWORK:timeout':'NETWORK:'+e.message);}finally{clearTimeout(tid);}
   if(data&&data.error){
     if(body.generationConfig.thinkingConfig&&/thinking/i.test(data.error.message||''))return _callGemini(messages,maxTokens,system,temperature,_modele,true);
-    // Modele retire ou renomme : on tente l'alias « dernier Flash » une fois
-    if(!_modele&&(data.error.code===404||/not found|NOT_FOUND/i.test(data.error.status||data.error.message||'')))return _callGemini(messages,maxTokens,system,temperature,MODELE_GEMINI_REPLI,_sansBorne);
-    // Flash sature (« high demand », 503) : Flash-Lite a sa propre capacite. Une tentative ;
-    // s'il echoue aussi, c'est l'erreur de saturation d'origine qui remonte.
-    if(_modele!==MODELE_GEMINI_LEGER&&(data.error.code===503||/UNAVAILABLE|high demand|overloaded/i.test((data.error.status||'')+' '+(data.error.message||'')))){
+    // Flash retire (404), sature (« high demand », 503) ou quota epuise (429, 20 requetes/jour en gratuit) :
+    // Flash-Lite a sa propre capacite et son propre quota. Une tentative ; s'il echoue aussi,
+    // c'est l'erreur d'origine qui remonte (puis Groq prend le relais dans callAI).
+    var _err=(data.error.status||'')+' '+(data.error.message||'');
+    if(modele!==MODELE_GEMINI_LEGER&&(data.error.code===404||data.error.code===503||data.error.code===429||/NOT_FOUND|not found|UNAVAILABLE|high demand|overloaded|RESOURCE_EXHAUSTED/i.test(_err))){
       try{return await _callGemini(messages,maxTokens,system,temperature,MODELE_GEMINI_LEGER,_sansBorne);}catch(_){}
     }
     var _rs=((data.error.details||[]).map(function(d){return d&&d.reason;}).filter(Boolean)[0])||data.error.status||'';
@@ -5307,6 +5317,7 @@ async function _callGemini(messages,maxTokens,system,temperature,_modele,_sansBo
   const cand=(data&&data.candidates&&data.candidates[0])||{};
   const text=((cand.content&&cand.content.parts)||[]).map(function(p){return p.text||'';}).join('');
   const fin=cand.finishReason||'';
+  if(text.trim())_noterModeleGemini((data&&data.modelVersion)||modele);
   return{content:[{type:'text',text:text}],finish_reason:fin==='MAX_TOKENS'?'length':(fin||'').toLowerCase(),truncated:fin==='MAX_TOKENS',empty:!text.trim()};
 }
 // ─── PHOTO ANALYSIS ───────────────────────────────────────────────────────────
