@@ -19,7 +19,7 @@ t('*** photo + cle Gemini : appel Gemini (image en inline_data, consigne systeme
   LS.anthropic_key='gsk_x';LS.gemini_key=GK;serveur(OKG);
   const r=await X('callAI')(photo,1300,'Tu analyses un repas.');
   eq(r.content[0].text,'{"via":"gemini"}');eq(X('_derniereIA'),'gemini');
-  const a=appels[0];if(!/models\/gemini-2\.5-flash:generateContent$/.test(a.url))throw new Error(a.url);
+  const a=appels[0];if(!/models\/gemini-flash-latest:generateContent$/.test(a.url))throw new Error(a.url);   /* 18/12/2026 : 2.5 Flash retire par Google */
   if(a.hdr['x-goog-api-key']!==GK)throw new Error('cle absente de l\'en-tete');
   eq(a.body.contents[0].parts[1].inline_data.mime_type,'image/jpeg');eq(a.body.systemInstruction.parts[0].text,'Tu analyses un repas.');
   if(appels.some(x=>/groq/.test(x.url)))throw new Error('Groq appele aussi');
@@ -28,10 +28,10 @@ t('*** Gemini en erreur (quota) : repli silencieux sur Groq ***',async()=>{
   LS.anthropic_key='gsk_x';LS.gemini_key=GK;serveur({error:{code:429,status:'RESOURCE_EXHAUSTED',message:'quota'}});
   const r=await X('callAI')(photo,1300,'sys');eq(r.content[0].text,'{"via":"groq"}');eq(X('_derniereIA'),'groq');
 });
-t('modele retire (404) : nouvel essai sur l\'alias du dernier Flash',async()=>{
-  LS.gemini_key=GK;serveur(u=>/2\.5-flash/.test(u)?{error:{code:404,status:'NOT_FOUND',message:'not found'}}:OKG);
+t('modele retire (404) : nouvel essai sur Flash-Lite',async()=>{
+  LS.gemini_key=GK;serveur(u=>/gemini-flash-latest/.test(u)?{error:{code:404,status:'NOT_FOUND',message:'not found'}}:OKG);
   const r=await X('callAI')(photo,1300,'sys');eq(r.content[0].text,'{"via":"gemini"}');
-  if(!appels.some(x=>/gemini-flash-latest/.test(x.url)))throw new Error('alias non essaye');
+  if(!appels.some(x=>/gemini-flash-lite-latest/.test(x.url)))throw new Error('Flash-Lite non essaye');
 });
 t('sans cle Gemini : la photo passe par Groq comme avant',async()=>{
   LS.anthropic_key='gsk_x';delete LS.gemini_key;serveur(OKG);

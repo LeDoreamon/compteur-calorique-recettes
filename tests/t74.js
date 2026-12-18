@@ -63,12 +63,12 @@ function serveurGem(parModele){appels=[];sb.fetch=async(url,opt)=>{appels.push({
   if(/generativelanguage/.test(url)){const m=(url.match(/models\/([^:]+):/)||[])[1];return {ok:true,status:200,json:async()=>parModele[m]};}
   return {ok:true,status:200,json:async()=>OK};};}
 t('*** Gemini sature (503) : Flash-Lite prend le relais avant Groq ***',async()=>{
-  LS.anthropic_key='gsk_x';LS.gemini_key=GK;serveurGem({'gemini-2.5-flash':SATURE,'gemini-flash-lite-latest':OKG});
+  LS.anthropic_key='gsk_x';LS.gemini_key=GK;serveurGem({'gemini-flash-latest':SATURE,'gemini-flash-lite-latest':OKG});
   const r=await X('callAI')(photo,1300,'s');eq(r.content[0].text,'{"via":"lite"}');eq(X('_derniereIA'),'gemini');
   if(appels.some(a=>/groq/.test(a.url)))throw new Error('Groq appele');
 });
 t('Flash-Lite echoue aussi : erreur de saturation d\'origine, puis Groq en secours',async()=>{
-  LS.anthropic_key='gsk_x';LS.gemini_key=GK;serveurGem({'gemini-2.5-flash':SATURE,'gemini-flash-lite-latest':SATURE});
+  LS.anthropic_key='gsk_x';LS.gemini_key=GK;serveurGem({'gemini-flash-latest':SATURE,'gemini-flash-lite-latest':SATURE});
   const r=await X('callAI')(photo,1300,'s');eq(X('_derniereIA'),'groq');
   eq(appels.filter(a=>/generativelanguage/.test(a.url)).length,2,'pas de boucle');
 });
