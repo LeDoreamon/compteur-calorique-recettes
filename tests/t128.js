@@ -21,6 +21,12 @@ t('*** cible depassee mais couverte par l\'activite : plus de « depassement » 
   if(a.corps.indexOf('Cible dépassée de 140 kcal, mais ton activité couvre')<0)throw new Error(a.corps);
   eq(a.humeur,'pouce');
 });
+t('*** un macro deborde et la cible est depassee, couverte par l\'activite : le coach ne dit plus « tu restes dans tes calories » ***',()=>{
+  let a=conseil('perte',2140,80,{act:700,lip:90});if(!/lipides \(\+30 g\), et ta cible est dépassée de 140 kcal, mais ton activité couvre\./.test(a.corps)||/restes dans tes calories/.test(a.corps))throw new Error(a.corps);
+  a=conseil('perte',2140,150,{act:700,lip:90});if(a.corps.indexOf('Cible dépassée de 140 kcal, mais ton activité couvre')!==0||/Calories et protéines sont bonnes/.test(a.corps))throw new Error(a.corps);
+  a=conseil('perte',1700,80,{lip:90});if(!/mais tu restes dans tes calories\./.test(a.corps))throw new Error(a.corps);
+  a=conseil('perte',1700,150,{lip:90});if(!/^Calories et protéines sont bonnes\. En revanche/.test(a.corps))throw new Error(a.corps);
+});
 t('*** tout juste dans la cible : titre et funambule ***',()=>{
   const a=conseil('perte',1950,80);if(!/Tout juste/.test(a.titre))throw new Error(a.titre);
   if(a.corps.indexOf('Il ne te reste que 50 kcal')<0)throw new Error(a.corps);eq(a.humeur,'funambule');

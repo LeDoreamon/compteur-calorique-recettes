@@ -275,14 +275,14 @@ button { font-family: var(--font); font-size: 14px; cursor: pointer; transition:
 .pan b { font-size: 18px; font-weight: 800; display: block; font-variant-numeric: tabular-nums; }
 .pan.vide b { font-size: 21px; line-height: 1; }
 .pan:active { transform: none; }
-#etal-kakin { position: absolute; left: 18px; bottom: 22px; width: 128px; height: 116px; border: 0; background: none; padding: 0; }
+#etal-kakin { position: absolute; left: calc(18px + var(--x0, 0px)); bottom: 22px; width: 128px; height: 116px; border: 0; background: none; padding: 0; }
 #etal-kakin:active { transform: none; }
-#etal-reste { position: absolute; left: 158px; right: 12px; top: 133px; color: #fff; line-height: 1.15; transition: opacity .15s; border: 0; background: none; padding: 0; text-align: left; }
+#etal-reste { position: absolute; left: calc(158px + var(--x0, 0px)); right: calc(12px + var(--x0, 0px)); top: 133px; color: #fff; line-height: 1.15; transition: opacity .15s; border: 0; background: none; padding: 0; text-align: left; }
 #etal-reste:active { transform: none; }
 #etal-reste b { display: block; font-size: 48px; font-weight: 800; line-height: 1; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
 #etal-reste span { font-size: 14px; font-weight: 700; }
 #etal-reste.trop b { color: #ffb27d; }
-#etal-cri { position: absolute; z-index: 2; left: 146px; top: 140px; max-width: 210px; background: #fff; color: #2e0f1b; font-weight: 800; font-size: 15px; line-height: 1.25; padding: 10px 14px; border-radius: 16px; opacity: 0; transform: scale(.7); transform-origin: 0 60%; transition: opacity .15s, transform .3s var(--ressort); pointer-events: none; }
+#etal-cri { position: absolute; z-index: 2; left: calc(146px + var(--x0, 0px)); top: 140px; max-width: 210px; background: #fff; color: #2e0f1b; font-weight: 800; font-size: 15px; line-height: 1.25; padding: 10px 14px; border-radius: 16px; opacity: 0; transform: scale(.7); transform-origin: 0 60%; transition: opacity .15s, transform .3s var(--ressort); pointer-events: none; }
 #etal-cri::before { content: ""; position: absolute; left: -9px; top: 50%; margin-top: -8px; border: 8px solid transparent; border-left: 0; border-right: 10px solid #fff; }
 #etal-cri.on { opacity: 1; transform: none; }
 #etal-cri.on ~ #etal-reste { opacity: 0; }
@@ -291,7 +291,7 @@ button { font-family: var(--font); font-size: 14px; cursor: pointer; transition:
 @media (display-mode: standalone) { .k-page { padding-top: calc(12px + env(safe-area-inset-top, 0px)); } #etal-hero { padding-top: calc(8px + env(safe-area-inset-top, 0px)); } }
 /* page Jour */
 .k-bulle { position: relative; display: block; width: 100%; margin: 19px 0 0; padding: 12px 15px 13px; border: 0; border-radius: 21px; background: var(--bg2); color: var(--text); text-align: left; line-height: 1.4; font-size: 13.5px; font-weight: 500; }
-.k-bulle::before { content: ""; position: absolute; left: 58px; top: -11px; border: 12px solid transparent; border-top: 0; border-bottom-color: var(--bg2); }
+.k-bulle::before { content: ""; position: absolute; left: calc(58px + var(--x0, 0px)); top: -11px; border: 12px solid transparent; border-top: 0; border-bottom-color: var(--bg2); }
 .k-bulle.plate::before { display: none; }
 .k-bulle small { display: block; font-size: 12px; font-weight: 700; color: var(--accent2); }
 .k-bulle b.t { display: block; font-size: 16.5px; font-weight: 800; line-height: 1.25; margin: 1px 0 3px; }
@@ -616,7 +616,7 @@ div[id$="-overlay"] button:not([class*="k-"]):not(.inv-onglet):not(.mdp-oeil) { 
     <a id="set-guide" href="guide.pdf" target="_blank" rel="noopener" style="display:block;box-sizing:border-box;width:100%;margin-top:10px;padding:10px;background:transparent;border:0.5px solid var(--border);border-radius:8px;color:var(--text2);font-size:13px;text-align:center;text-decoration:none;">Guide d'utilisation (PDF)</a>
     <button onclick="closeSettings();deconnexion()" style="width:100%;margin-top:10px;padding:10px;background:transparent;border:0.5px solid color-mix(in srgb,var(--red) 40%,transparent);border-radius:8px;color:var(--red);font-size:13px;cursor:pointer;">Se déconnecter</button>
     <button onclick="closeSettings();demanderSuppressionCompte()" style="display:block;margin:14px auto 0;background:none;border:0;padding:6px 10px;color:var(--red);font-size:12px;cursor:pointer;font-family:inherit;text-decoration:underline;">Supprimer mon compte</button>
-    <div style="font-size:11px;color:var(--text3);text-align:center;margin-top:12px;">Dorayaki · build 2026-12-23 22h34 · <button onclick="montrerNouveautes()" style="background:none;border:0;padding:0;color:var(--blue);font-size:11px;cursor:pointer;font-family:inherit;text-decoration:underline;">Quoi de neuf ?</button></div>
+    <div style="font-size:11px;color:var(--text3);text-align:center;margin-top:12px;">Dorayaki · build 2026-12-23 22h43 · <button onclick="montrerNouveautes()" style="background:none;border:0;padding:0;color:var(--blue);font-size:11px;cursor:pointer;font-family:inherit;text-decoration:underline;">Quoi de neuf ?</button></div>
   </div>
 </div>
 
@@ -889,12 +889,16 @@ div[id$="-overlay"] button:not([class*="k-"]):not(.inv-onglet):not(.mdp-oeil) { 
     <button onclick="lookupBarcode(document.getElementById('scan-code').value)" style="padding:11px 17px;background:var(--or);border:none;border-radius:9px;color:var(--sur-or);font-size:14px;font-weight:700;cursor:pointer;">OK</button>
   </div>
 </div>
-<script src="catalogue.js?v=2026-12-23-2234"></script>
+<script src="catalogue.js?v=2026-12-23-2243"></script>
 <script>
 // Nouveautes : a chaque build, une entree en tete (BUILD_ID = sw.js CACHE sans
 // « macros- »). Montrees une fois par appareil, a la premiere ouverture qui suit.
-const BUILD_ID='2026-12-23-2234';
+const BUILD_ID='2026-12-23-2243';
 const NOUVEAUTES=[
+  {b:'2026-12-23-2243',points:[
+    'Sur ordinateur, l’étal de Kakin garde une taille normale, avec le paysage de la saison autour.',
+    'Point du coach : quand un macro déborde et que ta cible est dépassée mais couverte par ton activité, il le dit au lieu d’écrire « tu restes dans tes calories ».'
+  ]},
   {b:'2026-12-23-2234',points:[
     'Les réglages s’ouvrent avec une roue dentée, en haut à droite : c’est plus clair.'
   ]},
@@ -4837,9 +4841,13 @@ function _decorMaintenant(){
 /* la nuit (22 h - 5 h), Kakin dort : rien ne le reveille sauf un clic */
 function _kakinDort(){var h=heureProfil();return h>=22||h<5;}
 function _majChapeauKakin(){try{var m=_decorMaintenant();KAKIN_CHAPEAU=m.noel?'noel':(m.saison==='ete'?'paille':(m.saison==='printemps'?'fleur':''));}catch(e){}}
+// Largeur de l'etal, en points de 2 px, et son bord gauche : tout l'ecran sur un telephone ; au-dela, il garde sa
+// taille au centre et le paysage l'entoure (23/12/2026, Liam : sur PC, « les rideaux sont enormes »).
+const ETAL_MAX=216;
+function _largeurEtal(W){return W<=ETAL_MAX+24?{l:W,x:0}:{l:ETAL_MAX,x:Math.floor((W-ETAL_MAX)/2)};}
 var Etal=(function(){
   var E={lv:[0,0,0,0],vise:[0,0,0,0],et:['','','',''],ouv:[1,1,1,1],t1:0,vent:0,humeur:'fourchette',v:null,t0:0,plats:[],pt:[],rev:0,revT:0,niv:0,dernClic:0,noir:0,raf:0,m:null,cle:''};
-  var cv=null,ctx=null,fond=null,kc=null,kx=null,W=195,H=182,y0=58,yC=164,dern=0,verif=0;
+  var cv=null,ctx=null,fond=null,kc=null,kx=null,W=195,H=182,y0=58,yC=164,L=195,X0=0,dern=0,verif=0;   /* L, X0 : largeur et bord gauche de l'etal (_largeurEtal) */
   var calme=false;try{calme=window.matchMedia('(prefers-reduced-motion: reduce)').matches;}catch(e){}
   function bayer(x,y){return (_BAYER[(y&3)*4+(x&3)]+0.5)/16;}
   function maintenant(){return performance.now()/1000;}
@@ -4848,10 +4856,10 @@ var Etal=(function(){
     var h=document.getElementById('etal-hero');cv=document.getElementById('etal-decor');
     if(!h||!cv||!cv.getContext||!h.clientWidth){cv=null;return false;}
     W=Math.ceil(h.clientWidth/2);H=Math.ceil(h.clientHeight/2);cv.width=W;cv.height=H;ctx=cv.getContext('2d');if(!ctx){cv=null;return false;}
-    y0=H-123;yC=H-11;
+    y0=H-123;yC=H-11;var g=_largeurEtal(W);L=g.l;X0=g.x;document.documentElement.style.setProperty('--x0',X0*2+'px');
     if(!kc){kc=document.createElement('canvas');kc.width=KAKIN_L;kc.height=KAKIN_H;kx=kc.getContext('2d');}
-    var p=(W-48)/4;[].forEach.call(document.querySelectorAll('.pan'),function(b,i){b.style.left=(24+i*p)*2+'px';b.style.width=(p-1)*2+'px';});
-    if(!E.pt.length)for(var i=0;i<32;i++)E.pt.push([Math.random(),Math.random(),0.5+Math.random(),Math.random()*6]);
+    var p=(L-48)/4;[].forEach.call(document.querySelectorAll('.pan'),function(b,i){b.style.left=(X0+24+i*p)*2+'px';b.style.width=(p-1)*2+'px';});
+    if(!E.pt.length)for(var i=0;i<72;i++)E.pt.push([Math.random(),Math.random(),0.5+Math.random(),Math.random()*6]);
     decorer(true);return true;
   }
   function decorer(force){
@@ -4874,31 +4882,44 @@ var Etal=(function(){
       R(x,yT-b,1,b,M2[1]);if(!hiver&&_bruit(x,5)>0.6)R(x,yT-b,1,1,S0.clair?Z.cr:M2[0]);
     }
     var AR=ETAL_ARBRES[m.saison][S0.clair?'j':'s'];
-    [[7,12,9],[24,8,6],[W-9,13,10],[W-27,9,7],[W*0.44,6,5]].forEach(function(q){
-      var tx=Math.round(q[0]),h=q[1],r=q[2],by=yT-4,x,y;
+    var arbre=function(q){
+      var tx=Math.round(q[0]),h=q[1],r=q[2],by=q[3]||yT-4,x,y;
+      if(q[3]){R(tx-1,by-h,3,h+4,S0.clair?'#6b4423':'#2b1620');R(tx-1,by-h,1,h+4,S0.clair?'#8d5c31':'#43232f');}
       if(hiver){for(y=0;y<h+5;y++){var w=Math.round((y%5+1)*0.6+y*r/(h+5)*0.8);for(x=-w;x<=w;x++)R(tx+x,by-h-3+y,1,1,y%5<2?AR[2]:(x>w*0.3?AR[1]:AR[0]));}}
-      else for(y=-r;y<=r;y++)for(x=-r-1;x<=r+1;x++){var e=x*x/((r+1)*(r+1))+y*y/(r*r)+0.28*(_bruit(tx+x,by+y)-0.5);if(e<1){var v2=0.5-x/r*0.3-y/r*0.4;R(tx+x,by-h+r-2+y,1,1,v2>0.72+0.2*bayer(x&3,y&3)?AR[2]:(v2<0.3?AR[1]:AR[0]));}}
-    });
+      else for(y=-r;y<=r;y++)for(x=-r-1;x<=r+1;x++){var e=x*x/((r+1)*(r+1))+y*y/(r*r)+0.28*(_bruit(tx+x,by+y)-0.5);if(e<1){var v2=0.5-x/r*0.3-y/r*0.4;R(tx+x,by-(q[3]?h+4:h-r+2)+y,1,1,v2>0.72+0.2*bayer(x&3,y&3)?AR[2]:(v2<0.3?AR[1]:AR[0]));}}
+    };
+    [[7,12,9],[24,8,6],[W-9,13,10],[W-27,9,7],[W*0.44,6,5]].forEach(arbre);
+    if(X0){   /* ecran large : le pre (ou la neige) et des arbres de chaque cote de l'etal */
+      var sol=hiver?AR[0]:M2[1],nuance=S0.clair?'rgba(46,15,27,':'rgba(10,4,18,';
+      R(0,yT,W,H-yT,sol);
+      for(y=yT;y<H;y++)for(x=0;x<W;x++){var pr=(y-yT)/(H-yT);if(pr*0.7>bayer(x,y))R(x,y,1,1,nuance+(S0.clair?'.05)':'.13)'));else if(_bruit(x,y+7)>0.985)R(x,y,2,1,hiver?AR[2]:nuance+'.16)');}
+      [[X0*0.66,yT+26,13,9],[W-X0*0.72,yT+32,14,10],[X0*0.22,yT+62,20,14],[W-X0*0.24,yT+70,22,15],[X0*0.7,H-14,15,11],[W-X0*0.62,H-10,13,10]].forEach(function(q){
+        for(var i=-q[3];i<=q[3];i++)R(Math.round(q[0])+i,q[1]+3,1,2,nuance+'.18)');arbre([q[0],q[2],q[3],q[1]]);});
+    }
+    c.save();c.translate(X0,0);var W0=W,av=X0?5:0;W=L;   /* la suite dessine l'etal, dans son propre repere ; av : debord du toit */
     var M=['#2b0f1a','#371521','#451c2a','#542434'];   /* interieur : planches azuki, plus claires vers le comptoir */
     for(y=y0+4;y<yC;y++){var vv=(y-y0-4)/(yC-y0-4)*2.99,ii=vv|0;for(x=0;x<W;x++)R(x,y,1,1,M[(vv-ii)>bayer(x,y)?Math.min(3,ii+1):ii]);}
     for(x=10;x<W;x+=19)R(x,y0+4,1,yC-y0-4,'#250c16');
     [0,W-7].forEach(function(x){R(x,y0+4,7,yC-y0-4,'#744a26');R(x+1,y0+4,2,yC-y0-4,'#a8743f');R(x+6,y0+4,1,yC-y0-4,'#4a2e16');});
-    R(0,y0-5,W,10,'#7a2438');
-    for(x=0;x<W;x++){var u=x%8;R(x,y0-5,1,1,'#a8415a');if(u===0)R(x,y0-4,1,8,'#57162a');if(u===2||u===3)R(x,y0-3,1,5,'#97344c');}
-    for(x=0;x<W;x++){var u2=x%8,b2=u2<1||u2>6?0:(u2<3||u2>5?1:2);R(x,y0+4,1,b2,'#7a2438');R(x,y0+4+b2,1,1,'#3d0f1d');}
-    if(hiver)for(x=0;x<W;x++){var ne=Math.round(3+1.6*Math.sin(x*0.21)+1.2*Math.sin(x*0.6+2));R(x,y0-7,1,ne,'#ffffff');R(x,y0-7+ne,1,1,'#cfd6ee');}
-    else if(Z.toit)for(x=0;x<W;x++){var g=0.5+0.5*Math.sin(x*0.13+1);if(_bruit(x,1)<0.5+0.5*g)R(x,y0-6,1,1,Z.toit[0]);if(_bruit(x,2)<0.7*g)R(x,y0-7,2,1,Z.toit[1]);if(_bruit(x,3)<0.6*g)R(x,y0-5,2,1,Z.toit[1]);if(_bruit(x,4)<0.3)R(x,y0-3+x%4,2,1,Z.toit[0]);}
+    R(-av,y0-5,W+2*av,10,'#7a2438');
+    for(x=-av;x<W+av;x++){var u=(x+8)%8;R(x,y0-5,1,1,'#a8415a');if(u===0)R(x,y0-4,1,8,'#57162a');if(u===2||u===3)R(x,y0-3,1,5,'#97344c');}
+    for(x=-av;x<W+av;x++){var u2=(x+8)%8,b2=u2<1||u2>6?0:(u2<3||u2>5?1:2);R(x,y0+4,1,b2,'#7a2438');R(x,y0+4+b2,1,1,'#3d0f1d');}
+    if(hiver)for(x=-av;x<W+av;x++){var ne=Math.round(3+1.6*Math.sin(x*0.21)+1.2*Math.sin(x*0.6+2));R(x,y0-7,1,ne,'#ffffff');R(x,y0-7+ne,1,1,'#cfd6ee');}
+    else if(Z.toit)for(x=-av;x<W+av;x++){var g=0.5+0.5*Math.sin(x*0.13+1);if(_bruit(x,1)<0.5+0.5*g)R(x,y0-6,1,1,Z.toit[0]);if(_bruit(x,2)<0.7*g)R(x,y0-7,2,1,Z.toit[1]);if(_bruit(x,3)<0.6*g)R(x,y0-5,2,1,Z.toit[1]);if(_bruit(x,4)<0.3)R(x,y0-3+x%4,2,1,Z.toit[0]);}
     R(0,yC,W,1,'#e8bd85');R(0,yC+1,W,2,'#c48d52');R(0,yC+3,W,1,'#5e3b1d');R(0,yC+4,W,H-yC-4,'#8d5c31');
     ETAL_OBJETS[m.noel?'noel':m.saison].forEach(function(l,j,T){for(var q=0;q<l.length;q++)if(ETAL_OC[l[q]])R(77+q,yC-T.length+j,1,1,ETAL_OC[l[q]]);});
     for(x=0;x<W;x++)for(y=yC+4;y<H;y++)if(_bruit(x>>3,y)>0.62)R(x,y,1,1,'#7d4f29');
     for(x=30;x<W;x+=46)R(x,yC+4,1,H-yC,'#5e3b1d');
+    if(av){R(-av,y0-5,1,10,'#3d0f1d');R(W+av-1,y0-5,1,10,'#3d0f1d');R(-1,y0+6,1,H-y0-6,'#1c0b13');R(W,y0+6,1,H-y0-6,'#1c0b13');}
+    c.restore();W=W0;
   }
   function dessiner(now){
     if(!cv||!cv.isConnected||!E.m)return;
     var t=now/1000,c=ctx,m=E.m,Z=ETAL_SAISONS[m.saison],jourC=ETAL_CIELS[m.ciel].clair,hiver=m.saison==='hiver',i,x,y,R=function(x,y,w,h,k){c.fillStyle=k;c.fillRect(x,y,w,h);};
     c.drawImage(fond,0,0);
-    if(Z.p)E.pt.forEach(function(f){f[1]+=0.0011*f[2]*Z.vit;if(f[1]>1){f[1]=0;f[0]=Math.random();}
-      var x=Math.round(f[0]*W+(hiver?3:8)*Math.sin(t*0.8+f[3])),y=Math.round(f[1]*(y0-6)),g=f[2]>1.1;
+    if(Z.p)E.pt.slice(0,X0?72:32).forEach(function(f){f[1]+=(X0?0.0004:0.0011)*f[2]*Z.vit;if(f[1]>1){f[1]=0;f[0]=Math.random();}
+      var x=Math.round(f[0]*W+(hiver?3:8)*Math.sin(t*0.8+f[3])),y=Math.round(f[1]*(X0?H-4:y0-6)),g=f[2]>1.1;
+      if(X0&&y>y0-10&&x>X0-8&&x<X0+L+6)return;   /* pas a travers l'etal */
       if(hiver)R(x,y,g?2:1,g?2:1,Z.p[jourC?0:1]);else{var o=Math.sin(t*3+f[3])>0;R(x,y,o?3:2,o?2:3,Z.p[g?0:1]);if(o)R(x+2,y+1,1,1,Z.p[1]);}});
     else if(!jourC)E.pt.slice(0,12).forEach(function(f){var a=Math.sin(t*1.4+f[3]*3);if(a>0.1)R(Math.round(f[0]*W+7*Math.sin(t*0.5+f[3])),Math.round(y0-26+f[1]*18+3*Math.sin(t*0.7+f[3]*2)),a>0.7?2:1,1,'#e9ff8a');});   /* lucioles */
     try{
@@ -4906,6 +4927,7 @@ var Etal=(function(){
         else{_kakinReveil(kx,E.rev,calme?0.8:e);E.noir=E.rev===3&&e>1.5?1:0;}}
       if(!E.rev)_kakinScene(kx,E.humeur,calme?(E.humeur==='nuit'?6.2:1.2):Math.max(0,t-E.t0),E.v);
     }catch(er){}
+    c.save();c.translate(X0,0);var W0=W;W=L;   /* l'etal, dans son propre repere */
     E.plats.slice(0,6).forEach(function(k,i){var x=W-20-i*15,y=yC-6;R(x,y,12,1,'#fdf3e4');R(x+1,y-1,10,1,k);R(x+3,y-2,6,1,k);R(x+1,y+1,10,2,'#e4d6bc');R(x+2,y+3,8,2,'#c9b99c');R(x+4,y+5,4,1,'#a89a82');});
     c.drawImage(kc,9,yC-60);
     R(7,y0+9,W-14,2,'#c48d52');R(7,y0+11,W-14,1,'#4a2e16');
@@ -4938,6 +4960,7 @@ var Etal=(function(){
       R(lx+b-3,y0+13,7,1,'#2b0f1a');R(lx+b-3,y0+31,7,1,'#2b0f1a');R(lx+b,y0+32,1,4,'#f5ae3d');
     });
     if(E.noir){c.fillStyle='#0a0412aa';c.fillRect(0,y0+4,W,yC-y0-4);c.drawImage(kc,9,yC-60);}
+    c.restore();W=W0;
   }
   function boucle(now){
     E.raf=0;if(!cv||!cv.isConnected)return;   /* onglet quitte : la boucle s'arrete, monter() la relance */
@@ -4966,6 +4989,8 @@ var Etal=(function(){
       try{dessiner(performance.now());}catch(e){}
       if(!E.raf)E.raf=requestAnimationFrame(boucle);
     },
+    /* fenetre redimensionnee, telephone tourne : l'etal se remesure */
+    ajuster:function(){if(cv&&cv.isConnected&&mesurer())dessiner(performance.now());},
     ouvrir:function(){E.t1=performance.now();E.ouv=[0,0,0,0];E.lv=[0,0,0,0];},
     vent:function(x){E.vent=x;},
     /* clic la nuit : trois degres d'agacement (idee de Liam), oublies apres 14 s sans clic */
@@ -4975,6 +5000,7 @@ var Etal=(function(){
       return ['','Mmh\u2026 cinq minutes\u2026','Je DORS !','C\u2019est FERMÉ. Reviens demain.'][E.niv];
     }};
 })();
+try{window.addEventListener('resize',function(){Etal.ajuster();});}catch(e){}
 async function loadState(){
   var t,ctrl=new AbortController(),dem={ctrl:ctrl};
   dem.stop=new Promise(function(_,ko){
@@ -9463,7 +9489,7 @@ function coachAdvice(day){
     var quoi=over[0]==='lip'?'lipides':'glucides';
     var dep=over[0]==='lip'?-r.lip:-r.gluc;
     titre='👍 Bilan correct, un point à surveiller';
-    corps='Calories et protéines sont bonnes. En revanche tu dépasses de '+dep+' g en '+quoi+
+    corps=(couvre?libCouvre+' Protéines validées.':'Calories et protéines sont bonnes.')+' En revanche tu dépasses de '+dep+' g en '+quoi+
       (over[0]==='lip'?' — vise des cuissons plus sèches sur le prochain repas.':' — privilégie des sources plus rassasiantes ensuite.');
   }else if(over.indexOf('kcal')>=0){
     ton='sur';humeur=depFort?'assis_repu':'oups';
@@ -9482,7 +9508,7 @@ function coachAdvice(day){
     ton='mixte';humeur='loupe';
     var libs=over.map(function(x){return x==='lip'?('lipides (+'+(-r.lip)+' g)'):('glucides (+'+(-r.gluc)+' g)');});
     titre='👀 Un œil sur la répartition';
-    corps='Tu débordes en '+libs.join(' et ')+', mais tu restes dans tes calories. '+
+    corps='Tu débordes en '+libs.join(' et ')+(couvre?', et ta cible est dépassée de '+(-r.kcal)+' kcal, mais ton activité couvre. ':', mais tu restes dans tes calories. ')+
       (protOk?'Protéines validées, c\'est le principal.':'Il te reste '+Math.max(0,r.prot)+' g de protéines à prendre.');
   }
   /* maintien : une journée finie trop basse se dit aussi assis par terre */

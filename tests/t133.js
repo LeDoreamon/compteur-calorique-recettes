@@ -138,6 +138,13 @@ t('*** contraste 4,5:1 au moins, dans les deux themes : textes sur les trois fon
     ['accent','rouge-plein'].forEach(b=>{const r=ct('#ffffff',v(b));if(r<4.5)throw new Error(nom+' : blanc sur --'+b+' = '+r.toFixed(2));});
   });
 });
+t('*** grand ecran : l\'etal garde sa taille au centre, le telephone ne change pas (PC : rideaux « enormes ») ***',()=>{
+  const v=w=>X('_largeurEtal('+w+')'),pan=w=>(v(w).l-48)/4;
+  [160,187,195,207,215,220,240].forEach(w=>{eq(v(w).l,w,'telephone '+w);eq(v(w).x,0,'bord '+w);});
+  [241,250,320,400].forEach(w=>{const o=v(w);eq(o.l,216,'large '+w);if(o.x<12||Math.abs(w-o.l-2*o.x)>1)throw new Error('centrage '+w+' : '+o.x);if(pan(w)>42)throw new Error('rideaux '+pan(w));});
+  ['#etal-kakin','#etal-reste','#etal-cri','.k-bulle::before'].forEach(s=>{const i=css.indexOf('var(--x0, 0px)',css.indexOf(s+' {'));if(i<0||i-css.indexOf(s+' {')>400)throw new Error(s+' ne suit pas l\'etal');});
+  if(src.indexOf("addEventListener('resize'")<0||typeof X('Etal.ajuster')!=='function')throw new Error('fenetre redimensionnee');
+});
 t('police embarquee : trois fichiers legers, licence jointe, disponibles hors ligne',()=>{
   ['500','700','800'].forEach(p=>{const f='polices/mplus-'+p+'.woff2',b=fs.readFileSync(f);eq(b.slice(0,4).toString(),'wOF2',f);if(b.length>40000)throw new Error(f+' : '+b.length);
     if(css.indexOf(f)<0)throw new Error('@font-face '+p);if(sw.indexOf(f)<0)throw new Error('absente du cache hors ligne : '+f);});
