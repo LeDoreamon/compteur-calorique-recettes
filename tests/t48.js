@@ -286,9 +286,10 @@ await t('le lien Mot de passe oublie figure a la connexion',()=>{
 });
 
 console.log('\n=== GQ. Interface des reglages ===');
-await t('*** le bouton des reglages (avatar) est nomme, et signale une cle d\'IA manquante ***',()=>{
+await t('*** le bouton des reglages est une roue dentee nommee, et signale une cle d\'IA manquante ***',()=>{
   const v=sb.getApiKey;sb.getApiKey=()=>'';let a,b;
-  try{a=G('_htmlAvatar')();sb.getApiKey=()=>'gsk_x';b=G('_htmlAvatar')();}finally{sb.getApiKey=v;}
+  try{a=G('_btnReglages')();sb.getApiKey=()=>'gsk_x';b=G('_btnReglages')();}finally{sb.getApiKey=v;}
+  if(a.indexOf(G('_ic')('roue'))<0||!/<path d="M/.test(G('_ic')('roue')))throw new Error('pas de roue dentee');
   if(!/aria-label="Réglages : clé d’IA à configurer"/.test(a)||!/<i><\/i>/.test(a))throw new Error(a);
   if(!/aria-label="Réglages"/.test(b)||/<i><\/i>/.test(b))throw new Error(b);
 });

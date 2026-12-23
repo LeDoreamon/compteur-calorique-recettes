@@ -35,7 +35,7 @@ t('la table couvre les 99 articles et reste dans 0-40 g/100 g',()=>{
   const k=X('Object.keys(FIBRES_INVENTAIRE)');eq(k.length,99);
   k.forEach(n=>{const v=X('FIBRES_INVENTAIRE')[n];if(!(v>=0&&v<=40))throw new Error(n+' : '+v);if(X('normMac')(n)!==n)throw new Error('cle non normalisee '+n);});
 });
-t('chaque page : son titre puis l\'avatar qui ouvre les reglages ; la deconnexion est dans les reglages',()=>{
+t('chaque page : son titre puis la roue dentee qui ouvre les reglages ; la deconnexion est dans les reglages',()=>{
   const h=X("_tetePage('Stock')");
   if(!/<h1>Stock<\/h1><button id="btn-reglages"[^>]*onclick="openSettings\(\)"/.test(h))throw new Error(h);
   if(!/deconnexion\(\)[^>]*>Se déconnecter<\/button>/.test(src.slice(src.indexOf('id="set-overlay"'),src.indexOf('id="menu-ajout"'))))throw new Error('deconnexion');

@@ -241,8 +241,9 @@ button { font-family: var(--font); font-size: 14px; cursor: pointer; transition:
 .k-rond { width: 42px; height: 42px; border-radius: 50%; display: grid; place-items: center; flex: none; padding: 0; border: 0; background: none; color: var(--text); }
 .k-page { display: flex; align-items: center; gap: 10px; padding: calc(6px + env(safe-area-inset-top, 0px)) 2px 10px; }
 .k-page h1 { flex: 1; min-width: 0; font-size: 25px; line-height: 1.12; text-wrap: balance; }
-.k-avatar { background: var(--sur-or); color: #fff; font-weight: 800; font-size: 18px; box-shadow: 0 0 0 1px var(--border); position: relative; }
-.k-avatar i { position: absolute; right: 0; top: 0; width: 11px; height: 11px; border-radius: 50%; background: var(--or); box-shadow: 0 0 0 2px var(--bg); }
+.k-reglages { background: var(--sur-or); color: #fff; box-shadow: 0 0 0 1px var(--border); position: relative; }
+.k-reglages .k-ic { width: 25px; height: 25px; }
+.k-reglages i { position: absolute; right: 0; top: 0; width: 11px; height: 11px; border-radius: 50%; background: var(--or); box-shadow: 0 0 0 2px var(--bg); }
 .k-h2 { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin: 26px 0 10px; }
 .k-h2 h2 { font-size: 18.5px; line-height: 1.2; color: var(--text); }
 .k-lien { background: none; border: 0; padding: 10px 0; margin: -10px 0; color: var(--accent2); font-size: 13.5px; font-weight: 700; }
@@ -615,7 +616,7 @@ div[id$="-overlay"] button:not([class*="k-"]):not(.inv-onglet):not(.mdp-oeil) { 
     <a id="set-guide" href="guide.pdf" target="_blank" rel="noopener" style="display:block;box-sizing:border-box;width:100%;margin-top:10px;padding:10px;background:transparent;border:0.5px solid var(--border);border-radius:8px;color:var(--text2);font-size:13px;text-align:center;text-decoration:none;">Guide d'utilisation (PDF)</a>
     <button onclick="closeSettings();deconnexion()" style="width:100%;margin-top:10px;padding:10px;background:transparent;border:0.5px solid color-mix(in srgb,var(--red) 40%,transparent);border-radius:8px;color:var(--red);font-size:13px;cursor:pointer;">Se déconnecter</button>
     <button onclick="closeSettings();demanderSuppressionCompte()" style="display:block;margin:14px auto 0;background:none;border:0;padding:6px 10px;color:var(--red);font-size:12px;cursor:pointer;font-family:inherit;text-decoration:underline;">Supprimer mon compte</button>
-    <div style="font-size:11px;color:var(--text3);text-align:center;margin-top:12px;">Dorayaki · build 2026-12-23 22h17 · <button onclick="montrerNouveautes()" style="background:none;border:0;padding:0;color:var(--blue);font-size:11px;cursor:pointer;font-family:inherit;text-decoration:underline;">Quoi de neuf ?</button></div>
+    <div style="font-size:11px;color:var(--text3);text-align:center;margin-top:12px;">Dorayaki · build 2026-12-23 22h34 · <button onclick="montrerNouveautes()" style="background:none;border:0;padding:0;color:var(--blue);font-size:11px;cursor:pointer;font-family:inherit;text-decoration:underline;">Quoi de neuf ?</button></div>
   </div>
 </div>
 
@@ -888,15 +889,18 @@ div[id$="-overlay"] button:not([class*="k-"]):not(.inv-onglet):not(.mdp-oeil) { 
     <button onclick="lookupBarcode(document.getElementById('scan-code').value)" style="padding:11px 17px;background:var(--or);border:none;border-radius:9px;color:var(--sur-or);font-size:14px;font-weight:700;cursor:pointer;">OK</button>
   </div>
 </div>
-<script src="catalogue.js?v=2026-12-23-2217"></script>
+<script src="catalogue.js?v=2026-12-23-2234"></script>
 <script>
 // Nouveautes : a chaque build, une entree en tete (BUILD_ID = sw.js CACHE sans
 // « macros- »). Montrees une fois par appareil, a la premiere ouverture qui suit.
-const BUILD_ID='2026-12-23-2217';
+const BUILD_ID='2026-12-23-2234';
 const NOUVEAUTES=[
+  {b:'2026-12-23-2234',points:[
+    'Les réglages s’ouvrent avec une roue dentée, en haut à droite : c’est plus clair.'
+  ]},
   {b:'2026-12-23-2217',points:[
     'Dorayaki change de tête ! Kakin tient maintenant un étal : un pan de rideau par repas, qui se colore quand tu manges. Le ciel suit l’heure et la saison, et la nuit, Kakin dort.',
-    'Quatre onglets : Jour (ton suivi), Recettes, Stock (ta maison et tes courses) et Bilan. Le bouton + est au milieu, et tes réglages sont derrière ton avatar, en haut à droite.',
+    'Quatre onglets : Jour (ton suivi), Recettes, Stock (ta maison et tes courses) et Bilan. Le bouton + est au milieu, et tes réglages sont derrière la roue dentée, en haut à droite.',
     'Le point du coach reste affiché dans la bulle de Kakin : touche-la pour le détail de ta journée.',
     'Glisse un repas vers la gauche pour le copier au lendemain ou le retirer. Une erreur ? « Annuler » apparaît en bas de l’écran.',
     'Les recettes s’ouvrent en plein écran, avec ce qu’il te reste de chaque ingrédient.',
@@ -3840,7 +3844,7 @@ var TUTO=[
   {tab:'inventory',demo:'_tutoDemoInv',sel:'#tuto-demo',titre:'Ton stock',txt:'Ce que tu as chez toi, rangé par endroit, avec les dates limites. Plus il est complet, plus les recettes proposées sont faisables avec ce que tu as.'},
   {tab:'courses',demo:'_tutoDemoCourses',sel:'#tuto-demo',titre:'Tes courses',txt:'Dans « Stock » aussi : ta liste, rangée par rayon. Tu coches ce que tu mets dans le panier, ce qui est presque fini s’y ajoute tout seul, et tes achats passent ensuite dans ton stock.'},
   {tab:'weight',demo:'_tutoDemoBilan',sel:'#tuto-demo',titre:'Ton bilan',txt:'Après quelques semaines : ta progression vers ton objectif, la date estimée, et le calendrier (vert = journée dans ta cible). Pèse-toi 2 ou 3 fois par semaine.'},
-  {tab:'accueil',ouvrir:'openSettings',fermer:'closeSettings',sel:'#set-overlay > div',titre:'Réglages',txt:'Ton avatar, en haut à droite : ton profil et tes cibles, tes clés IA (pour décrire ou photographier tes repas), tes sauvegardes. Tu peux y revoir ce tutoriel.'}
+  {tab:'accueil',ouvrir:'openSettings',fermer:'closeSettings',sel:'#set-overlay > div',titre:'Réglages',txt:'La roue dentée, en haut à droite : ton profil et tes cibles, tes clés IA (pour décrire ou photographier tes repas), tes sauvegardes. Tu peux y revoir ce tutoriel.'}
 ];
 var _tutoEtape=-1,_tutoAff=-1,_tutoDemoActif=false;
 /* Exemples du tutoriel : HTML calcule sur un etat temporaire, l'etat reel est remis
@@ -8725,6 +8729,7 @@ const _IC={
   stylo:'<path d="M4 20l1-4.5L16 4.5l3.5 3.5L8.5 19z"/>',etoile:'<path class="pl" d="M12 3.5l2.600 5.400 5.900.8-4.300 4.100 1 5.900-5.200-2.800-5.200 2.800 1-5.900L3.5 9.7l5.900-.8z"/>',
   relance:'<path d="M5 12a7 7 0 0 1 12-5l2 2M19 4v5h-5M19 12a7 7 0 0 1-12 5l-2-2M5 20v-5h5"/>',ticket:'<path d="M6 3.5h12v17l-3-2-3 2-3-2-3 2zM9 8.5h6M9 12.5h6"/>',
   points:'<circle cx="5.5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="18.5" cy="12" r="1"/>',main:'<path d="M4 7h16M4 12h10M4 17h7"/>',
+  roue:'<path d="M10.2 5.5L10.4 2.8L13.6 2.8L13.8 5.5L15.3 6.2L17.4 4.4L19.6 6.6L17.8 8.7L18.5 10.2L21.2 10.4L21.2 13.6L18.5 13.8L17.8 15.3L19.6 17.4L17.4 19.6L15.3 17.8L13.8 18.5L13.6 21.2L10.4 21.2L10.2 18.5L8.7 17.8L6.6 19.6L4.4 17.4L6.2 15.3L5.5 13.8L2.8 13.6L2.8 10.4L5.5 10.2L6.2 8.7L4.4 6.6L6.6 4.4L8.7 6.2z"/><circle cx="12" cy="12" r="2.8"/>',
   cal:'<rect x="4" y="5" width="16" height="15" rx="3.5"/><path d="M4 10h16M8.5 3v4M15.5 3v4"/>',cle:'<circle cx="8" cy="15" r="4"/><path d="M11 12l8-8M16 7l2.5 2.5"/>'};
 function _ic(n){return '<svg class="k-ic" viewBox="0 0 24 24" aria-hidden="true">'+(_IC[n]||'')+'</svg>';}
 function _qte(v){return String(Math.round((+v||0)*10)/10).replace('.',',');}
@@ -8740,19 +8745,21 @@ function _vignetteRepas(m){
   if(r)return '<span class="k-vign" style="background:'+_fondRecette(r)+';">'+_imageRecette(r)+'</span>';
   return '<span class="k-vign" style="background:#e7c3a0;">'+_ic('plat')+'</span>';
 }
-function _htmlAvatar(){
-  var p=(S&&S.profil)||{},sansCle=!getApiKey();
-  return '<button id="btn-reglages" class="k-rond k-avatar" onclick="openSettings()" aria-label="Réglages'+(sansCle?' : clé d\u2019IA à configurer':'')+'">'
-    +(p.emoji||String(p.prenom||(ACTIVE_PROFILE===PROFIL_HERITE?'Liam':'Moi')).charAt(0).toUpperCase())+(sansCle?'<i></i>':'')+'</button>';
+// Reglages : roue dentee (23/12/2026, demande de Liam : l'icone du profil ne disait pas que c'etait un menu).
+// Point dore : cle d'IA a configurer. L'icone du profil reste dans le resume, en tete des Reglages.
+function _btnReglages(){
+  var sansCle=!getApiKey();
+  return '<button id="btn-reglages" class="k-rond k-reglages" onclick="openSettings()" title="Réglages" aria-label="Réglages'+(sansCle?' : clé d\u2019IA à configurer':'')+'">'
+    +_ic('roue')+(sansCle?'<i></i>':'')+'</button>';
 }
-function _tetePage(titre,extra){return '<div class="k-page"><h1>'+titre+'</h1>'+(extra||'')+_htmlAvatar()+'</div>';}
+function _tetePage(titre,extra){return '<div class="k-page"><h1>'+titre+'</h1>'+(extra||'')+_btnReglages()+'</div>';}
 function _libJourLong(d){var s=new Date(d+'T00:00:00').toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'});return s.charAt(0).toUpperCase()+s.slice(1);}
 
 // L'etal : date, bandeau de la semaine, un pan de rideau par repas, Kakin, ce qu'il reste.
 function _htmlEtal(dd){
   var pm=_kcalParMoment(dd),q=dd===S.today?'':(dd===shiftDate(S.today,1)?'Demain':(dd===shiftDate(S.today,-1)?'Hier':''));
   return '<section id="etal-hero"><canvas id="etal-decor" aria-hidden="true"></canvas>'
-    +'<div id="etal-entete"><div class="etal-l"><h1>'+(q?'<small>'+q+'</small>':'')+_libJourLong(dd)+'</h1>'+_htmlAvatar()+'</div>'+_bandeauJours(dd)+'</div>'
+    +'<div id="etal-entete"><div class="etal-l"><h1>'+(q?'<small>'+q+'</small>':'')+_libJourLong(dd)+'</h1>'+_btnReglages()+'</div>'+_bandeauJours(dd)+'</div>'
     +'<div id="etal">'+MOMENTS.map(function(mo){var x=pm[mo.id];
       return '<button class="pan'+(x.n?'':' vide')+'" onclick="toucherPan(\''+mo.id+'\')" aria-label="'+mo.nom+' : '+Math.round(x.k)+' kcal sur '+x.partK+'"><b>'+(x.n?_nb(x.k):'+')+'</b>'+mo.court+'</button>';}).join('')
     +'<button id="etal-kakin" onclick="toucherKakin()" aria-label="Kakin"></button><div id="etal-cri" role="status"></div>'
