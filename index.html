@@ -11,6 +11,8 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="Dorayaki">
   <meta name="theme-color" content="#1c0b13">
+  <script id="theme-debut">/* avant le premier affichage : pas d'eclair sombre en theme clair (voir _appliquerTheme) */
+  try{var t=localStorage.getItem('dz_theme');if(t==='clair'||(t!=='sombre'&&window.matchMedia('(prefers-color-scheme: light)').matches)){document.documentElement.setAttribute('data-theme','clair');document.querySelector('meta[name="theme-color"]').setAttribute('content','#ffffff');}}catch(e){}</script>
   <link rel="manifest" href="manifest.json">
   <link rel="apple-touch-icon" href="icon-512-full.png?v=3">
   <link rel="icon" type="image/png" href="icon-192.png">
@@ -76,18 +78,12 @@
 body { background: var(--bg); background-image: radial-gradient(125% 75% at 50% -12%, color-mix(in srgb,var(--gold) 13%,transparent), transparent 55%); background-attachment: fixed; color: var(--text); font-family: var(--font); font-size: 14px; min-height: 100vh; }
 button { font-family: var(--font); font-size: 14px; cursor: pointer; }
 .container { max-width: 640px; margin: 0 auto; padding: 14px 12px; }
-.rcard { background: var(--bg2); border: 0.5px solid var(--border); border-radius: var(--radius); margin-bottom: 10px; overflow: hidden; }
-.rhead { padding: 13px 15px; cursor: pointer; display: flex; gap: 11px; align-items: flex-start; }
-.rhead:hover, .chead:hover { background: var(--bg3); }
 .catcard { background: var(--bg2); border: 0.5px solid var(--border); border-radius: var(--radius); margin-bottom: 10px; overflow: hidden; }
-.chead { padding: 11px 15px; cursor: pointer; display: flex; align-items: center; gap: 10px; font-weight: 500; }
 .irow { display: flex; justify-content: space-between; align-items: center; padding: 7px 15px; border-top: 0.5px solid var(--border); font-size: 13px; color: var(--text2); }
-.irow.urg { background: var(--red-bg); }
-.irow.urgo { background: var(--orange-bg); }
 /* Inventaire en onglets (28/10/2026) */
 .inv-outils { display: flex; gap: 8px; align-items: stretch; margin-bottom: 12px; }
 .inv-modif { flex-shrink: 0; padding: 0 12px; border: 0.5px solid var(--border); border-radius: 10px; font-size: 13px; cursor: pointer; white-space: nowrap; }
-.inv-onglets { position: sticky; top: var(--hdr-h, 62px); z-index: 20; display: flex; gap: 5px; padding: 6px 0 8px; margin-bottom: 2px;
+.inv-onglets { position: sticky; top: 0; z-index: 20; display: flex; gap: 5px; padding: 6px 0 8px; margin-bottom: 2px;
   background: color-mix(in srgb,var(--bg) 92%,transparent); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); }
 .inv-onglet { position: relative; flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 1px; padding: 7px 2px 6px;
   background: var(--bg2); border: 0.5px solid var(--border); border-radius: 10px; color: var(--text2); cursor: pointer; }
@@ -120,7 +116,6 @@ button { font-family: var(--font); font-size: 14px; cursor: pointer; }
 .pick-row.trop .pk-in { border-color: var(--red); }
 .inv-grp { font-size: 10px; color: var(--text3); text-transform: uppercase; letter-spacing: .07em; margin: 4px 2px 6px; }
 .inv-rien { padding: 16px 15px; font-size: 12.5px; color: var(--text3); text-align: center; }
-.inv-nom { cursor: pointer; min-width: 0; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; line-height: 1.3; }
 .irow.ied { gap: 8px; padding: 6px 12px 6px 15px; }
 .ied-nom { flex: 1; min-width: 0; font-size: 12.5px; cursor: pointer; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; line-height: 1.3; }
 .ied-ctl { display: flex; align-items: center; gap: 4px; flex-shrink: 0; }
@@ -128,14 +123,7 @@ button { font-family: var(--font); font-size: 14px; cursor: pointer; }
 .ied-u { font-size: 11px; color: var(--text3); }
 .inv-date { position: relative; display: inline-flex; align-items: center; justify-content: center; min-width: 30px; padding: 4px 6px; box-sizing: border-box;
   border: 0.5px solid var(--border); border-radius: 6px; font-size: 11px; white-space: nowrap; cursor: pointer; }
-.meal-tabs { display: flex; overflow-x: auto; border-bottom: 0.5px solid var(--border); margin-bottom: 14px; scrollbar-width: none; gap: 0; }
-.meal-tabs::-webkit-scrollbar { display: none; }
 .chip { display: inline-flex; align-items: center; gap: 3px; border-radius: 6px; padding: 2px 8px; font-size: 11px; font-weight: 500; }
-@keyframes unfold{from{opacity:0;max-height:0;transform:translateY(-7px);}to{opacity:1;max-height:1600px;transform:translateY(0);}}
-@keyframes refold{from{opacity:1;max-height:1600px;transform:translateY(0);}to{opacity:0;max-height:0;transform:translateY(-7px);}}
-.unfold{animation:unfold .5s cubic-bezier(.22,.61,.36,1);overflow:hidden;}
-.refold{animation:refold .5s cubic-bezier(.22,.61,.36,1) forwards;overflow:hidden;}
-.chev{display:inline-block;transition:transform .5s cubic-bezier(.22,.61,.36,1);}
 /* loupe de l'analyse : petit trajet souple autour de sa place (10/11/2026, demande de Liam : ni fixe ni « robotique ») */
 .loupe { display: inline-block; font-size: 28px; line-height: 1; animation: loupeCherche 3.8s ease-in-out infinite; will-change: transform; }
 @keyframes loupeCherche{0%{transform:translate(0,0) rotate(0deg);}14%{transform:translate(5px,-4px) rotate(7deg);}30%{transform:translate(-3px,-6px) rotate(-4deg);}47%{transform:translate(-6px,2px) rotate(-9deg);}63%{transform:translate(1px,5px) rotate(3deg);}80%{transform:translate(6px,2px) rotate(8deg);}100%{transform:translate(0,0) rotate(0deg);}}
@@ -172,14 +160,11 @@ input:focus, select:focus, textarea:focus { border-color: var(--accent) !importa
 @media (max-width: 520px) { input, select, textarea { font-size: 16px !important; } }
 
 /* Cartes : relief et reaction au toucher */
-.rcard, .catcard { transition: border-color .22s ease, box-shadow .22s ease; }
-.rcard:hover, .catcard:hover { border-color: color-mix(in srgb,var(--text) 16%,transparent); }
-.rhead, .chead { transition: background .18s ease; }
-.rhead:active, .chead:active { background: var(--bg3); }
+.catcard { transition: border-color .22s ease, box-shadow .22s ease; }
+.catcard:hover { border-color: color-mix(in srgb,var(--text) 16%,transparent); }
 .irow { transition: background .18s ease; }
 
 /* Onglets de repas */
-.meal-tabs button { transition: color .2s ease, border-color .2s ease, background .2s ease; }
 
 /* Ecran d'accueil : l'icone flotte et se detache du fond */
 @keyframes floaty { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-7px); } }
@@ -206,7 +191,6 @@ body.auth-ouvert #root { display: none; }
 #tuto { display: none; position: fixed; inset: 0; z-index: 400; }
 #tuto .tuto-trou { position: fixed; border-radius: 14px; border: 2px solid var(--gold); box-shadow: 0 0 0 9999px rgba(0,0,0,.76); pointer-events: none; transition: top .25s var(--ease), left .25s var(--ease), width .25s var(--ease), height .25s var(--ease); }
 #tuto .tuto-bulle { position: fixed; left: 16px; right: 16px; max-width: 380px; margin: 0 auto; background: var(--bg2); border: 0.5px solid var(--border); border-radius: 14px; padding: 14px 15px 12px; box-shadow: 0 10px 30px rgba(0,0,0,.55); animation: riseIn .3s var(--ease) both; }
-
 
 /* ═══ NAVIGATION BASSE ═════════════════════════════════════════════════ */
 .bnav { position: fixed; left: 0; right: 0; bottom: 0; z-index: 180; display: flex;
@@ -246,15 +230,6 @@ body.auth-ouvert #root { display: none; }
   box-shadow: 0 8px 22px rgba(0,0,0,.45), 0 2px 10px color-mix(in srgb,var(--gold) 30%,transparent); cursor: pointer; transition: transform .15s var(--ease); }
 #fab-ajout svg { display: block; }
 #fab-ajout:active { transform: scale(.93); }
-.ma-grille { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
-.ma-b { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; min-height: 76px;
-  padding: 10px 4px; background: var(--bg3); border: 0.5px solid var(--border); border-radius: 12px; color: var(--text);
-  font-size: 12px; line-height: 1.25; text-align: center; }
-.ma-b .ma-i { font-size: 22px; line-height: 1; }
-.ma-b:active { transform: scale(.97); }
-.ma-habit { display: flex; align-items: center; gap: 10px; width: 100%; padding: 10px 12px; margin-top: 6px;
-  background: var(--bg3); border: 0.5px solid var(--border); border-radius: 10px; color: var(--text); text-align: left; }
-.ma-habit:active { transform: scale(.99); }
 /* Barre « Reste » : pend sous l'en-tete dans Recettes quand le tracker sort de l'ecran */
 #barre-reste { position: absolute; left: 12px; right: 12px; top: calc(100% + 6px); display: flex; align-items: center; gap: 10px;
   padding: 8px 12px; background: color-mix(in srgb,var(--bg3) 97%,transparent);
@@ -267,7 +242,7 @@ body.auth-ouvert #root { display: none; }
 /* ═══ EN-TETE COLLANT ══════════════════════════════════════════════════ */
 /* App installee sur iPhone : iOS assombrit le haut de l'ecran sous l'heure ; le
    contenu de l'en-tete descend un peu pour sortir de ce degrade. */
-@media (display-mode: standalone) { .apphead { padding-top: calc(22px + env(safe-area-inset-top, 0px)) !important; } }
+
 /* Cle API masquee sans type="password" : sinon le navigateur la prend pour
    un mot de passe et propose de l'enregistrer */
 .champ-cle { -webkit-text-security: disc; }
@@ -275,19 +250,8 @@ body.auth-ouvert #root { display: none; }
 .mdp-zone { position: relative; }
 .mdp-oeil { position: absolute; top: 0; right: 0; bottom: 0; width: 42px; display: flex; align-items: center; justify-content: center; padding: 0; background: none; border: none; color: var(--text3); cursor: pointer; }
 .mdp-oeil:active, .mdp-oeil[aria-pressed="true"] { color: var(--text); }
-.apphead { position: sticky; top: 0; z-index: 60; display: flex; align-items: center; gap: 12px;
-  margin: -14px -12px 12px; padding: calc(12px + env(safe-area-inset-top, 0px)) 12px 12px; background: color-mix(in srgb,var(--bg) 82%,transparent);
-  -webkit-backdrop-filter: blur(16px) saturate(1.3); backdrop-filter: blur(16px) saturate(1.3);
-  border-bottom: 0.5px solid var(--border); }
 
 /* ═══ ONGLETS DE REPAS EN PASTILLES ════════════════════════════════════ */
-.meal-tabs { border-bottom: none; gap: 6px; padding: 2px 0 12px; margin-bottom: 4px; }
-.mtab { background: var(--bg2); border: 0.5px solid var(--border); border-radius: 999px; padding: 7px 14px;
-  font-size: 12.5px; color: var(--text2); white-space: nowrap; display: inline-flex; align-items: center; gap: 5px;
-  flex: 0 0 auto; transition: background .22s ease, color .22s ease, border-color .22s ease, box-shadow .22s ease; }
-.mtab.on { background: var(--or); border-color: var(--gold); color: var(--bg); font-weight: 600;
-  box-shadow: 0 4px 14px color-mix(in srgb,var(--gold) 26%,transparent); }
-.mtab.urg.on { background: var(--red); border-color: var(--red); color: #fff; box-shadow: 0 4px 14px color-mix(in srgb,var(--red) 28%,transparent); }
 .rec-tris { display: flex; align-items: center; gap: 5px; overflow-x: auto; scrollbar-width: none;
   margin: 0 0 10px; padding-bottom: 2px; }
 .rec-tris::-webkit-scrollbar { display: none; }
@@ -298,9 +262,6 @@ body.auth-ouvert #root { display: none; }
   font-family: inherit; transition: background .2s ease, color .2s ease, border-color .2s ease; }
 .rtri.on { background: color-mix(in srgb,var(--gold) 15%,transparent); border-color: color-mix(in srgb,var(--gold) 50%,transparent); color: var(--gold); font-weight: 600; }
 .rtri.dir { padding: 4px 8px; font-size: 12px; line-height: 1; }
-.mtab-badge { background: var(--red-bg); color: var(--red); padding: 0 5px; font-size: 11px; }
-.mtab.on .mtab-badge { background: color-mix(in srgb,var(--bg) 22%,transparent); color: var(--bg); }
-.mtab.urg.on .mtab-badge { background: rgba(255,255,255,.24); color: #fff; }
 
 /* ═══ TRANSITIONS ENTRE ONGLETS ════════════════════════════════════════ */
 @keyframes paneR { from { opacity: 0; transform: translateX(22px); } to { opacity: 1; transform: none; } }
@@ -311,15 +272,12 @@ body.auth-ouvert #root { display: none; }
   .pane-r, .pane-l, #profile-screen img, div[id$="-overlay"]:not(#scan-overlay) > div { animation: none !important; }
 }
 
-
 /* ═══ METHODES D'AJOUT EN PASTILLES ════════════════════════════════════ */
 .am-methods { display: flex; gap: 8px; }
 .am-m { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 6px;
   padding: 11px 4px; background: var(--bg3); border: 0.5px solid var(--border); border-radius: 12px;
   color: var(--text2); font-size: 11px; font-weight: 500; cursor: pointer; min-width: 0; }
-.am-m .am-i { font-size: 19px; line-height: 1; }
 .am-m:hover { border-color: color-mix(in srgb,var(--text) 18%,transparent); color: var(--text); }
-
 
 /* ═══ RETOUR DU COACH ══════════════════════════════════════════════════ */
 /* Fenetres de dialogue maison (remplacent alert/confirm du systeme) */
@@ -344,9 +302,7 @@ body.auth-ouvert #root { display: none; }
 @keyframes coachIn { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
 @keyframes coachOut { to { opacity: 0; transform: translateY(10px); } }
 .coach-in { animation: coachIn .42s var(--ease) both; }
-.coach-ligne { display: flex; align-items: center; gap: 10px; }
 #coach-kakin { width: 64px; height: 64px; flex: 0 0 64px; margin: -6px 0 -6px -6px; image-rendering: pixelated; image-rendering: crisp-edges; }
-.coach-txt { flex: 1; min-width: 0; }
 .coach-out { animation: coachOut .4s var(--ease) both; }
 @media (prefers-reduced-motion: reduce) { .coach-in, .coach-out { animation: none !important; } }
 @media (prefers-reduced-motion: reduce) { .loupe { animation: none; } }
@@ -365,18 +321,8 @@ body.auth-ouvert #root { display: none; }
 .cm-tete { display: flex; align-items: center; gap: 6px; min-height: 22px; }
 .cm-nom { flex: 1; min-width: 0; font-size: 12.5px; font-weight: 600; color: var(--text); }
 .cm-k { font-size: 12px; font-weight: 600; color: var(--text); white-space: nowrap; }
-.cm-part { font-size: 11px; color: var(--text3); white-space: nowrap; }
-.cm-p { font-size: 11px; color: var(--green); white-space: nowrap; margin-left: 4px; }
-.cm-p span { color: var(--text3); }
 .cm-plus { flex-shrink: 0; width: 28px; height: 28px; margin: -4px -4px -4px 2px; border-radius: 50%; background: none;
   border: 0.5px solid var(--border); color: var(--text2); font-size: 16px; line-height: 1; cursor: pointer; font-family: inherit; }
-.cm-barre { height: 4px; border-radius: 2px; background: color-mix(in srgb,var(--text) 8%,transparent); margin: 6px 0 4px; overflow: hidden; }
-.cm-barre > span { display: block; height: 100%; border-radius: 2px; }
-.cm-vide { display: flex; align-items: center; gap: 8px; padding: 0 0 2px; }
-.cm-vide > span { flex: 1; font-size: 11.5px; color: var(--text3); }
-.cm-ajout { background: none; border: 0; color: var(--gold); font-size: 12px; font-weight: 600; cursor: pointer;
-  padding: 8px 0 8px 12px; margin: -6px 0; font-family: inherit; }
-.cm-bravo { font-size: 11.5px; color: var(--menthe); padding: 3px 0 5px; line-height: 1.4; }
 .cm-aide { font-size: 11.5px; color: var(--text3); padding: 2px 0 4px; }
 .pastille-nova{display:inline-flex;align-items:center;margin-left:6px;vertical-align:-1px;color:var(--orange);opacity:.85;}.icone-nova{display:block;}
 /* Écran de chargement du démarrage (13/12/2026) : contenu visible après 0,6 s, pixel art net */
@@ -644,7 +590,6 @@ body.k-plein { overflow: hidden; }
 .k-niv { grid-column: 1; height: 5px; max-width: 170px; border-radius: 3px; background: var(--bg3); overflow: hidden; }
 .k-niv i { display: block; height: 100%; border-radius: 3px; background: var(--c, var(--text3)); transition: width .5s var(--ressort); }
 .irow.ied { gap: 7px; min-height: 52px; padding: 5px 0; border-top: 0; border-bottom: 1px solid var(--border); }
-.irow.ied.urg, .irow.ied.urgo { background: none; }
 .ied-nom { font-size: 13.5px; font-weight: 700; color: var(--text) !important; }
 .ied-qte { width: 56px; height: 38px; border: 0; border-radius: 12px; background: var(--bg2); font-size: 14px; font-weight: 700; }
 .ied-u { font-size: 12px; }
@@ -712,10 +657,11 @@ input, select, textarea { font-family: inherit; }
 .dz-dlg-danger { background: var(--rouge-plein); }
 .dz-dlg-date { color-scheme: inherit; }
 #coach-toast { border: 0; border-radius: 21px; background: var(--sur-or); color: #fff; --text: #fdeef0; --text2: #e2c6ce; box-shadow: 0 8px 28px rgba(0, 0, 0, .45); bottom: calc(100px + env(safe-area-inset-bottom, 12px)); }
-#k-annuler { position: fixed; z-index: 241; left: 12px; right: 12px; bottom: calc(100px + env(safe-area-inset-bottom, 12px)); max-width: 520px; margin: 0 auto; display: flex; align-items: center; gap: 10px; padding: 9px 7px 9px 17px; border-radius: 21px; background: #2e0f1b; color: #fff; font-size: 14px; font-weight: 700; box-shadow: 0 8px 28px rgba(0, 0, 0, .45); transform: translateY(220px); transition: transform .4s var(--ressort); }
+#k-annuler { position: fixed; z-index: 241; left: 12px; right: 12px; bottom: calc(100px + env(safe-area-inset-bottom, 12px)); max-width: 520px; margin: 0 auto; display: flex; align-items: center; gap: 10px; padding: 9px 7px 9px 17px; border-radius: 21px; background: var(--text); color: var(--bg); font-size: 14px; font-weight: 700; box-shadow: 0 8px 28px rgba(0, 0, 0, .45); transform: translateY(220px); transition: transform .4s var(--ressort); }
 #k-annuler.on { transform: none; }
 #k-annuler span { flex: 1; min-width: 0; }
-#k-annuler button { min-height: 42px; padding: 0 14px; border: 0; background: none; color: #f8bf62; font-size: 14px; font-weight: 800; }
+#k-annuler button { min-height: 42px; padding: 0 14px; border: 0; background: none; color: #9a2a45; font-size: 14px; font-weight: 800; }
+:root[data-theme="clair"] #k-annuler button { color: #f8bf62; }
 @media (prefers-reduced-motion: reduce) { .k-bulle.neuf, div[id$="-overlay"] > div, #k-annuler, .k-jauge i { animation: none !important; transition: none !important; } }
 /* volet du + */
 #menu-ajout { background: color-mix(in srgb, var(--sur-or) 62%, transparent) !important; -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
@@ -738,6 +684,15 @@ div[id$="-overlay"] button:not([class*="k-"]):not(.inv-onglet):not(.mdp-oeil) { 
 #item-overlay.lecture #item-sub { display: none; }
 #item-name { font-size: 19px !important; font-weight: 800 !important; }
 #item-overlay.lecture #item-name { background: none !important; padding: 0 !important; pointer-events: none; }
+/* Rangee d'actions en bas d'une fenetre (Modifier le repas) */
+.k-actions { display: flex; gap: 8px; margin-top: 10px; }
+.k-actions button { flex: 1; min-width: 0; min-height: 46px; display: flex; align-items: center; justify-content: center; gap: 7px; padding: 0 8px; border: 0; border-radius: 17px; background: var(--bg2); color: var(--text); font-size: 13px; font-weight: 700; }
+.k-actions button.rouge { color: var(--red); }
+.k-actions .k-ic { width: 18px; height: 18px; flex: none; }
+.am-m .k-ic { width: 21px; height: 21px; }
+/* Theme clair : iOS ecrit l'heure et la batterie en blanc (« black-translucent ») ; bande azuki derriere, hors onglet Jour ou le ciel s'en charge */
+:root[data-theme="clair"] body::before { content: ""; position: fixed; z-index: 61; left: 0; right: 0; top: 0; height: env(safe-area-inset-top, 0px); background: var(--accent); pointer-events: none; }
+:root[data-theme="clair"] body[data-onglet="accueil"]::before { background: color-mix(in srgb, #2e0f1b 38%, transparent); }
 </style>
 </head>
 <body>
@@ -759,7 +714,7 @@ div[id$="-overlay"] button:not([class*="k-"]):not(.inv-onglet):not(.mdp-oeil) { 
 </div>
 <div id="set-overlay" onclick="overlayBackdrop(event,this,closeSettings)" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.88);z-index:200;align-items:center;justify-content:center;padding:16px;">
   <div style="background:var(--bg2);border:0.5px solid color-mix(in srgb,var(--text) 10%,transparent);border-radius:14px;padding:22px;width:100%;max-width:400px;max-height:88vh;overflow-y:auto;">
-    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;"><div style="font-size:19px;font-weight:800;color:var(--text);line-height:1.2;">Réglages</div><button onclick="closeSettings()" class="k-x" aria-label="Fermer"><svg class="k-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><div id="set-profile" style="padding:11px 12px;background:var(--bg3);border-radius:10px;margin-bottom:16px;"></div><div style="font-size:13px;font-weight:700;color:var(--text2);margin-bottom:7px;">Clé API Groq</div>
+    <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;"><div style="font-size:19px;font-weight:800;color:var(--text);line-height:1.2;">Réglages</div><button onclick="closeSettings()" class="k-x" aria-label="Fermer"><svg class="k-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><div id="set-profile" style="padding:11px 12px;background:var(--bg3);border-radius:10px;margin-bottom:16px;"></div><div style="font-size:13px;font-weight:700;color:var(--text2);margin-bottom:7px;">Apparence</div><div id="set-theme" class="k-seg" style="margin-bottom:6px;"></div><div style="font-size:11px;color:var(--text3);margin-bottom:18px;line-height:1.45;">Automatique : comme ton téléphone.</div><div style="font-size:13px;font-weight:700;color:var(--text2);margin-bottom:7px;">Clé API Groq</div>
     <div style="font-size:11px;color:var(--text3);margin-bottom:10px;line-height:1.45;">Sert à l'analyse des repas et à la génération de recettes. Gratuite sur <a href="https://console.groq.com" target="_blank" rel="noopener noreferrer" style="color:var(--blue);">console.groq.com</a>.</div>
     <input type="text" id="api-key-input" class="champ-cle" name="groq-api-key" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" data-lpignore="true" data-1p-ignore data-bwignore placeholder="gsk_..." style="width:100%;padding:10px 12px;background:var(--bg);border:0.5px solid color-mix(in srgb,var(--text) 12%,transparent);border-radius:8px;color:var(--text);font-size:13px;font-family:inherit;outline:none;margin-bottom:12px;box-sizing:border-box;">
     <button onclick="saveApiKey()" style="width:100%;padding:10px;background:var(--or);border:none;border-radius:8px;color:var(--sur-or);font-size:13px;font-weight:600;cursor:pointer;">Enregistrer la clé</button>
@@ -783,7 +738,7 @@ div[id$="-overlay"] button:not([class*="k-"]):not(.inv-onglet):not(.mdp-oeil) { 
     <div style="display:flex;gap:8px;"><button onclick="copierRapport()" style="flex:1;padding:9px;background:var(--blue-bg);border:0.5px solid color-mix(in srgb,var(--blue) 45%,transparent);border-radius:8px;color:var(--blue);font-size:12px;font-weight:600;cursor:pointer;">Copier le rapport</button><button onclick="effacerJournal()" style="padding:9px 12px;background:transparent;border:0.5px solid var(--border);border-radius:8px;color:var(--text3);font-size:12px;cursor:pointer;">Effacer</button></div>
     <button onclick="closeSettings();lancerTuto()" style="width:100%;margin-top:10px;padding:10px;background:transparent;border:0.5px solid var(--border);border-radius:8px;color:var(--text2);font-size:13px;cursor:pointer;">Revoir le tutoriel</button>
     <a id="set-guide" href="guide.pdf" target="_blank" rel="noopener" style="display:block;box-sizing:border-box;width:100%;margin-top:10px;padding:10px;background:transparent;border:0.5px solid var(--border);border-radius:8px;color:var(--text2);font-size:13px;text-align:center;text-decoration:none;">Guide d'utilisation (PDF)</a>
-    <button onclick="closeSettings();deconnexion()" style="width:100%;margin-top:10px;padding:10px;background:transparent;border:0.5px solid color-mix(in srgb,var(--red) 40%,transparent);border-radius:8px;color:var(--red);font-size:13px;cursor:pointer;">⏻ Se déconnecter</button>
+    <button onclick="closeSettings();deconnexion()" style="width:100%;margin-top:10px;padding:10px;background:transparent;border:0.5px solid color-mix(in srgb,var(--red) 40%,transparent);border-radius:8px;color:var(--red);font-size:13px;cursor:pointer;">Se déconnecter</button>
     <button onclick="closeSettings();demanderSuppressionCompte()" style="display:block;margin:14px auto 0;background:none;border:0;padding:6px 10px;color:var(--red);font-size:12px;cursor:pointer;font-family:inherit;text-decoration:underline;">Supprimer mon compte</button>
     <div style="font-size:11px;color:var(--text3);text-align:center;margin-top:12px;">Dorayaki · build 2026-12-21 23h33 · <button onclick="montrerNouveautes()" style="background:none;border:0;padding:0;color:var(--blue);font-size:11px;cursor:pointer;font-family:inherit;text-decoration:underline;">Quoi de neuf ?</button></div>
   </div>
@@ -822,7 +777,7 @@ div[id$="-overlay"] button:not([class*="k-"]):not(.inv-onglet):not(.mdp-oeil) { 
       <div style="display:flex;align-items:center;gap:6px;margin-bottom:12px;padding:9px 11px;background:color-mix(in srgb,var(--accent) 6%,transparent);border:0.5px solid color-mix(in srgb,var(--accent) 20%,transparent);border-radius:8px;"><span style="flex:1;font-size:12px;color:var(--accent2);">Stock de l'inventaire utilisé ?</span><button id="ms-yes" onclick="setMealStock(true)" style="padding:5px 14px;border-radius:6px;font-size:12px;cursor:pointer;background:var(--or);border:0;color:var(--sur-or);">Oui</button><button id="ms-no" onclick="setMealStock(false)" style="padding:5px 14px;border-radius:6px;font-size:12px;cursor:pointer;background:transparent;border:0.5px solid color-mix(in srgb,var(--text) 15%,transparent);color:var(--text2);">Non</button></div>
       <div style="margin-bottom:12px;">
         <div style="font-size:13px;font-weight:700;color:var(--text2);margin-bottom:6px;">Moment de la journée</div>
-        <div id="am-slots-entree" style="display:flex;gap:6px;"></div>
+        <div id="am-slots-entree" class="k-seg"></div>
       </div>
       <div id="am-bloc-ia"><label style="font-size:13px;font-weight:700;color:var(--text2);display:block;margin-bottom:6px;">Décris ce que tu as mangé</label>
       <div id="addmeal-err" role="alert" style="display:none;margin-bottom:10px;padding:10px 12px;background:var(--red-bg);border:0.5px solid color-mix(in srgb,var(--red) 35%,transparent);border-radius:8px;color:var(--red);font-size:12.5px;line-height:1.5;white-space:pre-line;"></div><textarea id="addmeal-textarea" placeholder="Ex: 200g de poulet grillé avec 100g de riz basmati, légumes sautés à l'huile d'olive..." style="width:100%;height:90px;padding:10px;background:var(--bg);border:0.5px solid color-mix(in srgb,var(--text) 12%,transparent);border-radius:8px;color:var(--text);font-size:13px;font-family:inherit;resize:none;outline:none;box-sizing:border-box;margin-bottom:10px;"></textarea>
@@ -831,9 +786,9 @@ div[id$="-overlay"] button:not([class*="k-"]):not(.inv-onglet):not(.mdp-oeil) { 
       <button onclick="invAddMeal()" style="width:100%;padding:12px;background:color-mix(in srgb,var(--accent) 14%,transparent);border:0.5px solid color-mix(in srgb,var(--accent) 45%,transparent);border-radius:10px;color:var(--accent2);font-size:13px;font-weight:600;cursor:pointer;margin-bottom:12px;">Composer depuis mon inventaire</button>
       <div id="am-autrement" style="font-size:13px;font-weight:700;color:var(--text2);margin-bottom:7px;">Ou autrement</div>
       <div class="am-methods" id="am-methodes">
-        <button onclick="openScanner('meal')" class="am-m"><span class="am-i">▥</span><span>Code-barres</span></button>
-        <button id="am-m-photo" onclick="startAddMealAnalysis('photo')" class="am-m"><span class="am-i">📷</span><span>Photo</span></button>
-        <button onclick="manualAddMeal()" class="am-m"><span class="am-i">🔢</span><span>Manuel</span></button>
+        <button onclick="openScanner('meal')" class="am-m"><svg class="k-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6v12M8 6v12M12 6v12M15 6v12M20 6v12"/></svg><span>Code-barres</span></button>
+        <button id="am-m-photo" onclick="startAddMealAnalysis('photo')" class="am-m"><svg class="k-ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="7" width="18" height="13" rx="3.5"/><circle cx="12" cy="13.5" r="3.700"/><path d="M8.5 7l1.5-3h4l1.5 3"/></svg><span>Photo</span></button>
+        <button onclick="manualAddMeal()" class="am-m"><svg class="k-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h10M4 17h7"/></svg><span>À la main</span></button>
       </div>
     </div>
     <!-- Analyzing state -->
@@ -856,7 +811,7 @@ div[id$="-overlay"] button:not([class*="k-"]):not(.inv-onglet):not(.mdp-oeil) { 
       <div style="margin-bottom:10px;">
         <label style="font-size:13px;font-weight:700;color:var(--text2);display:block;margin-bottom:4px;">Repas</label>
         <input id="addmeal-name" type="text" style="width:100%;padding:8px 10px;background:var(--bg);border:0.5px solid color-mix(in srgb,var(--text) 10%,transparent);border-radius:8px;color:var(--text);font-size:13px;font-family:inherit;outline:none;box-sizing:border-box;">
-        <div id="am-slots" style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px;"></div>
+        <div id="am-slots" class="k-seg" style="margin:10px 0 0;"></div>
         <div id="addmeal-qty-row" style="display:none;align-items:center;gap:8px;margin-top:10px;padding:9px 11px;background:var(--bg3);border-radius:9px;">
           <span style="font-size:11px;color:var(--text3);white-space:nowrap;">Quantité</span>
           <input id="addmeal-qty" type="number" min="0" step="1" oninput="scanQtyChanged()" style="width:78px;padding:6px;background:var(--bg);border:0.5px solid color-mix(in srgb,var(--text) 12%,transparent);border-radius:7px;color:var(--text);font-size:13px;text-align:center;outline:none;">
@@ -895,12 +850,12 @@ div[id$="-overlay"] button:not([class*="k-"]):not(.inv-onglet):not(.mdp-oeil) { 
 <div id="cc-overlay" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.92);z-index:200;align-items:center;justify-content:center;padding:12px;"><div style="background:var(--bg2);border:0.5px solid color-mix(in srgb,var(--text) 10%,transparent);border-radius:14px;padding:20px;width:100%;max-width:420px;max-height:90vh;overflow-y:auto;"><div id="cc-title" style="font-size:19px;font-weight:800;color:var(--text);line-height:1.2;margin-bottom:4px;"></div><div style="font-size:11px;color:var(--text3);margin-bottom:10px;">Ajuste si tu as utilisé des quantités différentes</div>
 <div style="margin-bottom:14px;">
   <div style="font-size:13px;font-weight:700;color:var(--text2);margin-bottom:6px;">Moment de la journée</div>
-  <div id="cc-moments" style="display:flex;gap:6px;"></div>
+  <div id="cc-moments" class="k-seg"></div>
 </div><div id="cc-ings" style="margin-bottom:12px;"></div><div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;"><span style="font-size:13px;font-weight:700;color:var(--text2);">Ingrédients en plus ?</span><button onclick="addCCExtra()" style="background:transparent;border:0.5px dashed color-mix(in srgb,var(--text) 15%,transparent);border-radius:7px;color:var(--text2);font-size:11px;padding:4px 9px;cursor:pointer;">+ Ajouter</button></div><div id="cc-extras" style="margin-bottom:12px;"></div><div id="cc-totals" style="display:flex;justify-content:center;flex-wrap:wrap;gap:10px;padding:10px 12px;background:var(--bg);border-radius:8px;margin-bottom:14px;font-size:12px;"></div><div style="display:flex;gap:8px;"><button onclick="executeCook()" style="flex:1;padding:10px;background:var(--or);border:none;border-radius:8px;color:var(--sur-or);font-size:13px;font-weight:600;cursor:pointer;">Confirmer la cuisson</button><button onclick="closeConfirmCook()" class="k-x" aria-label="Fermer"><svg class="k-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div></div></div>
 <div id="reassort-overlay" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:300;align-items:center;justify-content:center;padding:calc(16px + env(safe-area-inset-top, 0px)) 16px calc(16px + env(safe-area-inset-bottom, 0px));" onclick="overlayBackdrop(event,this,fermerReassort)"><div style="background:var(--bg2);border:0.5px solid color-mix(in srgb,var(--text) 10%,transparent);border-radius:16px;padding:18px;max-width:340px;width:100%;box-sizing:border-box;max-height:calc(100vh - 40px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px));overflow-y:auto;position:relative;"><button onclick="fermerReassort()"  class="k-x" style="position:absolute;top:14px;right:10px;margin:0;" aria-label="Fermer"><svg class="k-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button><div id="reassort-corps"></div></div></div>
 <div id="wait-overlay" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:300;align-items:center;justify-content:center;padding:calc(16px + env(safe-area-inset-top, 0px)) 16px calc(16px + env(safe-area-inset-bottom, 0px));overflow-y:auto;" onclick="overlayBackdrop(event,this,closeWaitingItem)"><div style="background:var(--bg2);border:0.5px solid color-mix(in srgb,var(--text) 10%,transparent);border-radius:16px;padding:18px;max-width:340px;width:100%;box-sizing:border-box;margin:auto;max-height:calc(100vh - 40px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px));overflow-y:auto;"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;"><div id="wait-name" style="font-size:19px;font-weight:800;color:var(--text);line-height:1.2;">Article</div><button onclick="closeWaitingItem()" class="k-x" aria-label="Fermer"><svg class="k-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><div style="font-size:13px;font-weight:700;color:var(--text2);margin-bottom:6px;">Où le placer ?</div><div id="wait-cat-row" style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px;"></div><div id="wait-mac-toggle" style="display:flex;gap:6px;margin-bottom:12px;"></div><div style="font-size:13px;font-weight:700;color:var(--text2);margin-bottom:6px;" id="wait-qtylabel">Quantité</div><div style="display:flex;gap:6px;margin-bottom:8px;" id="wait-qtyrow"><input id="wait-qty" type="number" placeholder="0" style="flex:1;padding:8px;background:var(--bg);border:0.5px solid color-mix(in srgb,var(--text) 12%,transparent);border-radius:7px;color:var(--text);font-size:13px;outline:none;box-sizing:border-box;"><select id="wait-unit" style="padding:8px;background:var(--bg);border:0.5px solid color-mix(in srgb,var(--text) 12%,transparent);border-radius:7px;color:var(--text);font-size:13px;"><option value="g">g</option><option value="ml">ml</option></select><input id="wait-pieceg" type="number" placeholder="poids/pièce" style="display:none;flex:1;padding:8px;background:var(--bg);border:0.5px solid color-mix(in srgb,var(--text) 12%,transparent);border-radius:7px;color:var(--text);font-size:13px;outline:none;box-sizing:border-box;min-width:0;"><span id="wait-pieceg-u" style="display:none;font-size:12px;color:var(--text3);white-space:nowrap;align-self:center;">g/pièce</span></div><label style="display:flex;align-items:center;gap:7px;margin-bottom:8px;font-size:12px;color:var(--text2);cursor:pointer;"><input type="checkbox" id="wait-pkg-on" onchange="toggleWaitPkg()" style="width:16px;height:16px;accent-color:var(--accent);"> Emballage (paquet, boîte, pot…)</label><div id="wait-pkg-fields" style="display:none;gap:6px;margin-bottom:8px;grid-template-columns:1fr 1fr auto;align-items:center;"><input id="wait-pkg-size" type="number" placeholder="taille g/ml" style="padding:8px;background:var(--bg);border:0.5px solid color-mix(in srgb,var(--text) 12%,transparent);border-radius:7px;color:var(--text);font-size:13px;outline:none;box-sizing:border-box;min-width:0;"><input id="wait-pkg-count" type="number" placeholder="nombre" style="padding:8px;background:var(--bg);border:0.5px solid color-mix(in srgb,var(--text) 12%,transparent);border-radius:7px;color:var(--text);font-size:13px;outline:none;box-sizing:border-box;min-width:0;"><select id="wait-pkg-unit" style="padding:8px;background:var(--bg);border:0.5px solid color-mix(in srgb,var(--text) 12%,transparent);border-radius:7px;color:var(--text);font-size:13px;"><option value="g">g</option><option value="ml">ml</option></select></div><label style="display:flex;align-items:center;gap:7px;margin-bottom:14px;font-size:12px;color:var(--text2);cursor:pointer;"><input type="checkbox" id="wait-present" onchange="toggleWaitPresent()" style="width:16px;height:16px;"> Illimité (présent)</label><div style="font-size:13px;font-weight:700;color:var(--text2);margin-bottom:6px;" id="wait-mac-label">Macros pour 100 g/ml</div><div style="display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:6px;margin-bottom:8px;"><div><label style="font-size:11px;color:var(--text3);display:block;">Kcal</label><input id="wait-kcal" type="number" oninput="onMacInput('wait')" style="width:100%;padding:6px;background:var(--bg);border:0.5px solid color-mix(in srgb,var(--text) 10%,transparent);border-radius:5px;color:var(--orange);font-size:12px;outline:none;box-sizing:border-box;"></div><div><label style="font-size:11px;color:var(--text3);display:block;">Prot</label><input id="wait-prot" type="number" oninput="onMacInput('wait')" style="width:100%;padding:6px;background:var(--bg);border:0.5px solid color-mix(in srgb,var(--text) 10%,transparent);border-radius:5px;color:var(--green);font-size:12px;outline:none;box-sizing:border-box;"></div><div><label style="font-size:11px;color:var(--text3);display:block;">Gluc</label><input id="wait-gluc" type="number" oninput="onMacInput('wait')" style="width:100%;padding:6px;background:var(--bg);border:0.5px solid color-mix(in srgb,var(--text) 10%,transparent);border-radius:5px;color:var(--blue);font-size:12px;outline:none;box-sizing:border-box;"></div><div><label style="font-size:11px;color:var(--text3);display:block;">Lip</label><input id="wait-lip" type="number" oninput="onMacInput('wait')" style="width:100%;padding:6px;background:var(--bg);border:0.5px solid color-mix(in srgb,var(--text) 10%,transparent);border-radius:5px;color:var(--red);font-size:12px;outline:none;box-sizing:border-box;"></div></div><div id="wait-macsrc" style="display:flex;gap:6px;margin-bottom:8px;align-items:center;"></div><button id="wait-ai-btn" onclick="aiWaitMacros()" style="width:100%;padding:8px;background:var(--blue-bg);border:0.5px solid var(--blue);border-radius:7px;color:var(--blue);font-size:12px;cursor:pointer;margin-bottom:14px;">Chercher via IA</button><div style="font-size:13px;font-weight:700;color:var(--text2);margin-bottom:6px;">DLC (optionnel)</div><input id="wait-dlc" type="date" style="width:100%;padding:8px;background:var(--bg);border:0.5px solid color-mix(in srgb,var(--text) 12%,transparent);border-radius:7px;color:var(--text);font-size:13px;margin-bottom:14px;box-sizing:border-box;"><button onclick="confirmWaitPlace()" style="width:100%;padding:11px;background:var(--or);border:0;border-radius:8px;color:var(--sur-or);font-size:14px;font-weight:600;cursor:pointer;">Placer dans l'inventaire</button></div></div>
 <div id="shopitem-overlay" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:300;align-items:center;justify-content:center;padding:calc(16px + env(safe-area-inset-top, 0px)) 16px calc(16px + env(safe-area-inset-bottom, 0px));" onclick="overlayBackdrop(event,this,closeShopItem)"><div style="background:var(--bg2);border:0.5px solid color-mix(in srgb,var(--text) 10%,transparent);border-radius:16px;padding:18px;max-width:320px;width:100%;box-sizing:border-box;max-height:calc(100vh - 40px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px));overflow-y:auto;"><div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px;"><input id="shopitem-name" type="text" placeholder="Nom" onkeydown="if(event.key==='Enter')moveShopItem()" style="font-size:19px;font-weight:800;color:var(--text);line-height:1.2;background:transparent;border:0;border-bottom:1px solid color-mix(in srgb,var(--text) 15%,transparent);outline:none;padding:3px 0;flex:1;min-width:0;margin-right:10px;box-sizing:border-box;"><button onclick="closeShopItem()" class="k-x" aria-label="Fermer"><svg class="k-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><div style="font-size:13px;font-weight:700;color:var(--text2);margin-bottom:6px;">Rayon</div><div id="shopitem-hint" style="font-size:11px;color:var(--text2);margin:-2px 0 8px;"></div><select id="shopitem-rayon" style="width:100%;padding:9px;background:var(--bg);border:0.5px solid color-mix(in srgb,var(--text) 12%,transparent);border-radius:8px;color:var(--text);font-size:13px;margin-bottom:12px;box-sizing:border-box;"></select><label style="display:flex;align-items:flex-start;gap:9px;margin-bottom:14px;cursor:pointer;"><input type="checkbox" id="shopitem-grave" style="width:17px;height:17px;accent-color:var(--gold);flex:0 0 auto;margin:1px 0 0;"><span style="font-size:12px;color:var(--text2);line-height:1.4;">Acheté sans passer par l'inventaire<br><span style="color:var(--text3);">À la validation, il ne va pas dans « À ranger ».</span></span></label><button onclick="moveShopItem()" style="width:100%;padding:10px;background:var(--or);border:0;border-radius:8px;color:var(--sur-or);font-size:14px;font-weight:500;cursor:pointer;margin-bottom:8px;">Enregistrer</button><button onclick="deleteShopItem()" style="width:100%;padding:9px;background:transparent;border:0.5px solid color-mix(in srgb,var(--red) 30%,transparent);border-radius:8px;color:var(--red);font-size:13px;cursor:pointer;">Supprimer de la liste</button></div></div>
-<div id="item-overlay" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:300;align-items:center;justify-content:center;padding:calc(16px + env(safe-area-inset-top, 0px)) 16px calc(16px + env(safe-area-inset-bottom, 0px));" onclick="overlayBackdrop(event,this,closeItemDetail)"><div style="background:var(--bg2);border:0.5px solid color-mix(in srgb,var(--text) 10%,transparent);border-radius:16px;padding:18px;max-width:330px;width:100%;box-sizing:border-box;max-height:calc(100vh - 40px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px));overflow-y:auto;"><div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px;margin-bottom:2px;"><input id="item-name" type="text" placeholder="Nom de l'article" style="flex:1;min-width:0;box-sizing:border-box;font-size:19px;font-weight:800;color:var(--text);line-height:1.2;background:transparent;border:0;border-bottom:0.5px solid color-mix(in srgb,var(--text) 14%,transparent);border-radius:0;padding:2px 0 4px;outline:none;font-family:inherit;"><button onclick="closeItemDetail()" class="k-x" aria-label="Fermer"><svg class="k-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><div id="item-sub" style="font-size:12px;color:var(--text3);margin-bottom:14px;">—</div><div id="item-nova" style="display:none;font-size:12px;color:var(--text2);line-height:1.45;margin:-6px 0 14px;padding:8px 10px;background:var(--bg3);border-radius:8px;"></div><div id="item-lecture"></div><div id="item-form"><div style="margin-bottom:14px;padding:10px 11px;background:var(--bg3);border-radius:10px;"><div style="font-size:13px;font-weight:700;color:var(--text2);margin-bottom:7px;">Date limite (DLC)</div><div style="display:flex;align-items:center;gap:8px;"><input id="item-dlc" type="date" onchange="updateItemDlcHint()" style="flex:1;min-width:0;padding:7px;background:var(--bg);border:0.5px solid var(--border);border-radius:7px;color:var(--text);font-size:13px;outline:none;"><button onclick="document.getElementById('item-dlc').value='';updateItemDlcHint();" style="padding:7px 11px;background:transparent;border:0.5px solid var(--border);border-radius:7px;color:var(--text3);font-size:11px;cursor:pointer;white-space:nowrap;">Effacer</button></div><div id="item-dlc-hint" style="font-size:11px;color:var(--text3);margin-top:6px;"></div></div><div id="item-unit-wrap" style="margin-bottom:14px;padding:10px 11px;background:var(--bg3);border-radius:10px;"><div style="font-size:13px;font-weight:700;color:var(--text2);margin-bottom:7px;">Unité de mesure</div><select id="item-unit" onchange="onItemUnitChange()" style="width:100%;box-sizing:border-box;padding:7px;background:var(--bg);border:0.5px solid var(--border);border-radius:7px;color:var(--text);font-size:13px;outline:none;"><option value="g">grammes (g)</option><option value="ml">millilitres (ml)</option><option value="pcs">pièces</option><option value="tubes">tubes</option><option value="boîtes">boîtes</option><option value="cubes">cubes</option></select><div id="item-pieceg-row" style="display:none;align-items:center;gap:8px;margin-top:8px;"><span style="font-size:11px;color:var(--text3);white-space:nowrap;">Poids d'une unité</span><input id="item-pieceg" type="number" min="1" step="1" oninput="updateItemUnitHint()" style="width:74px;padding:6px;background:var(--bg);border:0.5px solid var(--border);border-radius:7px;color:var(--text);font-size:13px;text-align:center;outline:none;"><span style="font-size:11px;color:var(--text3);">g</span></div><div id="item-unit-hint" style="font-size:11px;color:var(--text3);margin-top:7px;line-height:1.45;"></div></div><div id="item-dessert-wrap" style="margin-bottom:14px;padding:10px 11px;background:var(--bg3);border-radius:10px;">
+<div id="item-overlay" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:300;align-items:center;justify-content:center;padding:calc(16px + env(safe-area-inset-top, 0px)) 16px calc(16px + env(safe-area-inset-bottom, 0px));" onclick="overlayBackdrop(event,this,closeItemDetail)"><div style="background:var(--bg2);border:0.5px solid color-mix(in srgb,var(--text) 10%,transparent);border-radius:16px;padding:18px;max-width:330px;width:100%;box-sizing:border-box;max-height:calc(100vh - 40px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px));overflow-y:auto;"><div style="display:flex;justify-content:space-between;align-items:flex-start;gap:10px;margin-bottom:2px;"><input id="item-name" type="text" placeholder="Nom de l'article" style="flex:1;min-width:0;box-sizing:border-box;font-size:19px;font-weight:800;color:var(--text);line-height:1.2;background:transparent;border:0;border-bottom:0.5px solid color-mix(in srgb,var(--text) 14%,transparent);border-radius:0;padding:2px 0 4px;outline:none;font-family:inherit;"><button onclick="closeItemDetail()" class="k-x" aria-label="Fermer"><svg class="k-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><div id="item-sub" style="font-size:12px;color:var(--text3);margin-bottom:14px;">—</div><div id="item-nova" style="display:none;font-size:12px;color:var(--text2);line-height:1.45;margin:-6px 0 14px;padding:8px 10px;background:var(--bg3);border-radius:8px;"></div><div id="item-lecture"></div><div id="item-form"><div style="margin-bottom:18px;"><div style="font-size:13px;font-weight:700;color:var(--text2);margin-bottom:7px;">Date limite (DLC)</div><div style="display:flex;align-items:center;gap:8px;"><input id="item-dlc" type="date" onchange="updateItemDlcHint()" style="flex:1;min-width:0;padding:7px;background:var(--bg);border:0.5px solid var(--border);border-radius:7px;color:var(--text);font-size:13px;outline:none;"><button onclick="document.getElementById('item-dlc').value='';updateItemDlcHint();" style="padding:7px 11px;background:transparent;border:0.5px solid var(--border);border-radius:7px;color:var(--text3);font-size:11px;cursor:pointer;white-space:nowrap;">Effacer</button></div><div id="item-dlc-hint" style="font-size:11px;color:var(--text3);margin-top:6px;"></div></div><div id="item-unit-wrap" style="margin-bottom:18px;"><div style="font-size:13px;font-weight:700;color:var(--text2);margin-bottom:7px;">Unité de mesure</div><select id="item-unit" onchange="onItemUnitChange()" style="width:100%;box-sizing:border-box;padding:7px;background:var(--bg);border:0.5px solid var(--border);border-radius:7px;color:var(--text);font-size:13px;outline:none;"><option value="g">grammes (g)</option><option value="ml">millilitres (ml)</option><option value="pcs">pièces</option><option value="tubes">tubes</option><option value="boîtes">boîtes</option><option value="cubes">cubes</option></select><div id="item-pieceg-row" style="display:none;align-items:center;gap:8px;margin-top:8px;"><span style="font-size:11px;color:var(--text3);white-space:nowrap;">Poids d'une unité</span><input id="item-pieceg" type="number" min="1" step="1" oninput="updateItemUnitHint()" style="width:74px;padding:6px;background:var(--bg);border:0.5px solid var(--border);border-radius:7px;color:var(--text);font-size:13px;text-align:center;outline:none;"><span style="font-size:11px;color:var(--text3);">g</span></div><div id="item-unit-hint" style="font-size:11px;color:var(--text3);margin-top:7px;line-height:1.45;"></div></div><div id="item-dessert-wrap" style="margin-bottom:18px;">
   <label style="display:flex;align-items:center;gap:9px;cursor:pointer;"><input type="checkbox" id="item-dessert" onchange="toggleItemDessert()" style="width:17px;height:17px;accent-color:var(--gold);flex:0 0 auto;"><span style="font-size:12px;color:var(--text2);">Proposer comme dessert</span></label>
   <div id="item-dessert-qty-row" style="display:none;align-items:center;gap:8px;margin-top:9px;">
     <span style="font-size:11px;color:var(--text3);">Portion</span>
@@ -911,12 +866,12 @@ div[id$="-overlay"] button:not([class*="k-"]):not(.inv-onglet):not(.mdp-oeil) { 
 </div>
 <div id="item-move-wrap" style="margin-bottom:14px;"><div style="font-size:13px;font-weight:700;color:var(--text2);margin-bottom:6px;">Déplacer vers…</div><div id="item-move-row" style="display:flex;gap:6px;flex-wrap:wrap;"></div></div><div id="item-mac-toggle" style="display:flex;gap:6px;margin-bottom:8px;"></div><div style="display:flex;align-items:center;gap:7px;margin-bottom:8px;flex-wrap:wrap;"><span id="item-mac-label" style="font-size:13px;font-weight:700;color:var(--text2);">Valeurs pour</span><input id="item-mac-base" type="number" min="1" value="100" oninput="majApercuBase('item')" style="width:62px;flex:0 0 auto;box-sizing:border-box;padding:4px 6px;background:var(--bg);border:0.5px solid color-mix(in srgb,var(--text) 15%,transparent);border-radius:6px;color:var(--text);font-size:12px;text-align:center;outline:none;"><span id="item-mac-unit" style="font-size:13px;font-weight:700;color:var(--text2);">g/ml</span></div><div id="item-mac-apercu" style="display:none;font-size:11px;color:var(--gold);margin:-4px 0 8px;line-height:1.4;"></div><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:14px;"><div><label style="font-size:11px;color:var(--text3);display:block;margin-bottom:3px;">Kcal</label><input id="item-kcal" type="number" oninput="onMacInput('item')" style="width:100%;padding:7px;background:var(--bg);border:0.5px solid color-mix(in srgb,var(--text) 10%,transparent);border-radius:6px;color:var(--orange);font-size:13px;outline:none;box-sizing:border-box;"></div><div><label style="font-size:11px;color:var(--text3);display:block;margin-bottom:3px;">Prot. g</label><input id="item-prot" type="number" oninput="onMacInput('item')" style="width:100%;padding:7px;background:var(--bg);border:0.5px solid color-mix(in srgb,var(--text) 10%,transparent);border-radius:6px;color:var(--green);font-size:13px;outline:none;box-sizing:border-box;"></div><div><label style="font-size:11px;color:var(--text3);display:block;margin-bottom:3px;">Gluc. g</label><input id="item-gluc" type="number" oninput="onMacInput('item')" style="width:100%;padding:7px;background:var(--bg);border:0.5px solid color-mix(in srgb,var(--text) 10%,transparent);border-radius:6px;color:var(--blue);font-size:13px;outline:none;box-sizing:border-box;"></div><div><label style="font-size:11px;color:var(--text3);display:block;margin-bottom:3px;">Lip. g</label><input id="item-lip" type="number" oninput="onMacInput('item')" style="width:100%;padding:7px;background:var(--bg);border:0.5px solid color-mix(in srgb,var(--text) 10%,transparent);border-radius:6px;color:var(--red);font-size:13px;outline:none;box-sizing:border-box;"></div></div><div style="display:flex;align-items:center;gap:8px;margin:-4px 0 12px;"><label for="item-fib" style="font-size:11px;color:var(--text3);">Fibres g <span style="opacity:.8;">(facultatif)</span></label><input id="item-fib" type="text" inputmode="decimal" style="width:72px;padding:6px;background:var(--bg);border:0.5px solid color-mix(in srgb,var(--text) 10%,transparent);border-radius:6px;color:var(--fib);font-size:13px;outline:none;box-sizing:border-box;"><span id="item-fib-hint" style="font-size:11px;color:var(--text3);"></span></div><div id="item-cond" style="margin-bottom:14px;"></div><div id="item-macsrc" style="display:flex;gap:6px;margin-bottom:8px;align-items:center;"></div><div style="display:flex;gap:8px;margin-bottom:8px;"><button id="item-ai-btn" onclick="aiLookupItemMacros()" style="flex:1;padding:9px;background:var(--blue-bg);border:0.5px solid var(--blue);border-radius:8px;color:var(--blue);font-size:13px;font-weight:500;cursor:pointer;">Chercher via IA</button><button onclick="openScanner('item')" style="flex:1;padding:9px;background:color-mix(in srgb,var(--accent) 14%,transparent);border:0.5px solid color-mix(in srgb,var(--accent) 45%,transparent);border-radius:8px;color:var(--accent2);font-size:13px;font-weight:500;cursor:pointer;">Scanner le produit</button></div><div id="item-scan-st" style="display:none;font-size:11px;color:var(--green);margin:-2px 0 8px;line-height:1.4;"></div><button onclick="saveItemDetail()" style="width:100%;padding:10px;background:var(--or);border:0;border-radius:8px;color:var(--sur-or);font-size:14px;font-weight:500;cursor:pointer;">Enregistrer</button></div></div></div>
 <div id="ai-overlay" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.9);z-index:200;align-items:center;justify-content:center;padding:12px;"><div style="background:var(--bg2);border:0.5px solid color-mix(in srgb,var(--text) 10%,transparent);border-radius:14px;padding:20px;width:100%;max-width:420px;max-height:92vh;overflow-y:auto;"><div style="font-size:19px;font-weight:800;color:var(--text);line-height:1.2;margin-bottom:12px;">Ajouter un item</div>
-<button onclick="openScanner()" style="width:100%;padding:11px;margin-bottom:14px;background:color-mix(in srgb,var(--accent) 14%,transparent);border:0.5px solid color-mix(in srgb,var(--accent) 45%,transparent);border-radius:9px;color:var(--accent2);font-size:13px;font-weight:600;cursor:pointer;">Scanner un code-barres</button><div style="margin-bottom:10px;"><label style="font-size:13px;font-weight:700;color:var(--text2);display:block;margin-bottom:4px;">Nom</label><input id="ai-name" oninput="onAIName()" type="text" placeholder="Ex: Yaourt grec…" style="width:100%;padding:9px 12px;background:var(--bg);border:0.5px solid color-mix(in srgb,var(--text) 12%,transparent);border-radius:8px;color:var(--text);font-size:13px;font-family:inherit;outline:none;box-sizing:border-box;"></div><div id="ai-qtyrow" style="display:grid;grid-template-columns:1fr;margin-bottom:10px;"><label id="ai-pkg-wrap" style="display:flex;align-items:center;gap:7px;font-size:12px;color:var(--text2);cursor:pointer;margin-bottom:10px;padding:8px 10px;background:color-mix(in srgb,var(--accent) 6%,transparent);border:0.5px solid color-mix(in srgb,var(--accent) 25%,transparent);border-radius:8px;"><input type="checkbox" id="ai-pkg-on" onchange="toggleAIPkg()" style="width:16px;height:16px;accent-color:var(--accent);flex:0 0 auto;"> Emballage (paquet, boîte, pot…)</label><div id="ai-qtyfields" style="display:grid;grid-template-columns:1fr 1fr;gap:8px;"><div id="ai-qtycol"><label style="font-size:13px;font-weight:700;color:var(--text2);display:block;margin-bottom:4px;">Quantité</label><input id="ai-qty" type="number" placeholder="vide = présent" min="0" style="width:100%;padding:9px 12px;background:var(--bg);border:0.5px solid color-mix(in srgb,var(--text) 12%,transparent);border-radius:8px;color:var(--text);font-size:13px;outline:none;box-sizing:border-box;"></div><div id="ai-unitwrap"><label style="font-size:13px;font-weight:700;color:var(--text2);display:block;margin-bottom:4px;">Unité</label><select id="ai-unit" onchange="onAIUnit()" style="width:100%;padding:9px 12px;background:var(--bg);border:0.5px solid color-mix(in srgb,var(--text) 12%,transparent);border-radius:8px;color:var(--text);font-size:13px;outline:none;box-sizing:border-box;"><option>g</option><option>ml</option><option>pcs</option><option>pots</option><option>boîtes</option><option>tubes</option><option>packs</option></select></div></div><div id="ai-pkg-fields" style="display:none;grid-template-columns:1fr 1fr 1fr;gap:8px;"><div><label style="font-size:13px;font-weight:700;color:var(--text2);display:block;margin-bottom:4px;">Taille</label><input id="ai-pkg-size" type="number" placeholder="100" min="1" style="width:100%;padding:9px 12px;background:var(--bg);border:0.5px solid color-mix(in srgb,var(--text) 12%,transparent);border-radius:8px;color:var(--text);font-size:13px;outline:none;box-sizing:border-box;"></div><div><label style="font-size:13px;font-weight:700;color:var(--text2);display:block;margin-bottom:4px;">Nombre</label><input id="ai-pkg-count" type="number" placeholder="3" min="1" style="width:100%;padding:9px 12px;background:var(--bg);border:0.5px solid color-mix(in srgb,var(--text) 12%,transparent);border-radius:8px;color:var(--text);font-size:13px;outline:none;box-sizing:border-box;"></div><div><label style="font-size:13px;font-weight:700;color:var(--text2);display:block;margin-bottom:4px;">Unité</label><select id="ai-pkg-unit" style="width:100%;padding:9px 12px;background:var(--bg);border:0.5px solid color-mix(in srgb,var(--text) 12%,transparent);border-radius:8px;color:var(--text);font-size:13px;outline:none;box-sizing:border-box;"><option value="g">g</option><option value="ml">ml</option></select></div></div></div><div id="ai-pieceg-row" style="display:none;margin-bottom:10px;"><label style="font-size:13px;font-weight:700;color:var(--text2);display:block;margin-bottom:4px;">Poids moyen par pièce (g)</label><input id="ai-pieceg" type="number" placeholder="ex : 55 pour un œuf" min="1" style="width:100%;padding:9px 12px;background:var(--bg);border:0.5px solid color-mix(in srgb,var(--text) 12%,transparent);border-radius:8px;color:var(--text);font-size:13px;outline:none;box-sizing:border-box;"><div style="font-size:11px;color:var(--text3);margin-top:4px;font-style:italic;">Calcule les macros par unité à partir des macros pour 100 g.</div></div><div style="margin-bottom:10px;"><label style="font-size:13px;font-weight:700;color:var(--text2);display:block;margin-bottom:4px;">DLC (facultatif)</label><input id="ai-dlc" type="date" style="width:100%;padding:9px 12px;background:var(--bg);border:0.5px solid color-mix(in srgb,var(--text) 12%,transparent);border-radius:8px;color:var(--text);font-size:13px;outline:none;box-sizing:border-box;"><div style="font-size:11px;color:var(--text3);margin-top:4px;font-style:italic;">Sert au tri « 📅 Trier par DLC » et aux alertes ⚠ DLC.</div></div><div id="ai-present-row" style="margin-bottom:12px;display:flex;align-items:center;gap:8px;padding:8px 10px;background:color-mix(in srgb,var(--accent) 6%,transparent);border:0.5px solid color-mix(in srgb,var(--accent) 25%,transparent);border-radius:8px;"><input type="checkbox" id="ai-present" onchange="toggleAIPresent()" style="width:16px;height:16px;accent-color:var(--accent);cursor:pointer;flex:0 0 auto;"><label for="ai-present" style="font-size:12px;color:var(--accent2);cursor:pointer;line-height:1.3;">Présent — stock illimité (pas besoin de quantité)</label></div><div style="margin-bottom:10px;"><label style="font-size:13px;font-weight:700;color:var(--text2);display:block;margin-bottom:4px;">Catégorie</label><div style="display:flex;gap:6px;flex-wrap:wrap;"><button onclick="setAICat('frigo')" id="aicat-frigo" style="padding:6px 12px;border-radius:6px;border:0.5px solid color-mix(in srgb,var(--text) 12%,transparent);background:transparent;color:var(--text2);font-size:12px;cursor:pointer;">Frigo</button><button onclick="setAICat('congelateur')" id="aicat-congelateur" style="padding:6px 12px;border-radius:6px;border:0.5px solid color-mix(in srgb,var(--text) 12%,transparent);background:transparent;color:var(--text2);font-size:12px;cursor:pointer;">Congélateur</button><button onclick="setAICat('placards')" id="aicat-placards" style="padding:6px 12px;border-radius:6px;border:0.5px solid color-mix(in srgb,var(--text) 12%,transparent);background:transparent;color:var(--text2);font-size:12px;cursor:pointer;">Placards</button><button onclick="setAICat('epices')" id="aicat-epices" style="padding:6px 12px;border-radius:6px;border:0.5px solid color-mix(in srgb,var(--text) 12%,transparent);background:transparent;color:var(--text2);font-size:12px;cursor:pointer;">Épices</button></div></div><div id="ai-mbox" style="display:none;margin-bottom:12px;padding:12px;background:var(--bg);border-radius:8px;"><div style="font-size:11px;color:var(--text3);margin-bottom:8px;">Macros pour 100g/ml (modifiables)</div><div style="display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:6px;"><div><label style="font-size:11px;color:var(--text3);display:block;margin-bottom:2px;">Kcal</label><input id="ai-m-kcal" type="number" oninput="onMacInput('aim')" style="width:100%;padding:5px;background:var(--bg2);border:0.5px solid color-mix(in srgb,var(--text) 10%,transparent);border-radius:5px;color:var(--orange);font-size:12px;outline:none;box-sizing:border-box;"></div><div><label style="font-size:11px;color:var(--text3);display:block;margin-bottom:2px;">Prot.</label><input id="ai-m-prot" type="number" oninput="onMacInput('aim')" style="width:100%;padding:5px;background:var(--bg2);border:0.5px solid color-mix(in srgb,var(--text) 10%,transparent);border-radius:5px;color:var(--green);font-size:12px;outline:none;box-sizing:border-box;"></div><div><label style="font-size:11px;color:var(--text3);display:block;margin-bottom:2px;">Gluc.</label><input id="ai-m-gluc" type="number" oninput="onMacInput('aim')" style="width:100%;padding:5px;background:var(--bg2);border:0.5px solid color-mix(in srgb,var(--text) 10%,transparent);border-radius:5px;color:var(--blue);font-size:12px;outline:none;box-sizing:border-box;"></div><div><label style="font-size:11px;color:var(--text3);display:block;margin-bottom:2px;">Lip.</label><input id="ai-m-lip" type="number" oninput="onMacInput('aim')" style="width:100%;padding:5px;background:var(--bg2);border:0.5px solid color-mix(in srgb,var(--text) 10%,transparent);border-radius:5px;color:var(--text2);font-size:12px;outline:none;box-sizing:border-box;"></div></div><div style="display:flex;align-items:center;gap:8px;margin:10px 0 12px;"><label for="ai-m-fib" style="font-size:11px;color:var(--text3);">Fibres g <span style="opacity:.8;">(facultatif)</span></label><input id="ai-m-fib" type="text" inputmode="decimal" style="width:72px;padding:6px;background:var(--bg);border:0.5px solid color-mix(in srgb,var(--text) 10%,transparent);border-radius:6px;color:var(--fib);font-size:13px;outline:none;box-sizing:border-box;"></div><div id="ai-mnote" style="font-size:11px;color:var(--text3);margin-top:6px;font-style:italic;"></div></div><div id="aim-macsrc" style="display:flex;gap:6px;margin-bottom:8px;align-items:center;"></div><button id="aim-ai-btn" onclick="aiLookupMacros()" style="width:100%;padding:10px;background:var(--blue-bg);border:0.5px solid var(--blue);border-radius:8px;color:var(--blue);font-size:13px;font-weight:500;cursor:pointer;margin-bottom:8px;">Chercher les macros</button><div id="ai-status" style="font-size:12px;color:var(--text2);margin-bottom:10px;min-height:18px;"></div><div style="display:flex;gap:8px;"><button onclick="confirmAddItem()" style="flex:1;padding:10px;background:var(--or);border:none;border-radius:8px;color:var(--sur-or);font-size:13px;font-weight:600;cursor:pointer;">Ajouter</button><button onclick="closeAddItem()" class="k-x" aria-label="Fermer"><svg class="k-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div></div></div>
+<button onclick="openScanner()" style="width:100%;padding:11px;margin-bottom:14px;background:color-mix(in srgb,var(--accent) 14%,transparent);border:0.5px solid color-mix(in srgb,var(--accent) 45%,transparent);border-radius:9px;color:var(--accent2);font-size:13px;font-weight:600;cursor:pointer;">Scanner un code-barres</button><div style="margin-bottom:10px;"><label style="font-size:13px;font-weight:700;color:var(--text2);display:block;margin-bottom:4px;">Nom</label><input id="ai-name" oninput="onAIName()" type="text" placeholder="Ex: Yaourt grec…" style="width:100%;padding:9px 12px;background:var(--bg);border:0.5px solid color-mix(in srgb,var(--text) 12%,transparent);border-radius:8px;color:var(--text);font-size:13px;font-family:inherit;outline:none;box-sizing:border-box;"></div><div id="ai-qtyrow" style="display:grid;grid-template-columns:1fr;margin-bottom:10px;"><label id="ai-pkg-wrap" style="display:flex;align-items:center;gap:7px;font-size:12px;color:var(--text2);cursor:pointer;margin-bottom:10px;padding:8px 10px;background:color-mix(in srgb,var(--accent) 6%,transparent);border:0.5px solid color-mix(in srgb,var(--accent) 25%,transparent);border-radius:8px;"><input type="checkbox" id="ai-pkg-on" onchange="toggleAIPkg()" style="width:16px;height:16px;accent-color:var(--accent);flex:0 0 auto;"> Emballage (paquet, boîte, pot…)</label><div id="ai-qtyfields" style="display:grid;grid-template-columns:1fr 1fr;gap:8px;"><div id="ai-qtycol"><label style="font-size:13px;font-weight:700;color:var(--text2);display:block;margin-bottom:4px;">Quantité</label><input id="ai-qty" type="number" placeholder="vide = présent" min="0" style="width:100%;padding:9px 12px;background:var(--bg);border:0.5px solid color-mix(in srgb,var(--text) 12%,transparent);border-radius:8px;color:var(--text);font-size:13px;outline:none;box-sizing:border-box;"></div><div id="ai-unitwrap"><label style="font-size:13px;font-weight:700;color:var(--text2);display:block;margin-bottom:4px;">Unité</label><select id="ai-unit" onchange="onAIUnit()" style="width:100%;padding:9px 12px;background:var(--bg);border:0.5px solid color-mix(in srgb,var(--text) 12%,transparent);border-radius:8px;color:var(--text);font-size:13px;outline:none;box-sizing:border-box;"><option>g</option><option>ml</option><option>pcs</option><option>pots</option><option>boîtes</option><option>tubes</option><option>packs</option></select></div></div><div id="ai-pkg-fields" style="display:none;grid-template-columns:1fr 1fr 1fr;gap:8px;"><div><label style="font-size:13px;font-weight:700;color:var(--text2);display:block;margin-bottom:4px;">Taille</label><input id="ai-pkg-size" type="number" placeholder="100" min="1" style="width:100%;padding:9px 12px;background:var(--bg);border:0.5px solid color-mix(in srgb,var(--text) 12%,transparent);border-radius:8px;color:var(--text);font-size:13px;outline:none;box-sizing:border-box;"></div><div><label style="font-size:13px;font-weight:700;color:var(--text2);display:block;margin-bottom:4px;">Nombre</label><input id="ai-pkg-count" type="number" placeholder="3" min="1" style="width:100%;padding:9px 12px;background:var(--bg);border:0.5px solid color-mix(in srgb,var(--text) 12%,transparent);border-radius:8px;color:var(--text);font-size:13px;outline:none;box-sizing:border-box;"></div><div><label style="font-size:13px;font-weight:700;color:var(--text2);display:block;margin-bottom:4px;">Unité</label><select id="ai-pkg-unit" style="width:100%;padding:9px 12px;background:var(--bg);border:0.5px solid color-mix(in srgb,var(--text) 12%,transparent);border-radius:8px;color:var(--text);font-size:13px;outline:none;box-sizing:border-box;"><option value="g">g</option><option value="ml">ml</option></select></div></div></div><div id="ai-pieceg-row" style="display:none;margin-bottom:10px;"><label style="font-size:13px;font-weight:700;color:var(--text2);display:block;margin-bottom:4px;">Poids moyen par pièce (g)</label><input id="ai-pieceg" type="number" placeholder="ex : 55 pour un œuf" min="1" style="width:100%;padding:9px 12px;background:var(--bg);border:0.5px solid color-mix(in srgb,var(--text) 12%,transparent);border-radius:8px;color:var(--text);font-size:13px;outline:none;box-sizing:border-box;"><div style="font-size:11px;color:var(--text3);margin-top:4px;font-style:italic;">Calcule les macros par unité à partir des macros pour 100 g.</div></div><div style="margin-bottom:10px;"><label style="font-size:13px;font-weight:700;color:var(--text2);display:block;margin-bottom:4px;">DLC (facultatif)</label><input id="ai-dlc" type="date" style="width:100%;padding:9px 12px;background:var(--bg);border:0.5px solid color-mix(in srgb,var(--text) 12%,transparent);border-radius:8px;color:var(--text);font-size:13px;outline:none;box-sizing:border-box;"><div style="font-size:11px;color:var(--text3);margin-top:4px;font-style:italic;">Sert au tri « Trier par date limite » et aux alertes de péremption.</div></div><div id="ai-present-row" style="margin-bottom:12px;display:flex;align-items:center;gap:8px;padding:8px 10px;background:color-mix(in srgb,var(--accent) 6%,transparent);border:0.5px solid color-mix(in srgb,var(--accent) 25%,transparent);border-radius:8px;"><input type="checkbox" id="ai-present" onchange="toggleAIPresent()" style="width:16px;height:16px;accent-color:var(--accent);cursor:pointer;flex:0 0 auto;"><label for="ai-present" style="font-size:12px;color:var(--accent2);cursor:pointer;line-height:1.3;">Présent — stock illimité (pas besoin de quantité)</label></div><div style="margin-bottom:10px;"><label style="font-size:13px;font-weight:700;color:var(--text2);display:block;margin-bottom:4px;">Catégorie</label><div style="display:flex;gap:6px;flex-wrap:wrap;"><button onclick="setAICat('frigo')" id="aicat-frigo" style="padding:6px 12px;border-radius:6px;border:0.5px solid color-mix(in srgb,var(--text) 12%,transparent);background:transparent;color:var(--text2);font-size:12px;cursor:pointer;">Frigo</button><button onclick="setAICat('congelateur')" id="aicat-congelateur" style="padding:6px 12px;border-radius:6px;border:0.5px solid color-mix(in srgb,var(--text) 12%,transparent);background:transparent;color:var(--text2);font-size:12px;cursor:pointer;">Congélateur</button><button onclick="setAICat('placards')" id="aicat-placards" style="padding:6px 12px;border-radius:6px;border:0.5px solid color-mix(in srgb,var(--text) 12%,transparent);background:transparent;color:var(--text2);font-size:12px;cursor:pointer;">Placards</button><button onclick="setAICat('epices')" id="aicat-epices" style="padding:6px 12px;border-radius:6px;border:0.5px solid color-mix(in srgb,var(--text) 12%,transparent);background:transparent;color:var(--text2);font-size:12px;cursor:pointer;">Épices</button></div></div><div id="ai-mbox" style="display:none;margin-bottom:12px;padding:12px;background:var(--bg);border-radius:8px;"><div style="font-size:11px;color:var(--text3);margin-bottom:8px;">Macros pour 100g/ml (modifiables)</div><div style="display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:6px;"><div><label style="font-size:11px;color:var(--text3);display:block;margin-bottom:2px;">Kcal</label><input id="ai-m-kcal" type="number" oninput="onMacInput('aim')" style="width:100%;padding:5px;background:var(--bg2);border:0.5px solid color-mix(in srgb,var(--text) 10%,transparent);border-radius:5px;color:var(--orange);font-size:12px;outline:none;box-sizing:border-box;"></div><div><label style="font-size:11px;color:var(--text3);display:block;margin-bottom:2px;">Prot.</label><input id="ai-m-prot" type="number" oninput="onMacInput('aim')" style="width:100%;padding:5px;background:var(--bg2);border:0.5px solid color-mix(in srgb,var(--text) 10%,transparent);border-radius:5px;color:var(--green);font-size:12px;outline:none;box-sizing:border-box;"></div><div><label style="font-size:11px;color:var(--text3);display:block;margin-bottom:2px;">Gluc.</label><input id="ai-m-gluc" type="number" oninput="onMacInput('aim')" style="width:100%;padding:5px;background:var(--bg2);border:0.5px solid color-mix(in srgb,var(--text) 10%,transparent);border-radius:5px;color:var(--blue);font-size:12px;outline:none;box-sizing:border-box;"></div><div><label style="font-size:11px;color:var(--text3);display:block;margin-bottom:2px;">Lip.</label><input id="ai-m-lip" type="number" oninput="onMacInput('aim')" style="width:100%;padding:5px;background:var(--bg2);border:0.5px solid color-mix(in srgb,var(--text) 10%,transparent);border-radius:5px;color:var(--text2);font-size:12px;outline:none;box-sizing:border-box;"></div></div><div style="display:flex;align-items:center;gap:8px;margin:10px 0 12px;"><label for="ai-m-fib" style="font-size:11px;color:var(--text3);">Fibres g <span style="opacity:.8;">(facultatif)</span></label><input id="ai-m-fib" type="text" inputmode="decimal" style="width:72px;padding:6px;background:var(--bg);border:0.5px solid color-mix(in srgb,var(--text) 10%,transparent);border-radius:6px;color:var(--fib);font-size:13px;outline:none;box-sizing:border-box;"></div><div id="ai-mnote" style="font-size:11px;color:var(--text3);margin-top:6px;font-style:italic;"></div></div><div id="aim-macsrc" style="display:flex;gap:6px;margin-bottom:8px;align-items:center;"></div><button id="aim-ai-btn" onclick="aiLookupMacros()" style="width:100%;padding:10px;background:var(--blue-bg);border:0.5px solid var(--blue);border-radius:8px;color:var(--blue);font-size:13px;font-weight:500;cursor:pointer;margin-bottom:8px;">Chercher les macros</button><div id="ai-status" style="font-size:12px;color:var(--text2);margin-bottom:10px;min-height:18px;"></div><div style="display:flex;gap:8px;"><button onclick="confirmAddItem()" style="flex:1;padding:10px;background:var(--or);border:none;border-radius:8px;color:var(--sur-or);font-size:13px;font-weight:600;cursor:pointer;">Ajouter</button><button onclick="closeAddItem()" class="k-x" aria-label="Fermer"><svg class="k-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div></div></div>
 
 <div id="custrec-overlay" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.65);z-index:255;align-items:center;justify-content:center;padding:20px;">
   <div style="background:var(--bg2);border-radius:20px;padding:18px;width:100%;max-width:460px;max-height:88vh;overflow-y:auto;">
     <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;">
-      <div style="font-size:19px;font-weight:800;color:var(--text);line-height:1.2;">👨‍🍳 Ma recette</div>
+      <div style="font-size:19px;font-weight:800;color:var(--text);line-height:1.2;">Ma recette</div>
       <button onclick="closeCustRec()" class="k-x" aria-label="Fermer"><svg class="k-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
     </div>
     <div style="display:flex;gap:10px;margin-bottom:12px;">
@@ -993,7 +948,7 @@ div[id$="-overlay"] button:not([class*="k-"]):not(.inv-onglet):not(.mdp-oeil) { 
     </div>
     <div style="margin-bottom:12px;">
       <div style="font-size:13px;font-weight:700;color:var(--text2);margin-bottom:6px;">Moment de la journée</div>
-      <div id="em-moments" style="display:flex;gap:6px;flex-wrap:wrap;"></div>
+      <div id="em-moments" class="k-seg"></div><div id="em-moments-aide" style="display:none;font-size:12px;color:var(--gold);margin-top:-6px;">Choisis le moment de ce repas.</div>
     </div>
     <div style="font-size:13px;font-weight:700;color:var(--text2);margin-bottom:4px;">Repas</div>
     <input id="em-name" type="text" style="width:100%;box-sizing:border-box;padding:9px 10px;background:var(--bg);border:0.5px solid color-mix(in srgb,var(--text) 12%,transparent);border-radius:8px;color:var(--text);font-size:14px;outline:none;margin-bottom:12px;">
@@ -1010,7 +965,7 @@ div[id$="-overlay"] button:not([class*="k-"]):not(.inv-onglet):not(.mdp-oeil) { 
       </div>
       <button onclick="emAddIngredient()" style="width:100%;margin-top:8px;padding:9px;background:transparent;border:0.5px dashed var(--border);border-radius:8px;color:var(--text3);font-size:12px;cursor:pointer;">+ Ajouter un ingrédient</button>
       <div style="font-size:11px;color:var(--text3);line-height:1.5;margin-top:8px;">Les macros se recalculent en direct. À l'enregistrement, le stock de l'inventaire est ajusté de la différence.</div>
-      <button onclick="emSaveAsRecipe()" style="width:100%;margin-top:10px;padding:10px;background:color-mix(in srgb,var(--green) 12%,transparent);border:0.5px solid color-mix(in srgb,var(--green) 45%,transparent);border-radius:8px;color:var(--green);font-size:12px;font-weight:600;cursor:pointer;">👨‍🍳 Enregistrer comme recette perso</button>
+      <button onclick="emSaveAsRecipe()" style="width:100%;margin-top:10px;padding:10px;background:color-mix(in srgb,var(--green) 12%,transparent);border:0.5px solid color-mix(in srgb,var(--green) 45%,transparent);border-radius:8px;color:var(--green);font-size:12px;font-weight:600;cursor:pointer;">Enregistrer comme recette perso</button>
     </div>
     <div id="em-pane-macros" style="display:none;">
       <div style="display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:8px;">
@@ -1023,14 +978,15 @@ div[id$="-overlay"] button:not([class*="k-"]):not(.inv-onglet):not(.mdp-oeil) { 
     </div>
     <div id="em-total" style="font-size:12px;color:var(--text2);margin-top:12px;padding-top:10px;border-top:0.5px solid var(--border);"></div>
     <button onclick="saveEditMeal()" style="width:100%;margin-top:14px;padding:12px;background:var(--or);border:none;border-radius:10px;color:var(--sur-or);font-size:14px;font-weight:700;cursor:pointer;">Enregistrer</button>
+    <div id="em-actions" class="k-actions"></div>
   </div>
 </div>
-<div id="profile-screen" style="position:fixed;inset:0;background:var(--bg);z-index:300;display:none;align-items:center;justify-content:center;padding:20px;"><div style="text-align:center;width:100%;max-width:400px;"><img src="icon-192.png?v=3" alt="🥞" style="width:86px;height:86px;border-radius:22px;margin-bottom:12px;box-shadow:0 6px 18px rgba(0,0,0,.4);"><div style="font-size:22px;font-weight:700;color:var(--text);margin-bottom:26px;letter-spacing:.02em;">Dorayaki</div><div style="font-size:11px;font-weight:600;letter-spacing:.15em;text-transform:uppercase;color:var(--text3);margin-bottom:32px;">Qui est là ?</div><div style="display:flex;gap:28px;justify-content:center;flex-wrap:wrap;"><button onclick="selectProfile('liam')" style="background:none;border:none;cursor:pointer;padding:8px;border-radius:12px;" onmouseover="this.style.background='color-mix(in srgb,var(--green) 10%,transparent)'" onmouseout="this.style.background='none'"><div style="width:100px;height:100px;border-radius:10px;background:linear-gradient(135deg,var(--green),var(--green));font-size:46px;display:flex;align-items:center;justify-content:center;margin:0 auto;">🏋️</div><div style="margin-top:10px;font-size:19px;font-weight:800;color:var(--text);line-height:1.2;">Liam</div><div style="font-size:11px;color:var(--text3);margin-top:2px;">Sèche · 2600 kcal</div></button></div></div></div>
+<div id="profile-screen" style="position:fixed;inset:0;background:var(--bg);z-index:300;display:none;align-items:center;justify-content:center;padding:20px;"></div>
 <div id="macroinfo-overlay" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.62);z-index:400;align-items:flex-end;justify-content:center;" onclick="if(_clicSurFond(event,this))fermerInfoMacro()">
   <div style="background:var(--bg2);border:0.5px solid color-mix(in srgb,var(--text) 10%,transparent);border-top-left-radius:14px;border-top-right-radius:14px;padding:18px 18px calc(24px + env(safe-area-inset-bottom, 0px));width:100%;max-width:480px;max-height:82vh;overflow-y:auto;">
     <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;">
       <div id="macroinfo-title" style="font-size:19px;font-weight:800;color:var(--text);line-height:1.2;"></div>
-      <button onclick="fermerInfoMacro()" style="background:none;border:none;color:var(--text2);font-size:20px;cursor:pointer;line-height:1;">&times;</button>
+      <button onclick="fermerInfoMacro()" class="k-x" aria-label="Fermer"><svg class="k-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
     </div>
     <div id="macroinfo-body"></div>
   </div>
@@ -1951,12 +1907,7 @@ function setCcMoment(s){if(moment(s))_ccMoment=s;renderCcMoments();}   /* plus d
 var MSG_MOMENT_REQUIS='Choisis le moment du repas\n\nPetit-déj, déjeuner, dîner ou collation : chaque repas est rangé dans ta journée.';
 function renderCcMoments(){
   var c=document.getElementById('cc-moments');if(!c)return;
-  c.innerHTML=MOMENTS.map(function(m){
-    var on=(_ccMoment===m.id);
-    return '<button onclick="setCcMoment(\''+m.id+'\')" style="flex:1;min-width:0;padding:7px 3px;border-radius:8px;cursor:pointer;font-size:11px;'
-      +'background:'+(on?m.couleur+'22':'transparent')+';border:0.5px solid '+(on?m.couleur:'color-mix(in srgb,var(--text) 14%,transparent)')+';'
-      +'color:'+(on?m.couleur:'var(--text3)')+';">'+m.court+'</button>';
-  }).join('');
+  c.innerHTML=_btnMoments('setCcMoment',_ccMoment);
 }
 // Quantite pour un multiplicateur : une portion agrandie (×1,4) arrondit les articles
 // a la piece (2 œufs × 1,4 = 3 œufs, pas 2,8) ; grammes au gramme pres.
@@ -1967,7 +1918,7 @@ function _qteMult(q,mult,unit){
 function openConfirmCook(rid,mult,day,subst){
   const r=RCP.find(x=>x.id===rid);if(!r)return;
   _cc={rid,mult,day,subst:!!subst,ings:(r.used||[]).map(u=>{const it=resolveInv(u.id,u.n);const m=getM100(it?it.id:u.id);const need=_qteMult(u.qty,mult,it?it.unit:'');const avail=it?(it.qty===null?Infinity:it.qty):0;const q=subst?Math.min(need,avail):need;return{id:it?it.id:u.id,n:u.n,name:it?it.name:(u.n||u.id),qty:(q===Infinity?need:q),unit:it?it.unit:'',m100:m,flex:!!u.flex,_miss:!!subst&&avail<need&&!u.flex};})};
-  document.getElementById('cc-title').textContent=(subst?'🔁 ':'')+(mult===2?'\u00d72 \u2014 ':(mult!==1?'\u00d7'+String(mult).replace('.',',')+' \u2014 ':''))+r.name;
+  document.getElementById('cc-title').textContent=(mult===2?'\u00d72 \u2014 ':(mult!==1?'\u00d7'+String(mult).replace('.',',')+' \u2014 ':''))+r.name;
   _ccMoment=(function(){
     var s=(r.slots||[]).filter(function(x){return !!moment(x);});   /* « dessert », « urgent » ne sont pas des moments */
     if(!s.length)return _momentDefaut(day||S.today);
@@ -1993,7 +1944,7 @@ function renderCCIngs(){
   updateCCTotals();
 }
 function invPickOptions(){
-  var order=[['frigo','❄️ Frigo'],['congelateur','🧊 Congélateur'],['placards','🥫 Placards'],['epices','🧂 Épices']];
+  var order=[['frigo','Frigo'],['congelateur','Congélateur'],['placards','Placards'],['epices','Épices']];
   var html='';var seen={};
   order.forEach(function(c){
     seen[c[0]]=1;
@@ -2145,7 +2096,7 @@ function ouvrirReassort(w,ex,proches){
   }else{
     const cat=_catDe(ex),info=CINFO[cat],illim=(ex.qty===null),u=ex.unit||'g';
     const pkg=(ex.pkg&&ex.pkg.size>0&&(u==='g'||u==='ml'))?ex.pkg.size:0;
-    h+='<div style="font-size:12.5px;color:var(--text2);line-height:1.5;margin-bottom:6px;">Déjà dans ton inventaire'+(info?' ('+info.sym+' '+info.label+')':'')+' : <strong style="color:var(--text);">'+ex.name+'</strong>, '+(illim?'stock illimité':((+ex.qty>0)?'il en reste '+qtyLabel(ex):'épuisé'))+'. Ses macros et ses réglages sont gardés.</div>';
+    h+='<div style="font-size:12.5px;color:var(--text2);line-height:1.5;margin-bottom:6px;">Déjà dans ton inventaire'+(info?' ('+info.label+')':'')+' : <strong style="color:var(--text);">'+ex.name+'</strong>, '+(illim?'stock illimité':((+ex.qty>0)?'il en reste '+qtyLabel(ex):'épuisé'))+'. Ses macros et ses réglages sont gardés.</div>';
     if(illim)h+='<div style="font-size:12px;color:var(--text3);margin:8px 0 12px;">Rien à compter : il est simplement retiré de « À ranger ».</div>';
     else{
       h+='<div style="'+lab+'">Quantité achetée</div><div style="display:flex;align-items:center;gap:8px;"><input id="reassort-qty" type="number" min="0" step="any" inputmode="decimal" placeholder="'+(pkg||(u==='g'||u==='ml'?'500':'1'))+'" style="'+champ+'flex:1;min-width:0;"><span style="font-size:13px;color:var(--text2);">'+u+'</span></div>';
@@ -2226,7 +2177,7 @@ async function aiWaitMacros(){
     if(!p)throw new Error('réponse illisible, réessaie');
     ['kcal','prot','gluc','lip'].forEach(k=>{const el=document.getElementById('wait-'+k);if(el)el.value=p[k]||0;});
   }catch(e){_alerte('Erreur IA: '+(e.message||'').slice(0,50));}
-  if(btn){btn.textContent='\u2746 Chercher via IA';btn.disabled=false;}
+  if(btn){btn.textContent='Chercher via l\u2019IA';btn.disabled=false;}
 }
 function closeWaitingItem(){const o=document.getElementById('wait-overlay');if(o)o.style.display='none';_waitRef=null;}
 function renderWaitMacToggle(){
@@ -2382,7 +2333,7 @@ function _macWrite(ctx,v){if(!v)return;const c=MACCTX[ctx];const s=(i,val)=>{con
 function renderMacSrc(ctx){
   const c=MACCTX[ctx];const t=document.getElementById(c.toggle);if(!t)return;const cur=_macSrc[ctx];
   const mk=(m,l)=>`<button onclick="setMacSource('${ctx}','${m}')" style="flex:1;padding:6px;border-radius:6px;font-size:11px;cursor:pointer;border:0.5px solid ${cur===m?'var(--accent)':'color-mix(in srgb,var(--text) 15%,transparent)'};background:${cur===m?'color-mix(in srgb,var(--accent) 15%,transparent)':'transparent'};color:${cur===m?'var(--accent2)':'var(--text2)'};">${l}</button>`;
-  t.innerHTML='<span style="font-size:11px;color:var(--text3);align-self:center;white-space:nowrap;">Macros :</span>'+mk('manual','✎ Manuel')+mk('auto','✨ Auto');
+  t.innerHTML='<span style="font-size:11px;color:var(--text3);align-self:center;white-space:nowrap;">Macros :</span>'+mk('manual','À la main')+mk('auto','Par l\u2019IA');
   const btn=document.getElementById(c.btn);
   if(btn){const auto=cur==='auto';btn.disabled=!auto;btn.style.opacity=auto?'1':'0.4';btn.style.cursor=auto?'pointer':'not-allowed';btn.title=auto?'':"Passe en « Auto » pour chercher via IA";}
 }
@@ -2508,7 +2459,7 @@ async function aiLookupItemMacros(){
   if(!_itemDetailRef)return;
   const it=(S.inv[_itemDetailRef.cat]||[]).find(i=>i.id===_itemDetailRef.id);if(!it)return;
   if(_macSrc.item!=='auto')return;
-  const btn=document.getElementById('item-ai-btn');if(btn){btn.textContent='⏳ Recherche…';btn.disabled=true;}
+  const btn=document.getElementById('item-ai-btn');if(btn){btn.textContent='Recherche…';btn.disabled=true;}
   try{
     const _pp=_itemMacMode==='piece';
     const sys=_pp
@@ -2522,7 +2473,7 @@ async function aiLookupItemMacros(){
     sv('item-kcal',Math.round(p.kcal)||0);sv('item-prot',p.prot||0);sv('item-gluc',p.gluc||0);sv('item-lip',p.lip||0);
     if(typeof p.fib==='number'&&p.fib>=0)sv('item-fib',Math.round(p.fib*10)/10);
     if(_pp&&p.g>0){const pg=document.getElementById('item-pieceg');if(pg)pg.value=Math.round(p.g);}
-    if(btn)btn.textContent='✓ Vérifie puis Enregistre';
+    if(btn)btn.textContent='Vérifie puis enregistre';
   }catch(e){if(btn)btn.textContent='Erreur — réessaie';}
   if(btn)btn.disabled=false;
 }
@@ -2742,7 +2693,7 @@ async function lookupBarcode(code){
   code=(code||'').replace(/\D/g,'');
   const st=document.getElementById('scan-status');
   if(code.length<6){if(st)st.textContent='Code invalide.';return;}
-  _scanActive=false;if(st)st.textContent='🔍 Recherche du produit...';
+  _scanActive=false;if(st)st.textContent='Recherche du produit…';
   try{
     const r=await fetch('https://world.openfoodfacts.org/api/v2/product/'+code+'.json?fields=product_name,product_name_fr,brands,nutriments,quantity,nova_group');
     const d=await r.json();
@@ -2801,7 +2752,7 @@ function setAICat(c){_aic=c;['frigo','congelateur','placards','epices'].forEach(
 async function aiLookupMacros(){
   const n=_saisie('ai-name');if(!n){_alerte('Entre un nom.');return;}
   if(_macSrc.aim!=='auto')return;
-  document.getElementById('ai-status').textContent='🔍 Recherche\u2026';
+  document.getElementById('ai-status').textContent='Recherche\u2026';
   try{
     const sys="Base de donn\u00e9es nutritionnelles. Retourne UNIQUEMENT un JSON pour 100g: {\"kcal\":integer,\"prot\":number,\"gluc\":number,\"lip\":number,\"fib\":number,\"note\":string} (fib = fibres en g). Si \u00e9pice: kcal:0 et note:'Epice'.";
     const data=await callAI([{role:'user',content:'Macros 100g de: '+n}],700,sys,null,0,7);
@@ -3158,7 +3109,7 @@ function renderEditeurProgramme(){
   var champ='width:100%;box-sizing:border-box;padding:9px 10px;background:var(--bg);border:0.5px solid color-mix(in srgb,var(--text) 12%,transparent);border-radius:8px;color:var(--text);font-size:13px;outline:none;font-family:inherit;';
   var lab='font-size:13px;font-weight:700;color:var(--text2);margin:10px 0 4px;';
   var met=s?s.met:4;
-  c.innerHTML='<div style="font-size:12px;color:var(--text2);line-height:1.5;margin-bottom:6px;">Note chaque séance une fois. Ensuite, dans « Dépense du jour » (bouton +, Pas et activités), tu la choisis et sa dépense s\u2019ajoute à ta journée, calculée pour ton poids ('+w+' kg).</div>'
+  c.innerHTML='<div style="font-size:12px;color:var(--text2);line-height:1.5;margin-bottom:6px;">Note chaque séance une fois. Ensuite, dans «\u00a0Dépense du jour\u00a0» (bouton +, Pas et activités), tu la choisis et sa dépense s\u2019ajoute à ta journée, calculée pour ton poids ('+w+' kg).</div>'
     +(lst||'<div style="font-size:12px;color:var(--text3);padding:8px 0;border-top:0.5px solid var(--border);">Aucune séance pour l\u2019instant.</div>')
     +'<div style="margin-top:12px;padding:12px;background:var(--bg3);border-radius:10px;">'
       +'<div style="font-size:13px;font-weight:600;color:var(--text);">'+(s?'Modifier la séance':'Nouvelle séance')+'</div>'
@@ -3291,7 +3242,7 @@ async function burnEstimateActivity(){
   if(!name){_alerte('Indique une activité (ex. course, vélo, marche).');return;}
   if(min<=0){_alerte('Indique une durée en minutes.');return;}
   var btn=document.getElementById('burn-est-btn');var old=btn?btn.textContent:'';
-  if(btn){btn.textContent='⏳ Estimation…';btn.disabled=true;}
+  if(btn){btn.textContent='Estimation…';btn.disabled=true;}
   var kcal=null;
   try{
     var w=_poidsDuJour(_burnCurDay());  // le poids du jour saisi (derniere pesee a cette date)
@@ -3778,10 +3729,10 @@ function _majBadgesSync(){
   });
 }
 function _syncBadge(){
-  if(_syncStatus==='ok') return '<span style="font-size:11px;color:var(--green);">☁ sync</span>';
+  if(_syncStatus==='ok') return '<span style="font-size:11px;color:var(--green);">Synchronisé</span>';
   if(_syncStatus==='conflict') return '<span onclick="_reloadFromServer(false)" style="font-size:11px;color:var(--red);cursor:pointer;">\u26a0 conflit \u2014 recharger</span>';
   if(_syncStatus==='offline') return '<span onclick="showSyncErr()" style="font-size:11px;color:var(--orange);cursor:pointer;">⚠ hors ligne ⓘ</span>';
-  return '<span style="font-size:11px;color:var(--text3);">💾 auto</span>';
+  return '<span style="font-size:11px;color:var(--text3);">Sur ce téléphone</span>';
 }
 // ─────────────────────────────────────────────────────────────────────────────
 
@@ -4003,13 +3954,13 @@ var _nvFait=false;
 // Sept etapes courtes : chacune ouvre le bon onglet, met l'element en lumiere
 // (calque sombre perce) et l'explique. « Passer » arrete tout ; relance dans Reglages.
 var TUTO=[
-  {tab:'accueil',sel:'#acc-objectif',titre:'Ton objectif du jour',txt:'Les calories et macros à viser aujourd’hui. Les barres se remplissent à chaque repas noté.'},
-  {tab:'accueil',sel:'#fab-ajout',titre:'Le bouton +',txt:'Tout s’ajoute ici : un repas (décrit, en photo, par code-barres ou à la main), tes pas, une activité, ta pesée.'},
-  {tab:'recipes',sel:'#daypane',titre:'Ta journée',txt:'Dans « Repas » : la semaine en haut (touche un jour pour l’ouvrir), tes repas rangés par moment avec leur part de la journée, puis des recettes qui rentrent dans ce qu’il te reste.'},
-  {tab:'inventory',demo:'_tutoDemoInv',sel:'#tuto-demo',titre:'Ton inventaire',txt:'Ce que tu as chez toi, rangé par endroit, avec les dates limites. Plus il est complet, plus les recettes proposées sont faisables avec ce que tu as.'},
-  {tab:'courses',demo:'_tutoDemoCourses',sel:'#tuto-demo',titre:'Tes courses',txt:'Ta liste, rangée par rayon : tu coches ce que tu mets dans le panier. Ce qui est presque fini s’y ajoute tout seul, et tes achats passent ensuite dans l’inventaire.'},
+  {tab:'accueil',sel:'#etal-hero',titre:'Ta journée',txt:'Le rideau de l’étal a un pan par repas : il se remplit quand tu notes ce que tu manges. En dessous, ce qu’il te reste pour aujourd’hui. Touche un jour en haut pour l’ouvrir.'},
+  {tab:'accueil',sel:'#fab-ajout',titre:'Le bouton +',txt:'Tout s’ajoute ici : un repas (décrit, en photo, par code-barres, depuis ton stock ou à la main), un repas habituel, tes pas, une activité, ta pesée.'},
+  {tab:'accueil',sel:'.k-bulle',titre:'Le point du coach',txt:'Kakin te dit où tu en es, à chaque repas noté. Touche la bulle pour le détail. Plus bas : tes barres, des recettes qui rentrent dans ce qu’il te reste, puis tes repas (glisse-en un vers la gauche pour le copier ou le retirer).'},
+  {tab:'inventory',demo:'_tutoDemoInv',sel:'#tuto-demo',titre:'Ton stock',txt:'Ce que tu as chez toi, rangé par endroit, avec les dates limites. Plus il est complet, plus les recettes proposées sont faisables avec ce que tu as.'},
+  {tab:'courses',demo:'_tutoDemoCourses',sel:'#tuto-demo',titre:'Tes courses',txt:'Dans « Stock » aussi : ta liste, rangée par rayon. Tu coches ce que tu mets dans le panier, ce qui est presque fini s’y ajoute tout seul, et tes achats passent ensuite dans ton stock.'},
   {tab:'weight',demo:'_tutoDemoBilan',sel:'#tuto-demo',titre:'Ton bilan',txt:'Après quelques semaines : ta progression vers ton objectif, la date estimée, et le calendrier (vert = journée dans ta cible). Pèse-toi 2 ou 3 fois par semaine.'},
-  {tab:'accueil',ouvrir:'openSettings',fermer:'closeSettings',sel:'#set-overlay > div',titre:'Réglages',txt:'Le bouton ⚙ en haut à droite : ton profil et tes cibles, tes clés IA (pour décrire ou photographier tes repas), tes sauvegardes. Tu peux y revoir ce tutoriel.'}
+  {tab:'accueil',ouvrir:'openSettings',fermer:'closeSettings',sel:'#set-overlay > div',titre:'Réglages',txt:'Ton avatar, en haut à droite : ton profil et tes cibles, tes clés IA (pour décrire ou photographier tes repas), tes sauvegardes. Tu peux y revoir ce tutoriel.'}
 ];
 var _tutoEtape=-1,_tutoAff=-1,_tutoDemoActif=false;
 /* Exemples du tutoriel : HTML calcule sur un etat temporaire, l'etat reel est remis
@@ -4033,14 +3984,15 @@ function _tutoDemoCourses(){
 }
 function _tutoDemoBilan(){
   var w=[],dm={},k=TARGETS.kcal||2000;
-  for(var i=28;i>=0;i-=3)w.push({d:_tutoJour(-i),w:Math.round((74-(28-i)*0.07)*10)/10});
+  var prise=_objectif()==='prise',dep=prise?62:74,but=prise?67:68;   /* exemple coherent, quel que soit l'objectif du compte */
+  for(var i=28;i>=0;i-=3)w.push({d:_tutoJour(-i),w:Math.round((dep+(prise?1:-1)*(28-i)*0.07)*10)/10});
   for(var j=1;j<=20;j++){var f=[1,0.97,1.04,0.93,1.12,0.99,0.6][j%7];dm[_tutoJour(-j)]=[{rid:'_t',name:'Repas',mult:1,slot:'lunch',macros:{kcal:Math.round(k*f),prot:TARGETS.prot||100,gluc:150,lip:50}}];}
-  return _tutoAvec({weights:w,dayMeals:dm,weightGoal:Math.round((+S.weightGoal||68)*10)/10},function(){return renderGoalBlock()+renderCalendrier();});
+  return _tutoAvec({weights:w,dayMeals:dm,weightGoal:but},function(){return renderGoalBlock()+renderCalendrier();});
 }
 function _tutoInjecterDemo(){
   var e=TUTO[_tutoAff];if(!e||!e.demo||typeof window[e.demo]!=='function'||S.mainTab!==e.tab){_tutoDemoActif=false;return;}
   var pane=document.getElementById('tabpane');if(!pane)return;
-  try{pane.innerHTML='<div id="tuto-demo">'+window[e.demo]()+'</div>';_tutoDemoActif=true;}catch(x){_noterErreur('js','tutoriel : '+(x&&x.message));}
+  try{pane.innerHTML='<div id="tuto-demo">'+window[e.demo]()+'</div>';_tutoDemoActif=true;_monterChemin();}catch(x){_noterErreur('js','tutoriel : '+(x&&x.message));}
   if(_tutoEtape===_tutoAff){try{requestAnimationFrame(_tutoPlacer);}catch(x){}}
 }
 function _tutoQuitterEtape(){
@@ -4270,15 +4222,15 @@ function _course(p,dem){return dem?Promise.race([p,dem.stop]):p;}
 function ouvrirSansAttendre(){if(_demarrage&&_demarrage.couper)_demarrage.couper('ouvert sans attendre');}
 var ETAPES_CHARGEMENT=['Connexion à ton compte','Récupération de tes repas','Préparation de ta journée'];
 var ASTUCES_CHARGEMENT=[
-  'Le ✎ d’un plat maison corrige ses ingrédients : ton stock suit l’écart.',
+  'Un plat maison mal saisi ? Modifie-le : ton stock suit l’écart.',
   'Touche la courbe de poids, dans le Bilan, pour voir la pesée d’un jour.',
   '« Refaire un repas habituel », dans le +, remet un repas fréquent en un toucher.',
   'Jusqu’à 4 photos pour un même repas : l’IA les analyse ensemble.',
   'Un aliment mal reconnu ? Corrige son nom et touche ↻ : l’IA recalcule cette ligne seule.',
-  'Le 👨‍🍳 Mode cuisine d’une recette garde l’écran allumé pendant que tu cuisines.',
-  'Le ⧉ à côté d’un repas le copie vers un autre jour.',
-  '« Trier par DLC », dans l’inventaire, montre tout ce qui périme bientôt.',
-  '💬 Point du coach réaffiche le dernier conseil, recalculé pour le jour affiché.',
+  'Le mode cuisine d’une recette garde l’écran allumé pendant que tu cuisines.',
+  'Glisse un repas vers la gauche pour le copier au lendemain ou le retirer.',
+  '« Trier par date limite », dans le Stock, montre tout ce qui périme bientôt.',
+  'Touche la bulle du coach pour voir le détail de ta journée.',
   'La part de chaque repas dans ta journée se règle dans « Modifier le profil ».'];
 var _chg=null;   /* {el, ctx, f, scene, astuce, lent, tInt, tLent, debut} */
 function _ouvrirChargement(){
@@ -4291,7 +4243,7 @@ function _ouvrirChargement(){
     +'<div id="chg-legende" class="chg-legende"></div>'
     +'<ul id="chg-etapes" class="chg-etapes" role="status" aria-live="polite">'+_htmlEtapesChargement(1)+'</ul>'
     +'<div id="chg-astuce" class="chg-astuce"></div>'
-    +'<div class="chg-lent"><div class="chg-lent-txt">⏳ Connexion lente, je continue d’essayer…</div>'
+    +'<div class="chg-lent"><div class="chg-lent-txt">Connexion lente, je continue d’essayer…</div>'
       +(loc?'<button type="button" class="chg-btn" onclick="ouvrirSansAttendre()">Ouvrir sans attendre</button>'
         +'<div class="chg-lent-note">Avec les données de ce téléphone, enregistrées le '+loc+'.</div>'
         :'<div class="chg-lent-note">Aucune copie sur ce téléphone : j’attends le cloud encore quelques secondes.</div>')
@@ -4351,7 +4303,7 @@ function _tourChargement(force){
     if(lg)lg.textContent=c.lent?'Le four prend son temps… et moi, je m’impatiente':LEGENDES_CHG[scene]+'…';
     if(nouvelle)c.nScenes=(c.nScenes||0)+1;
     var a=document.getElementById('chg-astuce');
-    if(a&&(force||c.nScenes%2===0)){if(!force)c.astuce=(c.astuce+1)%ASTUCES_CHARGEMENT.length;a.textContent='💡 '+ASTUCES_CHARGEMENT[c.astuce];}
+    if(a&&(force||c.nScenes%2===0)){if(!force)c.astuce=(c.astuce+1)%ASTUCES_CHARGEMENT.length;a.textContent=ASTUCES_CHARGEMENT[c.astuce];}
   }
   if(c.ctx){try{_pxScene(c.ctx,scene,ts,c.lent?(n-c.debut)/1000:0);}catch(e){}}
 }
@@ -5238,6 +5190,7 @@ window.addEventListener('online',function(){_liensVerifies=false;try{verifierLie
 function getApiKey(){return localStorage.getItem('anthropic_key')||'';}
 function openSettings(){
   try{_majJournalSt();}catch(e){}
+  _htmlThemes();
   const ov=document.getElementById('set-overlay');
   ov.style.display='flex';
   document.getElementById('api-key-input').value=getApiKey();
@@ -5421,7 +5374,7 @@ async function generateStockRecipes(){
     if(!await _confirmer((_remplacees>1?'Remplacer tes recettes IA ?':'Remplacer ta recette IA ?')+'\n\n'+_avert,{ok:'Générer',annuler:'Annuler'}))return;
   }
   const btn=document.getElementById('gen-recipes-btn');
-  if(btn){btn.disabled=true;btn.textContent='✨ Génération de '+besoin.n+' recette'+(besoin.n>1?'s':'')+'… (15-30s)';}
+  if(btn){btn.disabled=true;btn.textContent='Génération de '+besoin.n+' recette'+(besoin.n>1?'s':'')+'… (15-30s)';}
   const invList=foodItems.map(i=>{let m='';if(i.macPiece){m=`, PAR PIÈCE: ${i.macPiece.kcal}kcal ${i.macPiece.prot}P ${i.macPiece.gluc}G ${i.macPiece.lip}L (pièces ENTIÈRES)`;}else if(i.mac100){m=`, pour 100${i.unit==='ml'?'ml':'g'}: ${i.mac100.kcal}kcal ${i.mac100.prot}P ${i.mac100.gluc}G ${i.mac100.lip}L`;}if(i.pkg&&i.pkg.size>0){m+=`, EMBALLAGE ${i.pkg.size}${i.unit} (multiples de ${i.pkg.size}${i.unit})`;}return `${i.id} = ${i.name} (${i.qty===null?'en stock':i.qty+i.unit+' dispo'}${m})`;}).join('\n');
   const spiceList=spices.length?spices.join(', '):'aucune';
   const _soon=[];Object.values(S.inv).forEach(arr=>(arr||[]).forEach(it=>{const e=effDlc(it);if(!e)return;const dd=Math.round((new Date(e)-new Date(getToday()))/864e5);if(dd>=0&&dd<14&&(it.qty===null||it.qty>0))_soon.push(it.name+' ('+dd+'j)');}));
@@ -5481,7 +5434,7 @@ RÈGLES ABSOLUES:
     try{recipes=extractJSONArray(att.raw);}catch(pe){recipes=null;}
     if((!recipes||!recipes.length)&&(att.d.truncated||att.d.empty)){
       // Reponse coupee ou vide : on redemande plus court
-      if(btn)btn.textContent='✨ Nouvelle tentative…';
+      if(btn)btn.textContent='Nouvelle tentative…';
       att=await _ask(Math.max(1,Math.ceil(besoin.n/2)),3000);
       try{recipes=extractJSONArray(att.raw);}catch(pe2){recipes=null;}
     }
@@ -5535,7 +5488,7 @@ RÈGLES ABSOLUES:
     S.aiRecipes.forEach(r=>{r.profile=ACTIVE_PROFILE;if(!RCP.find(x=>x.id===r.id))RCP.push(r);});
     saveState();render();
   }catch(e){
-    if(btn){btn.disabled=false;btn.textContent='✨ Générer des recettes selon mon stock';}
+    if(btn){btn.disabled=false;btn.textContent='Générer des recettes selon mon stock';}
     if(e.message!=='NO_KEY')_alerte('⚠ '+_aiFriendlyErr(e));
   }
 }
@@ -5637,7 +5590,7 @@ function garderRecetteIA(id){
   _versMesRecettes(r);
   S.aiRecipes=S.aiRecipes.filter(function(x){return x.id!==id;});
   saveState();render();
-  try{_infoToast('Recette gardée','Elle est dans l\'onglet \ud83d\udc68\u200d\ud83c\udf73 Mes recettes : modifiable avec \u270e, et à l\'abri d\'une nouvelle génération.');}catch(e){}
+  try{_infoToast('Recette gardée','Elle est dans « Mes recettes » : modifiable, et à l\'abri d\'une nouvelle génération.');}catch(e){}
 }
 /* Mode cuisine : plein ecran, etapes a cocher d'un toucher, ecran garde allume (Wake Lock : Safari 16.4+, appli
    installee sur iPhone a partir d'iOS 18.4 ; sans lui, le mode marche quand meme et le dit). Rien n'est compte ni
@@ -5660,7 +5613,7 @@ function _htmlCuisine(r,fait,allume){
   return '<div style="max-width:560px;margin:0 auto;padding:calc(14px + env(safe-area-inset-top, 0px)) 16px calc(24px + env(safe-area-inset-bottom, 0px));">'
     +'<div style="display:flex;align-items:flex-start;gap:10px;margin-bottom:6px;"><div style="flex:1;min-width:0;font-size:19px;font-weight:700;color:var(--text);line-height:1.25;">'+_attr(r.name||'Recette')+'</div>'
     +'<button onclick="fermerModeCuisine()" aria-label="Fermer le mode cuisine" style="flex:0 0 auto;padding:8px 14px;background:var(--bg3);border:0.5px solid var(--border);border-radius:9px;color:var(--text);font-size:13px;cursor:pointer;">Fermer</button></div>'
-    +'<div id="cuisine-veille" style="font-size:11.5px;color:var(--text3);margin-bottom:12px;">'+(allume?'\ud83d\udd06 L\'écran reste allumé tant que ce mode est ouvert.':'Ton appareil ne permet pas de garder l\'écran allumé : touche-le de temps en temps.')+' · '+k+' / '+n+' étape'+(n>1?'s':'')+'</div>'
+    +'<div id="cuisine-veille" style="font-size:11.5px;color:var(--text3);margin-bottom:12px;">'+(allume?'L\'écran reste allumé tant que ce mode est ouvert.':'Ton appareil ne permet pas de garder l\'écran allumé : touche-le de temps en temps.')+' · '+k+' / '+n+' étape'+(n>1?'s':'')+'</div>'
     +renderIngredients(r)
     +'<div style="margin-top:14px;">'+(r.steps||[]).map(function(s,i){
         var ok=!!fait[i];
@@ -6003,10 +5956,6 @@ function getDayFibres(day){
   repas.forEach(function(m){var f=_fibRepas(m);if(!f)return;connus++;g+=f.g;if(f.complet)complets++;});
   return {g:Math.round(g*10)/10,complet:complets===repas.length,connu:connus>0||!repas.length,n:repas.length};
 }
-function _barreFibres(day){
-  var f=getDayFibres(day);
-  return macroBar('Fibres',f.connu?f.g:0,FIBRES_CIBLE,'g','--fib','fib',{bonAuDela:true,partiel:!f.complet&&f.connu,inconnu:!f.connu});
-}
 function getMissingFor2(r){return(r.used||[]).filter(({id,qty,n})=>{const it=resolveInv(id,n);return it&&it.qty!==null&&it.qty>=qty&&it.qty<qty*2;}).map(({id,qty,n})=>{const it=resolveInv(id,n);return{name:it.name,have:it.qty,need:qty*2,unit:it.unit};});}
 
 async function analyzeCustomDessert(rid,text){
@@ -6018,7 +5967,7 @@ async function analyzeCustomDessert(rid,text){
     const p=extractJSON(data.content.map(i=>i.text||'').join(''));   /* neutralise la reponse */
     S.customDesserts[rid]=p.error?{error:p.error}:{name:p.name||_neutre(text),kcal:Math.round(p.kcal)||0,prot:Math.round(p.prot)||0,gluc:Math.round(p.gluc)||0,lip:Math.round(p.lip)||0};
     if(!p.error&&typeof p.fib==='number'&&p.fib>=0)S.customDesserts[rid].fib=Math.round(p.fib*10)/10;
-  }catch(e){S.customDesserts[rid]={error:e.message==='NO_KEY'?'Configure ta clé API (⚙)':'Erreur — réessaie'};}
+  }catch(e){S.customDesserts[rid]={error:e.message==='NO_KEY'?'Configure ta clé d\u2019IA dans les Réglages':'Erreur — réessaie'};}
   render();
 }
 
@@ -6076,38 +6025,8 @@ function _btnPortionPrise(r){
   var ok=canCook(r,f),k=Math.round(recipeMacros(r).kcal*f/10)*10,fx=String(f).replace('.',',');
   return '<button data-action="cook" data-val="'+r.id+'" data-mult="'+f+'"'+(ok?'':' data-disabled="true"')
     +' title="Proposition : quantités ajustées et modifiables avant de valider" style="width:100%;margin-top:8px;padding:9px 10px;border-radius:8px;background:transparent;border:0.5px dashed var(--gold);color:var(--gold);font-size:12px;font-weight:500;cursor:'+(ok?'pointer':'not-allowed')+';'+(ok?'':'opacity:.5;')+'">'
-    +'💪 Portion prise de masse ×'+fx+' · ≈ '+k+' kcal</button>'
+    +'Portion prise de masse ×'+fx+' · ≈ '+k+' kcal</button>'
     +'<div style="font-size:11px;color:var(--text3);margin-top:4px;text-align:center;">Proposé pour ta cible : tu vois et ajustes les quantités avant de valider.</div>';
-}
-function calorieRing(eaten,target,burned){
-  var reste=Math.round(target-eaten);
-  var pct=target>0?Math.min(1,Math.max(0,eaten/target)):0;
-  var over=eaten>target;
-  var R=52,C=2*Math.PI*R;
-  var col=over?'var(--red)':'var(--gold)';
-  return '<div style="display:flex;align-items:center;justify-content:space-between;gap:6px;margin:2px 0 12px;">'
-    +'<div style="flex:1;text-align:center;min-width:0;">'
-      +'<div style="font-size:17px;font-weight:600;color:var(--text);">'+Math.round(eaten)+'</div>'
-      +'<div style="font-size:13px;font-weight:700;color:var(--text2);">Consomm\u00e9es'
-        +'<button data-action="macro-info" data-val="kcal" title="D\'o\u00f9 vient ce chiffre ?" style="background:none;border:0;color:var(--text3);font-size:11px;cursor:pointer;padding:0 0 0 3px;line-height:1;">\u24D8</button></div>'
-    +'</div>'
-    +'<div style="position:relative;width:128px;height:128px;flex-shrink:0;">'
-      +'<svg width="128" height="128" viewBox="0 0 128 128" style="transform:rotate(-90deg);">'
-        +'<circle cx="64" cy="64" r="'+R+'" fill="none" stroke="var(--bg3)" stroke-width="10"/>'
-        +'<circle cx="64" cy="64" r="'+R+'" fill="none" stroke="'+col+'" stroke-width="10" stroke-linecap="round"'
-        +' id="ring-arc" data-target="'+(C*(1-pct))+'" stroke-dasharray="'+C+'" stroke-dashoffset="'+C+'" style="transition:stroke-dashoffset 1.5s var(--ease);"/>'
-      +'</svg>'
-      +'<div style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;">'
-        +'<div style="font-size:25px;font-weight:700;color:'+(over?'var(--red)':'var(--text)')+';line-height:1.05;">'+Math.abs(reste)+'</div>'
-        +'<div style="font-size:11px;color:var(--text3);">kcal</div>'
-        +'<div style="font-size:11px;color:'+(over?'var(--red)':'var(--text3)')+';">'+(over?'d\u00e9pass\u00e9':'restantes')+'</div>'
-      +'</div>'
-    +'</div>'
-    +'<div style="flex:1;text-align:center;min-width:0;">'
-      +'<div style="font-size:17px;font-weight:600;color:'+(burned?'var(--orange)':'var(--text3)')+';">'+(burned||0)+'</div>'
-      +'<div style="font-size:13px;font-weight:700;color:var(--text2);">D\u00e9pens\u00e9es</div>'
-    +'</div>'
-  +'</div>';
 }
 // Ce que le chiffre du jour recouvre, repas par repas, puis quelques lignes
 // descriptives. Volontairement sans injonction : la cible vient du profil de
@@ -6163,12 +6082,6 @@ function ouvrirInfoMacro(cle){
   var o=document.getElementById('macroinfo-overlay');if(o)o.style.display='flex';
 }
 function fermerInfoMacro(){var o=document.getElementById('macroinfo-overlay');if(o)o.style.display='none';}
-function macroBar(label,val,target,unit,color,cle,o){
-  o=o||{};
-  const pct=Math.min(100,Math.round(val/target*100));const over=val>target&&!o.bonAuDela;   /* fibres : depasser est une bonne chose */
-  const info=cle?`<button data-action="macro-info" data-val="${cle}" title="D'où vient ce chiffre ?" style="background:none;border:0;color:var(--text3);font-size:11px;cursor:pointer;padding:0 0 0 3px;line-height:1;">\u24D8</button>`:'';
-  return`<span style="font-size:11px;color:var(--text3);">${label}${info}</span><div style="height:7px;background:var(--bg3);border-radius:99px;overflow:hidden;"><div style="width:${pct}%;height:100%;background:var(${over?'--red':color});border-radius:99px;transition:width 1.1s var(--ease);"></div></div><span style="font-size:11px;color:var(${over?'--red':'--text2'});text-align:right;">${o.inconnu?'?':((o.partiel?'\u2265\u00a0':'')+val)}/${target} ${unit}</span>`;
-}
 
 function renderDessert(r){
   const sel=S.recipeDesserts[r.id]||'none';const cd=S.customDesserts[r.id];const saved=S.customInputs[r.id]||'';
@@ -6180,7 +6093,7 @@ function renderDessert(r){
   let inp='';
   if(sel==='autre'){
     if(!cd||cd.error){
-      inp=`<div style="margin-top:8px;display:flex;gap:6px;"><input type="text" data-custom-input="${r.id}" value="${saved.replace(/"/g,'&quot;')}" placeholder="Ex: une banane, 2 carrés chocolat..." style="flex:1;padding:6px 10px;border-radius:8px;border:0.5px solid var(--border);background:var(--bg3);color:var(--text);font-size:12px;font-family:inherit;outline:none;"/><button data-action="submit-custom-dessert" data-val="${r.id}" style="padding:6px 12px;border-radius:8px;border:0.5px solid var(--blue);background:transparent;color:var(--blue);font-size:12px;font-weight:500;cursor:pointer;display:flex;align-items:center;gap:4px;">✦Analyser</button></div>${cd&&cd.error?`<div style="margin-top:5px;font-size:11px;color:var(--red);">⚠ ${cd.error}</div>`:''}`;
+      inp=`<div style="margin-top:8px;display:flex;gap:6px;"><input type="text" data-custom-input="${r.id}" value="${saved.replace(/"/g,'&quot;')}" placeholder="Ex: une banane, 2 carrés chocolat..." style="flex:1;padding:6px 10px;border-radius:8px;border:0.5px solid var(--border);background:var(--bg3);color:var(--text);font-size:12px;font-family:inherit;outline:none;"/><button data-action="submit-custom-dessert" data-val="${r.id}" style="padding:6px 12px;border-radius:8px;border:0.5px solid var(--blue);background:transparent;color:var(--blue);font-size:12px;font-weight:500;cursor:pointer;display:flex;align-items:center;gap:4px;">Analyser</button></div>${cd&&cd.error?`<div style="margin-top:5px;font-size:11px;color:var(--red);">⚠ ${cd.error}</div>`:''}`;
     }else if(cd.loading){inp=`<div style="margin-top:8px;font-size:12px;color:var(--text2);">Analyse…</div>`;}
   }
   let total='';
@@ -6748,6 +6661,7 @@ function _apresRendu(){
   try{
     var e=document.getElementById('recette-plein');
     if(document.body.classList)document.body.classList.toggle('k-plein',!!e);
+    if(document.body.setAttribute)document.body.setAttribute('data-onglet',S.mainTab);
     if(e&&_recScroll)e.scrollTop=_recScroll;
     if(e&&S._anim==='r:'+S.openRec&&!_mouvementReduit()){
       e.classList.add('entre');
@@ -7484,7 +7398,7 @@ function addMesure(){
   else S.mesures.push(e);
   S.mesures.sort(function(a,b){return a.d<b.d?-1:1;});
   saveState();render();
-  _infoToast('\ud83d\udccf Mensurations enregistrées',n+' mesure'+(n>1?'s':'')+' pour aujourd\u2019hui.');
+  _infoToast('Mensurations enregistrées',n+' mesure'+(n>1?'s':'')+' pour aujourd\u2019hui.');
 }
 function delMesure(d){
   _confirmer('Supprimer les mensurations du '+_wDateLabel(d)+' ?',{ok:'Supprimer',danger:true}).then(function(ok){
@@ -7586,7 +7500,7 @@ async function _enregistrerProgres(cle,pleine,mini){
   }catch(e){_alerte('Photo non enregistrée\n\nIl faut du réseau pour envoyer une photo de progression. Réessaie une fois connecté.');return;}
   _prog.minis[cle]=mini;_prog.pleines[cle]=pleine;
   render();
-  _infoToast('\ud83d\udcf8 Photo enregistrée','Privée : elle reste dans ton compte.');
+  _infoToast('Photo enregistrée','Privée : elle reste dans ton compte.');
 }
 async function _chargerPleine(cle){
   if(_prog.pleines[cle]||!_RE_CLE_PROGRES.test(cle))return;
@@ -7702,7 +7616,7 @@ function renderDLCSection(){
     items.push({it:it,e:e,dd:Math.round((new Date(e)-new Date(getToday()))/864e5)});
   });});
   items.sort(function(a,b){return a.dd-b.dd;});
-  if(!items.length)return '<div style="text-align:center;color:var(--text3);font-size:13px;padding:16px 0;line-height:1.5;">Aucune date de péremption renseignée.<br>Ajoute des DLC depuis l\'onglet Inventaire (icône 📅 sur chaque article).</div>';
+  if(!items.length)return '<div style="text-align:center;color:var(--text3);font-size:13px;padding:16px 0;line-height:1.5;">Aucune date de péremption renseignée.<br>Ajoute des DLC depuis le Stock, en touchant un article.</div>';
   var html='<div style="margin-bottom:16px;">';
   html+='<div style="font-size:13px;font-weight:700;color:var(--text2);margin-bottom:10px;">À consommer en priorité</div>';
   items.forEach(function(o){
@@ -7859,7 +7773,7 @@ function appliquerCibleConseillee(kcal){
     S.profil=Object.assign({},S.profil||{},{cibles:n});
     TARGETS=_ciblesProfil();
     saveState();render();
-    _infoToast('\ud83c\udfaf Nouvelle cible : '+kcal+' kcal','Protéines '+n.prot+' g · glucides '+n.gluc+' g · lipides '+n.lip+' g.');
+    _infoToast('Nouvelle cible : '+kcal+' kcal','Protéines '+n.prot+' g · glucides '+n.gluc+' g · lipides '+n.lip+' g.');
   });
 }
 function renderBurnBlock(){
@@ -8071,36 +7985,6 @@ function renderCockpit(){
   html+='</div>';
   return html;
 }
-function renderBudgetSuggestions(){
-  var eaten=getDayMacros(S.today);
-  var remK=Math.round(_cibleDuJour(S.today)-eaten.kcal),remP=Math.round(TARGETS.prot-eaten.prot);
-  if(remK<=120)return '';
-  var cands=RCP.filter(function(r){
-    if(!r.slots||!r.slots.length)return false;
-    if(!recetteVisible(r))return false;
-    if(!canCook(r,1))return false;
-    return r.kcal>=80&&r.kcal<=remK*RENTRE_TOLERANCE;   /* meme regle que l'accueil (avant : +60 kcal) */
-  });
-  if(!cands.length)return '';
-  var _dens=function(r){return r.prot/Math.max(1,r.kcal);};
-  if(remK>=450){
-    var _ideal=Math.max(350,remK*0.65);
-    var _bsc=function(r){var fit=1-Math.abs(r.kcal-_ideal)/_ideal;if(fit<0)fit=0;var pf=Math.min(1,r.prot/Math.max(1,remP));return remP>0?fit*0.55+pf*0.45:fit;};
-    cands.sort(function(a,b){return _bsc(b)-_bsc(a)||_dens(b)-_dens(a);});
-  }else{
-    cands.sort(function(a,b){return _dens(b)-_dens(a);});
-  }
-  cands=cands.slice(0,4);
-  var _b=getBurn(S.today);
-  var html='<div style="background:var(--bg2);border-radius:20px;padding:13px;margin-bottom:14px;">';
-  html+='<div style="font-size:11px;color:var(--text2);margin-bottom:4px;">🎯 '+((S.displayDate&&S.displayDate!==S.today)?'Aujourd\'hui, il te reste':'Il te reste')+' <strong style="color:var(--orange);">'+remK+' kcal</strong>'+(remP>0?' · <strong style="color:var(--green);">'+remP+' g</strong> de protéines':'')+' — ça rentre :</div>';
-  html+=(_b&&_b.total)?'<div style="font-size:11px;color:var(--text3);margin-bottom:9px;">Tu as dépensé '+_b.total+' kcal aujourd\'hui — '+(_objectif()==='perte'?'ta cible reste la même, c\'est ton déficit qui s\'élargit.':'ils sont comptés dans ce qu\'il te reste.')+'</div>':'<div style="margin-bottom:9px;"></div>';
-  cands.forEach(function(r){
-    html+='<button data-action="goto-recipe" data-rid="'+r.id+'" style="display:flex;align-items:center;gap:8px;width:100%;text-align:left;background:var(--bg3);border:0.5px solid var(--border);border-radius:9px;padding:9px 11px;margin-bottom:6px;cursor:pointer;"><span style="flex:1;font-size:13px;color:var(--text);">'+r.name+'</span><span style="font-size:11px;color:var(--orange);white-space:nowrap;">'+r.kcal+' kcal</span><span style="font-size:11px;color:var(--green);white-space:nowrap;">'+r.prot+'g P</span></button>';
-  });
-  html+='</div>';
-  return html;
-}
 
 
 // ─── #3 : OBJECTIF DE POIDS + PROJECTION ────────────────────────────────────
@@ -8133,7 +8017,7 @@ function renderGoalBlock(){
   var tete=function(t){return '<div class="k-h2"><h2>'+t+'</h2><button class="k-lien" onclick="ouvrirObjectif()">'+(S.weightGoal==null?'Choisir':'Changer')+'</button></div>';};
   if(S.weightGoal==null)return tete('Objectif de poids')+'<div class="k-carte2">Choisis un poids visé : Kakin fera le chemin avec toi, et une date estimée apparaîtra après quelques pesées.</div>';
   var goal=S.weightGoal;
-  if(!w.length)return tete('Vers '+_virg(goal,1)+' kg')+'<div class="k-carte2">Pèse-toi une première fois pour poser le départ du chemin.</div>';
+  if(!w.length)return tete('Vers '+_qte(goal)+' kg')+'<div class="k-carte2">Pèse-toi une première fois pour poser le départ du chemin.</div>';
   var sorted=w.slice().sort(function(a,b){return a.d<b.d?-1:1;});
   var tr=weightTrendPerWeek();
   var current=tr?tr.current:sorted[sorted.length-1].w;
@@ -8143,7 +8027,7 @@ function renderGoalBlock(){
   var totalPlanned=(goal-start)*dir,done=(current-start)*dir;
   var pct=totalPlanned>0?Math.max(0,Math.min(100,Math.round(done/totalPlanned*100))):(remaining<=0.1?100:0);
   var fini=remaining<=0.1;
-  var html=tete(fini?_virg(goal,1)+' kg, c\u2019est fait':'Vers '+_virg(goal,1)+' kg')
+  var html=tete(fini?_qte(goal)+' kg, c\u2019est fait':'Vers '+_qte(goal)+' kg')
     +'<div class="k-chemin"><canvas id="chemin-kakin" data-fait="'+(fini?100:pct)+'" role="img" aria-label="'+(fini?100:pct)+' % du chemin"></canvas></div>'
     +'<div style="font-size:14px;line-height:1.5;margin-top:9px;">'+(fini?'':'<b>'+pct+' % du chemin.</b> ')+'Tendance <b>'+_virg(current,1)+' kg</b> (moyenne 7 j).</div>';
   var proj;
@@ -8352,7 +8236,7 @@ async function _restaurerSauvegarde(sv){
   }
   try{await saveState();}catch(e){}
   render();
-  _infoToast('\u2705 Sauvegarde restaurée','L\'état précédent reste récupérable depuis les Réglages.');
+  _infoToast('Sauvegarde restaurée','L\'état précédent reste récupérable depuis les Réglages.');
 }
 
 function exportWeightCSV(){
@@ -8409,10 +8293,6 @@ function addScannedToMeal(name,mac100,qtyStr){
 
 
 // ─── ⭐ Repas rapides (favoris manuels) ─────────────────────────────────────
-function favStar(id){
-  var on=(S.favs||[]).indexOf(id)>=0;
-  return '<span data-action="toggle-fav" data-val="'+id+'" style="cursor:pointer;font-size:14px;margin-right:5px;opacity:'+(on?'1':'.4')+';">'+(on?'⭐':'☆')+'</span>';
-}
 function missingIngredients(r,m){
   m=m||1;var out=[];
   (r.used||[]).forEach(function(u){
@@ -8641,12 +8521,8 @@ var _emMoment=null;
 function setEmMoment(s){if(moment(s))_emMoment=s;renderEmMoments();}   /* plus de deselection (02/11/2026) */
 function renderEmMoments(){
   var c=document.getElementById('em-moments');if(!c)return;
-  c.innerHTML=MOMENTS.map(function(m){
-    var on=(_emMoment===m.id);
-    return '<button onclick="setEmMoment(\''+m.id+'\')" style="flex:1;min-width:0;padding:7px 4px;border-radius:8px;cursor:pointer;font-size:11px;'
-      +'background:'+(on?m.couleur+'22':'transparent')+';border:0.5px solid '+(on?m.couleur:'color-mix(in srgb,var(--text) 14%,transparent)')+';'
-      +'color:'+(on?m.couleur:'var(--text3)')+';">'+m.court+'</button>';
-  }).join('')+(moment(_emMoment)?'':'<div style="flex-basis:100%;font-size:11.5px;color:var(--gold);">Choisis le moment de ce repas.</div>');
+  c.innerHTML=_btnMoments('setEmMoment',_emMoment);
+  var a=document.getElementById('em-moments-aide');if(a)a.style.display=moment(_emMoment)?'none':'block';
 }
 function openEditMeal(day,idx){
   var list=S.dayMeals[day];if(!list||!list[idx])return;
@@ -8673,6 +8549,10 @@ function openEditMeal(day,idx){
   document.getElementById('em-note').textContent=(bits.length?'Ces valeurs incluent '+bits.join(' et ')+'. ':'')+'Le total saisi ici remplace tout le détail du repas.';
   document.getElementById('em-ing-picker').style.display='none';
   setEditMealMode((_emRows.length||detailed)?'ings':'macros');
+  var ea=document.getElementById('em-actions');
+  if(ea)ea.innerHTML='<button onclick="closeEditMeal();ouvrirCopie(\''+day+'\','+idx+')">'+_ic('copie')+'Copier</button>'
+    +(r&&RCP.indexOf(r)>=0?'<button onclick="closeEditMeal();_ouvrirRecette(\''+r.id+'\')">'+_ic('recettes')+'La recette</button>':'')
+    +'<button class="rouge" onclick="closeEditMeal();_supprimerRepas(\''+day+'\',S.dayMeals[\''+day+'\']['+idx+'])">'+_ic('poubelle')+'Retirer</button>';
   document.getElementById('editmeal-overlay').style.display='flex';
 }
 function setEditMealMode(mode){
@@ -8705,7 +8585,7 @@ function renderEmIngs(){
   var prec=null;
   html+=_emRows.map(function(g,i){
     var est=(g.src==='ia'),cat=g._cat||_emCat(g),inf=CINFO[cat],tete='';
-    if(cat!==prec){prec=cat;tete='<div class="em-grp" style="color:'+(inf?inf.coul:'var(--text3)')+';">'+(inf?inf.sym+' '+inf.label:'Hors inventaire')+'</div>';}
+    if(cat!==prec){prec=cat;tete='<div class="em-grp" style="color:'+(inf?inf.coul:'var(--text3)')+';">'+(inf?inf.label:'Hors inventaire')+'</div>';}
     var col=est?'var(--blue)':'var(--text2)';
     var bord=est?'color-mix(in srgb,var(--blue) 25%,transparent)':'color-mix(in srgb,var(--text) 12%,transparent)';
     var m=_emRowMacros(g,g.qty)||{};
@@ -8869,7 +8749,7 @@ function _crSync(){if(_cr)_cr.rows.forEach(function(r,i){var el=document.getElem
 function renderCrIngs(){
   var el=document.getElementById('cr-ings-list');if(!el||!_cr)return;
   el.innerHTML=_cr.rows.map(function(g,i){
-    return '<div style="display:flex;align-items:center;gap:8px;padding:6px 0;border-top:0.5px solid color-mix(in srgb,var(--text) 6%,transparent);"><span style="flex:1;min-width:0;font-size:13px;color:var(--text2);">'+g.name+(g.flex?' <span style="font-size:11px;color:var(--blue);">🔄 au choix</span>':'')+'</span><input type="number" id="cr-ing-'+i+'" value="'+g.qty+'" min="0" oninput="updateCrTotals()" style="width:64px;padding:5px 6px;background:var(--bg);border:0.5px solid color-mix(in srgb,var(--text) 12%,transparent);border-radius:6px;color:var(--text);font-size:13px;outline:none;text-align:center;"><span style="font-size:11px;color:var(--text3);min-width:22px;">'+g.unit+'</span><span id="cr-ingk-'+i+'" style="font-size:11px;color:var(--orange);min-width:52px;text-align:right;">0 kcal</span><button onclick="crToggleFlex('+i+')" title="Au choix à la cuisson" style="padding:3px 6px;border-radius:6px;font-size:11px;cursor:pointer;background:none;border:0.5px solid '+(g.flex?'color-mix(in srgb,var(--blue) 70%,transparent)':'var(--border)')+';color:'+(g.flex?'var(--blue)':'var(--text3)')+';">🔄</button><button onclick="crRemoveIng('+i+')" style="background:none;border:none;color:var(--red);cursor:pointer;font-size:15px;line-height:1;padding:0 2px;">✕</button></div>';
+    return '<div style="display:flex;align-items:center;gap:8px;padding:6px 0;border-top:0.5px solid color-mix(in srgb,var(--text) 6%,transparent);"><span style="flex:1;min-width:0;font-size:13px;color:var(--text2);">'+g.name+(g.flex?' <span style="font-size:11px;color:var(--blue);">au choix</span>':'')+'</span><input type="number" id="cr-ing-'+i+'" value="'+g.qty+'" min="0" oninput="updateCrTotals()" style="width:64px;padding:5px 6px;background:var(--bg);border:0.5px solid color-mix(in srgb,var(--text) 12%,transparent);border-radius:6px;color:var(--text);font-size:13px;outline:none;text-align:center;"><span style="font-size:11px;color:var(--text3);min-width:22px;">'+g.unit+'</span><span id="cr-ingk-'+i+'" style="font-size:11px;color:var(--orange);min-width:52px;text-align:right;">0 kcal</span><button onclick="crToggleFlex('+i+')" title="Au choix à la cuisson" style="padding:3px 6px;border-radius:6px;font-size:11px;cursor:pointer;background:none;border:0.5px solid '+(g.flex?'color-mix(in srgb,var(--blue) 70%,transparent)':'var(--border)')+';color:'+(g.flex?'var(--blue)':'var(--text3)')+';">🔄</button><button onclick="crRemoveIng('+i+')" style="background:none;border:none;color:var(--red);cursor:pointer;font-size:15px;line-height:1;padding:0 2px;">✕</button></div>';
   }).join('')||'<div style="font-size:12px;color:var(--text3);padding:8px 0;">Aucun ingrédient — ajoute-en ci-dessous.</div>';
   renderCrInserer();
 }
@@ -9000,7 +8880,7 @@ function _htmlAvatar(){
     +(p.emoji||String(p.prenom||(ACTIVE_PROFILE===PROFIL_HERITE?'Liam':'Moi')).charAt(0).toUpperCase())+(sansCle?'<i></i>':'')+'</button>';
 }
 function _tetePage(titre,extra){return '<div class="k-page"><h1>'+titre+'</h1>'+(extra||'')+_htmlAvatar()+'</div>';}
-function _libJourLong(d){return new Date(d+'T00:00:00').toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'});}
+function _libJourLong(d){var s=new Date(d+'T00:00:00').toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'});return s.charAt(0).toUpperCase()+s.slice(1);}
 
 // L'etal : date, bandeau de la semaine, un pan de rideau par repas, Kakin, ce qu'il reste.
 function _htmlEtal(dd){
@@ -9042,9 +8922,33 @@ function _roulerChiffre(el,v){
   var de=_etalKcal===null?v:_etalKcal;_etalKcal=v;
   if(de===v||typeof requestAnimationFrame!=='function'||_mouvementReduit()){el.textContent=_nb(v);return;}
   var t0=null;el.textContent=_nb(de);
-  (function pas(n){if(t0===null)t0=n;var u=Math.min(1,Math.max(0,((n||0)-(t0||0))/900)),k=1-Math.pow(1-u,3);
-    if(el.isConnected===false)return;el.textContent=_nb(de+(v-de)*k);if(u<1)requestAnimationFrame(pas);})(performance.now());
+  requestAnimationFrame(function pas(n){if(t0===null)t0=n;var u=Math.min(1,Math.max(0,((n||0)-(t0||0))/900)),k=1-Math.pow(1-u,3);
+    if(el.isConnected===false)return;el.textContent=_nb(de+(v-de)*k);if(u<1)requestAnimationFrame(pas);});
 }
+// ─── Apparence : automatique (suit le telephone), clair ou sombre ; preference de l'appareil.
+function _themeChoisi(){var t=null;try{t=localStorage.getItem('dz_theme');}catch(e){}return t==='clair'||t==='sombre'?t:'auto';}
+function _themeEffectif(){
+  var t=_themeChoisi();if(t!=='auto')return t;
+  try{return window.matchMedia('(prefers-color-scheme: light)').matches?'clair':'sombre';}catch(e){return 'sombre';}
+}
+function _appliquerTheme(){
+  var t=_themeEffectif();
+  try{
+    document.documentElement.setAttribute('data-theme',t);
+    var m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute('content',t==='clair'?'#ffffff':'#1c0b13');
+  }catch(e){}
+  return t;
+}
+function choisirTheme(t){
+  try{if(t==='clair'||t==='sombre')localStorage.setItem('dz_theme',t);else localStorage.removeItem('dz_theme');}catch(e){}
+  _appliquerTheme();_htmlThemes();
+}
+function _htmlThemes(){
+  var e=document.getElementById('set-theme');if(!e)return;var a=_themeChoisi();
+  e.innerHTML=[['auto','Automatique'],['clair','Clair'],['sombre','Sombre']].map(function(x){
+    return '<button class="'+(x[0]===a?'on':'')+'" aria-pressed="'+(x[0]===a)+'" onclick="choisirTheme(\''+x[0]+'\')">'+x[1]+'</button>';}).join('');
+}
+try{_appliquerTheme();window.matchMedia('(prefers-color-scheme: light)').addEventListener('change',_appliquerTheme);}catch(e){}
 function _mouvementReduit(){try{return window.matchMedia('(prefers-reduced-motion: reduce)').matches;}catch(e){return false;}}
 const _KAKIN_JOUE=[['saut','Hop !'],['biceps','Protéines !'],['pouce','Tout roule.'],['funambule','Équilibre\u2026'],['gargouille','J\u2019ai un creux.'],['fourchette','On mange quoi ?']];
 var _kakinJoue=0;
@@ -9079,9 +8983,10 @@ function _coachDuJour(dd){
   }
   return coachAdvice(dd);
 }
+function _typo(s){return String(s||'').replace(/« /g,'«\u00a0').replace(/ ([»:;!?])/g,'\u00a0$1');}   /* pas de guillemet ni de signe seul en debut de ligne */
 function _htmlBulle(dd){
   var c=_coachDuJour(dd),neuf=_bulleNeuve;_bulleNeuve=false;
-  return '<button class="k-bulle'+(neuf?' neuf':'')+'" onclick="ouvrirJournee()"><small>Le point du coach</small><b class="t">'+_sansEmoji(c.titre)+'</b>'+c.corps+'</button>';
+  return '<button class="k-bulle'+(neuf?' neuf':'')+'" onclick="ouvrirJournee()"><small>Le point du coach</small><b class="t">'+_sansEmoji(c.titre)+'</b>'+_typo(c.corps)+'</button>';
 }
 function _jauge(v,c){return '<div class="k-jauge"><i style="--v:'+Math.max(0,Math.min(100,Math.round(v)))+'%;'+(c?'--c:'+c+';':'')+'"></i></div>';}
 function _htmlBarresJour(dd){
@@ -9115,7 +9020,7 @@ function _htmlTuilesJour(dd){
   var j=_joursDepuisPesee();
   return '<div class="k-duo"><button class="k-tuile" data-action="log-burn" data-day="'+dd+'">'+_ic('pas')+'<span class="k-n">'+(pas?_nb(pas)+' pas':(act.length?_nb(dep)+' kcal':'Activité'))+'</span><small>'
     +(pas||act.length?(dep>0?_nb(dep)+' kcal d\u2019activité':'sous ta routine')+(act.length?', '+act.join(', '):''):'Ajouter mes pas et activités')+'</small></button>'
-    +'<button class="k-tuile" onclick="menuAjoutAction(\'pesee\')">'+_ic('poids')+'<span class="k-n">'+(der?_fmtKg(der.w)+' kg':'Pesée')+'</span><small>'+(der?(j===0?'pesée du jour':(j===1?'pesée d\u2019hier':'il y a '+j+' jours')):'Première pesée')+'</small></button></div>';
+    +'<button class="k-tuile" onclick="menuAjoutAction(\'pesee\')">'+_ic('poids')+'<span class="k-n">'+(der?_virg(der.w,1)+' kg':'Pesée')+'</span><small>'+(der?(j===0?'pesée du jour':(j===1?'pesée d\u2019hier':'il y a '+j+' jours')):'Première pesée')+'</small></button></div>';
 }
 function renderAccueil(){
   var dd=S.displayDate||S.today,auj=dd===S.today,meals=S.dayMeals[dd]||[];
@@ -9163,7 +9068,7 @@ function _fermerFeuille(id){var o=document.getElementById(id+'-overlay');if(o)o.
 function ouvrirJournee(){
   var dd=S.displayDate||S.today,r=resteDuJour(dd),b=null;try{b=getBurn(dd);}catch(e){}
   var c=_coachDuJour(dd),pm=_kcalParMoment(dd),serie=_serieCible(),dep=_depenseDuJour(dd);
-  var h='<div style="font-size:17px;font-weight:800;line-height:1.3;">'+_sansEmoji(c.titre)+'</div><div style="font-size:13.5px;color:var(--text2);line-height:1.5;margin-top:4px;">'+c.corps+'</div>'
+  var h='<div style="font-size:17px;font-weight:800;line-height:1.3;">'+_sansEmoji(c.titre)+'</div><div style="font-size:13.5px;color:var(--text2);line-height:1.5;margin-top:4px;">'+_typo(c.corps)+'</div>'
     +'<div class="k-tuiles"><div><b>'+_nb(TARGETS.kcal)+'</b>cible</div><div><b>'+(dep>0?'+'+_nb(dep):'0')+'</b>activité</div><div><b>'+_nb(r.pris.kcal)+'</b>mangées</div><div><b>'+_nb(Math.abs(TARGETS.kcal-r.pris.kcal))+'</b>'+(r.pris.kcal>TARGETS.kcal?'au-dessus':'restantes')+'</div></div>'
     +_htmlMarge(dd)
     +'<div class="k-h2" style="margin:20px 0 4px;"><h2 style="font-size:15.5px;">Protéines par repas</h2></div>'
@@ -9241,7 +9146,7 @@ function joursBasVu(){try{localStorage.setItem('dz_bas_vu',S.today);}catch(e){}r
 function peseePlusTard(){try{localStorage.setItem('dz_pesee_plus_tard',S.today);}catch(e){}render();}
 // Proteines par repas : pour le muscle, la repartition compte autant que le total
 // (25 a 40 g a chaque repas principal). Seuls les moments deja pris s'affichent.
-const PROT_REPAS_MIN=25,PROT_REPAS_ALERTE=20;
+const PROT_REPAS_ALERTE=20;
 function _protParMoment(jour){
   var t={};
   (S.dayMeals[jour]||[]).forEach(function(m){var x=_macrosRepas(m);if(!x)return;var k=m.slot||'autre';t[k]=(t[k]||0)+(+x.prot||0);});
@@ -9250,13 +9155,9 @@ function _protParMoment(jour){
 function _lignePortionsProt(jour){
   var t=_protParMoment(jour),ids=['breakfast','lunch','dinner','snack'].filter(function(k){return k in t;});
   if(!ids.some(function(k){return k!=='snack';}))return '';
-  var faible=null;
-  var parts=ids.map(function(k){var g=Math.round(t[k]),princ=k!=='snack',bas=princ&&g<PROT_REPAS_MIN;
-    if(princ&&g<PROT_REPAS_ALERTE&&!faible)faible={k:k,g:g};
-    return '<span style="white-space:nowrap;">'+moment(k).court+' <strong style="color:var('+(bas?'--orange':'--green')+');">'+g+' g</strong></span>';});
-  var h='<div style="margin-top:10px;font-size:11.5px;color:var(--text3);line-height:1.6;">Protéines par repas : '+parts.join(' \u00b7 ')+'</div>';
-  if(faible)h+='<div style="font-size:11.5px;color:var(--orange);line-height:1.45;margin-top:3px;">Vise 25 à 40 g de protéines à chaque repas : ton '+moment(faible.k).nom.toLowerCase()+' n\u2019en a apporté que '+faible.g+' g.</div>';
-  return h;
+  var k=ids.filter(function(x){return x!=='snack'&&Math.round(t[x])<PROT_REPAS_ALERTE;})[0];
+  if(!k)return '';
+  return '<div style="font-size:13px;color:var(--orange);line-height:1.45;margin-top:10px;">Vise 25 à 40 g de protéines à chaque repas : ton '+moment(k).nom.toLowerCase()+' n\u2019en a apporté que '+Math.round(t[k])+' g.</div>';
 }
 // Jours consecutifs dans la cible, en remontant depuis hier
 function _serieCible(){
@@ -9306,53 +9207,9 @@ function coachJour(jour){
   }
   return o;
 }
-function renderCoachJour(jour,r,sug,b){
-  var c=coachJour(jour),m=r.pris,dep=(b&&b.total)||0;
-  var col=c.ton==='ok'?'var(--green)':'var(--gold)';
-  var chiffre=function(lbl,val,cl){return '<div style="flex:1;min-width:0;text-align:center;"><div style="font-size:16px;font-weight:600;color:'+(cl||'var(--text)')+';">'+val+'</div><div style="font-size:13px;font-weight:700;color:var(--text2);">'+lbl+'</div></div>';};
-  var h='<div class="rcard" style="padding:13px 15px;margin-bottom:12px;border-left:3px solid '+col+';">'
-    +'<div style="font-size:13px;font-weight:700;color:var(--text2);">Ta journée</div>'
-    +'<div style="font-size:15px;font-weight:600;color:var(--text);margin-top:3px;">'+c.titre+'</div>'
-    +'<div style="font-size:12.5px;color:var(--text2);margin-top:4px;line-height:1.5;">'+c.corps+'</div>'
-    +'<div style="display:flex;gap:6px;margin-top:11px;padding:9px 4px;background:var(--bg3);border-radius:10px;">'
-      +chiffre('Reste',Math.max(0,Math.round(TARGETS.kcal-m.kcal))+'<span style="font-size:11px;color:var(--text3);font-weight:400;"> kcal</span>','var(--gold)')
-      +chiffre('Protéines',r.prot>0?r.prot+'<span style="font-size:11px;color:var(--text3);font-weight:400;"> g</span>':'\u2713','var(--green)')
-      +chiffre('Activité',dep>0?dep+'<span style="font-size:11px;color:var(--text3);font-weight:400;"> kcal</span>':'\u2014',dep>0?'var(--orange)':'var(--text3)')
-    +'</div>';
-  h+=_htmlMarge(jour,'10px 0 0');
-  // Activite : detail (pas au-dessus de la routine, seances) ; ce qu'elle devient : la marge, juste au-dessus
-  if(dep>0){
-    var _acts=(b&&b.activities)||[];
-    var _kcalPas=(b&&b.steps>0&&typeof burnStepKcal==='function')?Math.round(b.stepKcal||0):0;   /* calcule pour CE jour (poids du jour) */
-    h+='<div style="margin-top:10px;padding-top:9px;border-top:0.5px solid var(--border);">'
-      +'<div style="font-size:13px;font-weight:700;color:var(--text2);">Activité du jour</div>';
-    if(b&&b.steps>0){
-      var _base=(typeof pasBase==='function')?pasBase():0;
-      var _sup=Math.max(0,b.steps-_base);
-      h+='<div style="display:flex;justify-content:space-between;font-size:11.5px;color:var(--text2);margin-top:6px;">'
-        +'<span>\ud83d\udc5f '+b.steps.toLocaleString('fr-FR')+' pas</span>'
-        +'<span style="color:var(--text3);">'+_kcalPas+' kcal</span></div>';
-      if(_base>0)h+='<div style="font-size:11px;color:var(--text3);margin-top:2px;line-height:1.4;">'
-        +(_sup>0?('dont '+_sup.toLocaleString('fr-FR')+' au-dessus de ta routine de '+_base.toLocaleString('fr-FR'))
-                :('sous ta routine de '+_base.toLocaleString('fr-FR')+', déjà comptée dans ta cible'))
-        +'</div>';
-    }
-    _acts.forEach(function(a){
-      h+='<div style="display:flex;justify-content:space-between;font-size:11.5px;color:var(--text2);margin-top:4px;">'
-        +'<span style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">\ud83c\udfcb '+((a&&(a.name||a.n))||'Activité')+'</span>'
-        +'<span style="color:var(--text3);flex:0 0 auto;">'+Math.round((a&&a.kcal)||0)+' kcal</span></div>';
-    });
-    h+='</div>';
-  }
-  // Prochain repas
-  if(sug&&sug.moment&&r.kcal>0)h+='<div style="font-size:11.5px;color:var(--text3);margin-top:6px;">Prochain repas : <span style="color:'+sug.moment.couleur+';">'+sug.moment.nom+'</span></div>';
-  h+='<button data-action="open-burn" style="width:100%;margin-top:10px;padding:10px;background:color-mix(in srgb,var(--gold) 10%,transparent);border:0.5px solid color-mix(in srgb,var(--gold) 35%,transparent);border-radius:10px;color:var(--gold);font-size:13px;font-weight:600;cursor:pointer;">'
-    +'\ud83d\udc5f '+(dep>0?'Modifier mon activité du jour':'Ajouter mes pas et activités')+'</button>';
-  return h+'</div>';
-}
 
 const _NAVORDER=['accueil','recipes','inventory','courses','weight'];
-let _lastMainTab='',_lastMealTab='',_lastDay='',_lastRingKey='';
+let _lastMainTab='',_lastMealTab='',_lastDay='';
 function _animateTabs(){
   var cls='',pane=null;
   if(_lastMainTab&&_lastMainTab!==S.mainTab){
@@ -9369,10 +9226,8 @@ function _animateTabs(){
     pane=document.getElementById('daypane');
     cls=S.displayDate>_lastDay?'pane-r':'pane-l';
   }
-  var dayChanged=_lastDay&&_lastDay!==S.displayDate;
   _lastMainTab=S.mainTab;_lastMealTab=S.mealTab;_lastDay=S.displayDate;
   renderBnav();
-  _fillRing(dayChanged);
   if(!cls||!pane)return;
   pane.classList.remove('pane-r','pane-l');
   void pane.offsetWidth;
@@ -9434,17 +9289,6 @@ function _majPastilleStock(){
   if(!n){if(p&&p.remove)p.remove();return;}
   if(!p){p=document.createElement('i');p.className='bnav-al';b.appendChild(p);}
   p.textContent=n;p.setAttribute('aria-label',n+' à consommer');
-}
-function _fillRing(force){
-  var arc=document.getElementById('ring-arc');if(!arc)return;
-  var target=arc.getAttribute('data-target');
-  var key=S.displayDate+'|'+target;
-  if(force||key!==_lastRingKey){
-    _lastRingKey=key;
-    setTimeout(function(){arc.setAttribute('stroke-dashoffset',target);},40);
-  }else{
-    arc.setAttribute('stroke-dashoffset',target);
-  }
 }
 // ─── 💾 Sauvegardes automatiques ────────────────────────────────────────────
 const BACKUP_KEEP=14;
@@ -9728,7 +9572,7 @@ function coachAdvice(day){
         ?(couvre?libCouvre:'Il te reste '+Math.max(0,r.kcal)+' kcal pour la suite de la journée.')
         :'Journée close à '+Math.round(m.kcal)+' kcal.');
     }else if(enCours){
-      humeur='pouce';titre='✅ Repas enregistré';
+      humeur='pouce';titre='✅ Jusque-là, tout va bien';
       corps=couvre?libCouvre+' Il te reste '+Math.max(0,r.prot)+' g de protéines pour la suite de la journée.'
         :'Il te reste '+Math.max(0,r.kcal)+' kcal et '+Math.max(0,r.prot)+' g de protéines pour la suite de la journée.';
       var sg1=couvre?null:_suggereRecette(r.kcal,r.prot);
@@ -9853,12 +9697,6 @@ function _repasHabituels(n){
 // « + Ajouter » d'une carte du suivi : le volet s'ouvre avec ce moment, repris par l'ajout
 // (openAddMeal) et par « Refaire un repas habituel ». Le bouton + general n'en impose aucun.
 var _menuMoment=null;
-function _deJour(d){
-  if(d===S.today)return "d'aujourd'hui";
-  if(d===shiftDate(S.today,-1))return "d'hier";
-  if(d===shiftDate(S.today,1))return 'de demain';
-  return 'du '+new Date(d+'T00:00:00').toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'});
-}
 // Le volet du + (refonte 12/2026) : on ecrit tout de suite ce qu'on a mange ; a cote, le stock, la photo,
 // le code-barres et la saisie a la main ; dessous, les repas habituels (un toucher = refait), puis le reste.
 function ouvrirMenuAjout(slot){
@@ -9868,7 +9706,7 @@ function ouvrirMenuAjout(slot){
   var ia=!!_iaPrevue(false),photo=!!_iaPrevue(true),stock=_aDuStock();
   var b=function(act,ic,lib){return '<button onclick="menuAjoutAction(\''+act+'\')">'+_ic(ic)+lib+'</button>';};
   var h='<div class="k-titre"><h2>Ajouter'+(jour!==S.today?' <span style="font-size:13px;font-weight:700;color:var(--accent2);">'+_libJour(jour)+'</span>':'')+'</h2><button class="k-x" onclick="fermerMenuAjout()" aria-label="Fermer">'+_ic('croix')+'</button></div>'
-    +'<div class="k-seg" id="menu-ajout-moment">'+MOMENTS.map(function(mo){return '<button data-mo="'+mo.id+'" aria-pressed="'+(mo.id===_menuMoment)+'" onclick="choisirMenuMoment(\''+mo.id+'\')">'+mo.court+'</button>';}).join('')+'</div>'
+    +'<div class="k-seg" id="menu-ajout-moment">'+_btnMoments('choisirMenuMoment',_menuMoment)+'</div>'
     +(ia?'<textarea id="ma-texte" class="k-saisie" rows="2" placeholder="Qu\u2019est-ce que tu as mangé ?" aria-label="Décris ton repas" oninput="_majMenuTexte()"></textarea>'
       +'<div id="ma-go" hidden>'+(stock?'<button class="k-sw" id="ma-stock" role="switch" aria-checked="true" onclick="this.setAttribute(\'aria-checked\',this.getAttribute(\'aria-checked\')!==\'true\')">Avec des produits de mon stock</button>':'')+'<button class="k-gros" onclick="_menuAnalyser()">Analyser</button></div>':'')
     +'<div class="k-outils">'+b('inventaire','boite','Mon stock')+(photo?b('photo','photo','Photo'):b('ia','cle','Activer l\u2019IA'))+b('code','code','Code-barres')+b('manuel','main','À la main')+'</div>';
@@ -9982,10 +9820,8 @@ function render(){
     ${S.openRec?renderCard(findRecipe(S.openRec)):''}
   </div>`;
   _animateTabs();
-  _apresRendu();
-  _monterEtal();
-  if(S.mainTab==='weight')_monterChemin();
-  _majBarreReste();
+  /* le decor (etal, chemin, barre) ne doit jamais empecher l'appli de marcher : une erreur part au journal */
+  try{_apresRendu();_monterEtal();if(S.mainTab==='weight')_monterChemin();_majBarreReste();}catch(e){_noterErreur('js','decor : '+(e&&e.message));}
   if(_tutoDemoActif)_tutoInjecterDemo();   /* un rendu pendant le tutoriel (chargement du Bilan…) ne doit pas effacer l'exemple */
 }
 
@@ -10157,8 +9993,8 @@ function _iaPrevue(photo){
 }
 function _libIA(photo){
   var p=_iaPrevue(photo);
-  if(!p)return '\u26a0 Aucune IA configurée : ajoute une clé Groq ou Gemini dans Réglages \u2699.';
-  return (photo?'\ud83d\udcf7 Photo analysée par ':'\u270d\ufe0f Texte analysé par ')+'<strong style="color:var(--text2);">'+p.nom+'</strong>'+(p.secours?' (secours : '+p.secours+')':'');
+  if(!p)return '\u26a0 Aucune IA configurée : ajoute une clé Groq ou Gemini dans les Réglages.';
+  return (photo?'Photo analysée par ':'Texte analysé par ')+'<strong style="color:var(--text2);">'+p.nom+'</strong>'+(p.secours?' (secours : '+p.secours+')':'');
 }
 var _iaAnalyse='';   // IA qui a reellement fait la derniere analyse de repas
 /* Sans aucune cle IA, l'ajout de repas commence par ce qui marche : code-barres et saisie a la main (06/10/2026) */
@@ -10441,7 +10277,7 @@ function _lignePick(it){
   if(it.plat){
     var enG=!!_invPickG[it.id]&&it.pieceG>0,val=sel?(enG?Math.round(sel*it.pieceG):Math.round(sel*100)/100):'';
     return '<div id="pick-row-'+it.id+'" class="'+cls+'">'
-      +'<span class="pk-nom"><span class="pk-n">\ud83c\udf73 '+_attr(it.name)+'</span>'+_pastilleDlcPick(it)+'</span>'
+      +'<span class="pk-nom"><span class="pk-n">'+_attr(it.name)+'</span>'+_pastilleDlcPick(it)+'</span>'
       +'<span class="pk-reste">reste '+(enG?'\u2248 '+Math.round(it.qty*it.pieceG)+' g':_libParts(it.qty))+'</span>'   /* en grammes : le reste aussi (16/11/2026, Liam) */
       +'<input class="pk-in" type="number" min="0" step="'+(enG?'10':'0.5')+'" inputmode="decimal" value="'+val+'" oninput="invPickQtyPlat(\''+it.id+'\',this.value)" placeholder="0" style="'+champ+'">'
       +(it.pieceG>0?'<button onclick="invPickUnitePlat(\''+it.id+'\')" title="Changer d\u2019unité" style="width:44px;flex:0 0 auto;padding:4px 0;background:var(--gold-bg);border:0.5px solid color-mix(in srgb,var(--gold) 45%,transparent);border-radius:6px;color:var(--gold);font-size:11px;cursor:pointer;">'+(enG?'g':'parts')+' \u21c4</button>'
@@ -10466,7 +10302,7 @@ function renderInvPick(){
     Object.keys(S.inv||{}).forEach(function(cat){
       var items=_pickArticles(cat,q);if(!items.length)return;
       var info=CINFO[cat]||null;
-      html+='<div class="pick-grp">'+(info?info.sym+' '+info.label:_attr(cat))+'</div>'+items.map(_lignePick).join('');
+      html+='<div class="pick-grp">'+(info?info.label:_attr(cat))+'</div>'+items.map(_lignePick).join('');
     });
     html=html||'<div style="font-size:12px;color:var(--text3);padding:12px 0;text-align:center;">Aucun article ne correspond.</div>';
   }else{
@@ -10783,7 +10619,7 @@ function _montrerPhotos(){
       return '<div style="position:relative;width:78px;height:78px;flex:0 0 auto;"><img src="'+ph.url+'" alt="Photo '+(i+1)+'" style="width:78px;height:78px;object-fit:cover;border-radius:10px;border:0.5px solid var(--border);display:block;">'
         +'<button onclick="retirerPhotoRepas('+i+')" aria-label="Retirer la photo '+(i+1)+'" style="position:absolute;top:-6px;right:-6px;width:24px;height:24px;border-radius:50%;background:var(--bg3);border:0.5px solid color-mix(in srgb,var(--text) 30%,transparent);color:var(--text);font-size:13px;line-height:1;cursor:pointer;padding:0;">×</button></div>';
     }).join('')
-    +(_amPhotos.length<PHOTOS_REPAS_MAX?'<button onclick="ajouterPhotoRepas()" style="width:78px;height:78px;flex:0 0 auto;border-radius:10px;background:transparent;border:0.5px dashed color-mix(in srgb,var(--text) 30%,transparent);color:var(--text2);font-size:11px;line-height:1.3;cursor:pointer;padding:4px;">📷<br>+ Photo</button>':'');
+    +(_amPhotos.length<PHOTOS_REPAS_MAX?'<button onclick="ajouterPhotoRepas()" style="width:78px;height:78px;flex:0 0 auto;border-radius:10px;background:transparent;border:0.5px dashed color-mix(in srgb,var(--text) 30%,transparent);color:var(--text2);font-size:11px;line-height:1.3;cursor:pointer;padding:4px;">'+_ic('photo')+'<br>Photo</button>':'');
   if(z)z.style.display='block';
 }
 function ajouterPhotoRepas(){var fi=document.getElementById('addmeal-photo-input');if(!fi)return;fi.value='';fi.click();}
@@ -10898,7 +10734,7 @@ function _htmlAAnalyser(){
     var mo=moment(b.slot),j=b.jour===S.today?'aujourd\'hui':(b.jour===shiftDate(S.today,-1)?'hier':('du '+b.jour.slice(8,10)+'/'+b.jour.slice(5,7)));
     var quoi=b.photos.length?(b.photos.length+' photo'+(b.photos.length>1?'s':'')):('« '+_attr(b.texte.slice(0,40))+(b.texte.length>40?'…':'')+' »');
     return '<div class="a-analyser" style="display:flex;align-items:center;gap:10px;background:var(--blue-bg);border:0.5px solid color-mix(in srgb,var(--blue) 40%,transparent);border-radius:12px;padding:10px 12px;margin-bottom:10px;">'
-      +(b.photos.length?'<img src="data:image/jpeg;base64,'+b.photos[0]+'" alt="" style="width:44px;height:44px;object-fit:cover;border-radius:8px;flex:0 0 auto;">':'<span style="font-size:22px;flex:0 0 auto;">🕓</span>')
+      +(b.photos.length?'<img src="data:image/jpeg;base64,'+b.photos[0]+'" alt="" style="width:44px;height:44px;object-fit:cover;border-radius:8px;flex:0 0 auto;">':'<span style="font-size:22px;flex:0 0 auto;color:var(--text3);">'+_ic('relance')+'</span>')
       +'<div style="flex:1;min-width:0;"><div style="font-size:13px;font-weight:600;color:var(--text);">Repas à analyser</div>'
       +'<div style="font-size:11.5px;color:var(--text2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">'+(mo?mo.nom+' ':'Repas ')+j+' · '+quoi+'</div></div>'
       +'<button onclick="reprendreBrouillon(\''+b.id+'\')" style="flex:0 0 auto;padding:8px 12px;background:var(--blue);border:0;border-radius:8px;color:#0d1418;font-size:12.5px;font-weight:600;cursor:pointer;">Analyser</button>'
@@ -10918,11 +10754,15 @@ function showMealVerify(name,macros,uncertain){
 // Moments de la journee, dans l'ordre ou ils se prennent. La collation vient
 // apres le diner : elle sert a completer une journee, pas a la rythmer.
 const MOMENTS=[
-  {id:'breakfast',nom:'Petit déjeuner',court:'Petit-déj',couleur:'#E9A13B'},
-  {id:'lunch',    nom:'Déjeuner',      court:'Déjeuner', couleur:'#6FBF73'},
-  {id:'dinner',   nom:'Dîner',         court:'Dîner',    couleur:'#8B7DD8'},
-  {id:'snack',    nom:'Collation',     court:'Collation',couleur:'#5FA8C9'}
+  {id:'breakfast',nom:'Petit déjeuner',court:'Petit-déj'},
+  {id:'lunch',    nom:'Déjeuner',      court:'Déjeuner'},
+  {id:'dinner',   nom:'Dîner',         court:'Dîner'},
+  {id:'snack',    nom:'Collation',     court:'Collation'}
 ];
+/* les quatre boutons d'un choix de moment (.k-seg), communs a toutes les fenetres */
+function _btnMoments(fn,actuel){
+  return MOMENTS.map(function(m){return '<button data-mo="'+m.id+'" aria-pressed="'+(m.id===actuel)+'" onclick="'+fn+'(\''+m.id+'\')">'+m.court+'</button>';}).join('');
+}
 // Ordre d'affichage des repas d'une journee : par moment, puis les repas
 // sans moment a la fin. Renvoie des INDEX : l'edition et la suppression
 // s'appuient sur la position reelle dans S.dayMeals, qu'il ne faut pas toucher.
@@ -11505,11 +11345,6 @@ function illustrationRecette(r){
   _illuCache[cle]=svg;
   return svg;
 }
-// A defaut de photo : l'illustration composee, sur un fond chaud commun
-function _vignetteDefaut(r,taille){
-  return '<div style="width:100%;height:100%;display:flex;align-items:center;justify-content:center;'
-    +'background:linear-gradient(135deg,#3A2E26,#241C17);">'+illustrationRecette(r||{})+'</div>';
-}
 
 // ═══ COMPTES : identifiant + mot de passe (Firebase Authentication) ═══════
 // Les mots de passe ne transitent que par Google : ils ne sont jamais
@@ -11998,9 +11833,9 @@ function _secCleGroq(){
   return '<div style="background:color-mix(in srgb,var(--gold) 8%,transparent);border:0.5px solid color-mix(in srgb,var(--gold) 30%,transparent);border-radius:10px;padding:11px 12px;margin-bottom:16px;font-size:12.5px;color:var(--text2);line-height:1.5;">'
     +'<div style="color:var(--gold);font-weight:600;margin-bottom:4px;">Pourquoi deux services ?</div>'
     +'Dorayaki s\'appuie sur deux IA gratuites, chacune pour ce qu\'elle fait le mieux :'
-    +'<div style="margin-top:6px;">⚡ <strong style="color:var(--text);">Groq</strong> : très rapide. Analyse les repas décrits en quelques mots, crée des recettes avec ce que tu as et estime la dépense d\'une activité. C\'est la clé principale.</div>'
-    +'<div style="margin-top:4px;">📷 <strong style="color:var(--text);">Gemini</strong> (Google) : plus précis pour reconnaître un plat en <strong style="color:var(--text);">photo</strong>. Facultatif : sans lui, les photos passent par Groq.</div>'
-    +'<div style="margin-top:6px;">Les deux sont <strong style="color:var(--text);">gratuits</strong>, sans carte bancaire. Tu peux aussi passer cette étape et les ajouter plus tard dans Réglages ⚙.</div></div>'
+    +'<div style="margin-top:6px;"><strong style="color:var(--text);">Groq</strong> : très rapide. Analyse les repas décrits en quelques mots, crée des recettes avec ce que tu as et estime la dépense d\'une activité. C\'est la clé principale.</div>'
+    +'<div style="margin-top:4px;"><strong style="color:var(--text);">Gemini</strong> (Google) : plus précis pour reconnaître un plat en <strong style="color:var(--text);">photo</strong>. Facultatif : sans lui, les photos passent par Groq.</div>'
+    +'<div style="margin-top:6px;">Les deux sont <strong style="color:var(--text);">gratuits</strong>, sans carte bancaire. Tu peux aussi passer cette étape et les ajouter plus tard dans les Réglages.</div></div>'
     // 1. Groq
     +titre('1. Clé Groq','recommandée')
     +'<ol '+ol+'>'
@@ -12016,7 +11851,7 @@ function _secCleGroq(){
     +'<li '+li+'>Touche <strong style="color:var(--text);">Create API key</strong>.</li>'
     +'<li>Touche <strong style="color:var(--text);">Copier la clé</strong> (elle commence par <span style="font-family:monospace;color:var(--text);">AQ.</span> ou <span style="font-family:monospace;color:var(--text);">AIza</span>) et colle-la ci-dessous.</li></ol>'
     +_champ('Clé Gemini',_inp('au-gemini','text',_ins.gemini||'','AQ.… ou AIza… (facultatif)',attrs('gemini-api-key')))
-    +'<div style="font-size:11px;color:var(--text3);line-height:1.45;margin:-4px 0 12px;">Tes clés restent liées à ton compte et ne sont jamais incluses dans les exports. Tu pourras les ajouter ou les changer plus tard dans Réglages ⚙.</div>';
+    +'<div style="font-size:11px;color:var(--text3);line-height:1.45;margin:-4px 0 12px;">Tes clés restent liées à ton compte et ne sont jamais incluses dans les exports. Tu pourras les ajouter ou les changer plus tard dans les Réglages.</div>';
 }
 function passerCleGroq(){if(_auth.occupe)return;_ins.groq='';_ins.gemini='';_auth.err='';return finaliserInscription();}
 function _renderInscription(err,dis,retour){
@@ -12133,7 +11968,7 @@ function ouvrirEditionProfil(){
   var c=_ciblesValides(p.cibles)?p.cibles:TARGETS;
   var h='<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;">'
     +'<div style="font-size:16px;font-weight:600;color:var(--text);">Modifier le profil</div>'
-    +'<button onclick="fermerEditionProfil()" style="background:none;border:0;color:var(--text2);font-size:22px;cursor:pointer;line-height:1;">\u00d7</button></div>'
+    +'<button onclick="fermerEditionProfil()" class="k-x" aria-label="Fermer">'+_ic('croix')+'</button></div>'
     +'<div id="pf-err"></div>'
     +'<div style="font-size:13px;font-weight:700;color:var(--gold);margin:4px 0 10px;">Toi</div>'+_secToi(p)
     +'<div style="font-size:13px;font-weight:700;color:var(--gold);margin:14px 0 10px;">Objectif</div>'+_secObjectif(p)
@@ -12332,8 +12167,8 @@ function renderPlat(){
   var _cadre=document.getElementById('plat-cadre'),_haut=(_cadre&&ov.style.display!=='none')?(_cadre.scrollTop||0):0;
   var _det=document.getElementById('plat-libre'),_detOuvert=!!(_det&&_det.open&&ov.style.display!=='none');
   h+='<div id="plat-cadre" style="background:var(--bg2);border:0.5px solid color-mix(in srgb,var(--gold) 35%,transparent);border-radius:14px;padding:18px;width:100%;max-width:440px;max-height:92vh;overflow-y:auto;box-sizing:border-box;">';
-  h+='<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;"><div style="font-size:16px;font-weight:600;color:var(--text);">'+(p.edit?'✎ Modifier le plat':'🍳 Préparer un plat')+'</div>'
-    +'<button onclick="fermerPreparerPlat()" style="background:none;border:0;color:var(--text3);font-size:20px;cursor:pointer;line-height:1;">✕</button></div>';
+  h+='<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;"><div style="font-size:16px;font-weight:600;color:var(--text);">'+(p.edit?'Modifier le plat':'Préparer un plat')+'</div>'
+    +'<button onclick="fermerPreparerPlat()" class="k-x" aria-label="Fermer">'+_ic('croix')+'</button></div>';
   // Mode d'emploi, toujours visible ; en modification, ce que l'enregistrement change
   if(p.edit)h+='<div style="background:color-mix(in srgb,var(--gold) 8%,transparent);border:0.5px solid color-mix(in srgb,var(--gold) 30%,transparent);border-radius:10px;padding:11px 12px;margin-bottom:14px;font-size:12px;color:var(--text2);line-height:1.5;">'
     +'Corrige les ingrédients, leurs quantités ou le nombre de parts. Ton stock suit l’écart : un ingrédient ajouté ou augmenté est <strong style="color:var(--text);">retiré du stock</strong>, un ingrédient enlevé ou diminué y <strong style="color:var(--text);">revient</strong>.'
@@ -12387,13 +12222,12 @@ function renderPlat(){
   if(p.edit&&p.edit.mangees>0)h+='<div style="font-size:11px;color:var(--text3);margin:-4px 0 8px;">Dont '+_libParts(p.edit.mangees)+' déjà mangée'+(p.edit.mangees>1?'s':'')+'.</div>';
   h+='<div id="plat-resume" style="background:var(--bg3);border-radius:10px;padding:10px 12px;margin-bottom:14px;font-size:12px;color:var(--text2);line-height:1.55;">'+_resumePlatHTML()+'</div>';
   // Rangement
-  h+='<div style="'+_PL_LBL+'">Rangement</div><div style="display:flex;gap:6px;margin-bottom:10px;">'
-    +['frigo','congelateur'].map(function(c){var on=p.cat===c;
-      return '<button onclick="catPlat(\''+c+'\')" style="flex:1;padding:8px;border-radius:8px;cursor:pointer;font-size:12px;background:'+(on?'color-mix(in srgb,var(--blue) 15%,transparent)':'transparent')+';border:0.5px solid '+(on?'var(--blue)':'color-mix(in srgb,var(--text) 12%,transparent)')+';color:'+(on?'var(--blue)':'var(--text2)')+';">'+CINFO[c].sym+' '+CINFO[c].label+'</button>';}).join('')
+  h+='<div style="'+_PL_LBL+'">Rangement</div><div class="k-seg">'
+    +['frigo','congelateur'].map(function(c){return '<button aria-pressed="'+(p.cat===c)+'" onclick="catPlat(\''+c+'\')">'+CINFO[c].label+'</button>';}).join('')
     +'</div>';
   h+='<label style="'+_PL_LBL+'">À consommer avant le</label><input id="plat-dlc" type="date" value="'+_attr(p.dlc)+'" onchange="_plat.dlc=this.value" style="'+_PL_IN+'margin-bottom:10px;">';
   h+='<label style="display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--text2);cursor:pointer;margin-bottom:16px;"><input type="checkbox" id="plat-dessert" '+(p.dessert?'checked ':'')+'onchange="_plat.dessert=this.checked" style="width:16px;height:16px;accent-color:var(--gold);"> C’est un dessert (proposé en fin de repas)</label>';
-  h+='<div style="display:flex;gap:8px;"><button onclick="creerPlat()"'+(p.occupe?' disabled':'')+' style="flex:1;padding:11px;background:var(--or);border:0;border-radius:9px;color:var(--sur-or);font-size:14px;font-weight:700;cursor:pointer;">'+(p.edit?'✓ Enregistrer les modifications':'✓ Créer le plat')+'</button>'
+  h+='<div style="display:flex;gap:8px;"><button onclick="creerPlat()"'+(p.occupe?' disabled':'')+' style="flex:1;padding:11px;background:var(--or);border:0;border-radius:9px;color:var(--sur-or);font-size:14px;font-weight:700;cursor:pointer;">'+(p.edit?'Enregistrer les modifications':'Créer le plat')+'</button>'
     +'<button onclick="fermerPreparerPlat()" style="padding:11px 14px;background:transparent;border:0.5px solid color-mix(in srgb,var(--text) 15%,transparent);border-radius:9px;color:var(--text3);font-size:13px;cursor:pointer;">Annuler</button></div>';
   h+='</div>';
   ov.innerHTML=h;
@@ -12445,7 +12279,7 @@ async function ajouterIngLibrePlat(){
   if(m100.kcal===null){
     if(!getApiKey()){if(st){st.style.color='var(--red)';st.textContent='Renseigne au moins les kcal, ou ajoute une clé Groq dans Réglages pour l’estimation.';}return;}
     var btn=document.getElementById('plat-l-btn');if(btn)btn.disabled=true;
-    if(st){st.style.color='var(--text3)';st.textContent='🔍 Estimation en cours…';}
+    if(st){st.style.color='var(--text3)';st.textContent='Estimation en cours…';}
     try{
       var sys="Base de données nutritionnelles. Retourne UNIQUEMENT un JSON pour 100g: {\"kcal\":integer,\"prot\":number,\"gluc\":number,\"lip\":number,\"fib\":number} (fib = fibres en g).";
       var data=await callAI([{role:'user',content:'Macros 100g de: '+nom}],700,sys,null,0,7);
@@ -12535,14 +12369,14 @@ async function creerPlat(){
       S.inv[p.cat].push(orig);
     }
     fermerPreparerPlat();saveState();render();
-    try{_infoToast('✎ '+nom+' modifié',_libParts(orig.qty)+' de '+part.kcal+' kcal. Ton stock a suivi les changements d’ingrédients.');}catch(e){}
+    try{_infoToast(nom+' modifié',_libParts(orig.qty)+' de '+part.kcal+' kcal. Ton stock a suivi les changements d’ingrédients.');}catch(e){}
     return;
   }
   if(!S.inv[p.cat])S.inv[p.cat]=[];
   S.inv[p.cat].push(it);
   fermerPreparerPlat();
   saveState();render();
-  try{_infoToast('🍳 '+nom+' est au '+(CINFO[p.cat]||CINFO.frigo).label.toLowerCase(),n+' part'+(n>1?'s':'')+' de '+part.kcal+' kcal. Pour en manger : + › Mon inventaire.');}catch(e){}
+  try{_infoToast(nom+' est au '+(CINFO[p.cat]||CINFO.frigo).label.toLowerCase(),n+' part'+(n>1?'s':'')+' de '+part.kcal+' kcal. Pour en manger : + › Mon inventaire.');}catch(e){}
 }
 // Un plat fini reste masque quelques jours (un repas supprime peut rendre sa
 // part), puis disparait. Jamais de passage par les courses ni « Deja achetes ».
@@ -12706,19 +12540,14 @@ function renderMealBreakdown(){
   /* Lignes modifiables presentes (nom, quantite, ↻) : ce detail en lecture seule faisait doublon et laissait
      croire qu'on ne pouvait corriger que le total (06/11/2026). */
   if(it.length<2||(_addMealFreeItems||[]).length){el.style.display='none';el.innerHTML='';return;}
-  el.innerHTML='<div style="color:var(--text3);text-transform:uppercase;letter-spacing:.06em;font-size:10px;margin-bottom:5px;">Détail estimé — corrige le total si une ligne te semble fausse</div>'
+  el.innerHTML='<div style="color:var(--text3);font-size:12px;margin-bottom:5px;">Détail estimé : corrige le total si une ligne te semble fausse</div>'
     +it.map(function(x){return '<div style="display:flex;justify-content:space-between;gap:10px;"><span style="flex:1;min-width:0;">'+(x.n||'?')+'</span><span style="color:var(--orange);white-space:nowrap;">'+Math.round(+x.kcal||0)+' kcal</span></div>';}).join('');
   el.style.display='block';
 }
 function renderAmSlots(){
   // Le choix existe a deux endroits : l'ecran de saisie et celui de
   // confirmation. Les deux refletent le meme etat.
-  var html=MOMENTS.map(function(m){
-    var s=m.id,on=(_amSlot===s);
-    return '<button onclick="setAmSlot(\''+s+'\')" style="flex:1;min-width:0;padding:6px 4px;border-radius:8px;font-size:11px;cursor:pointer;'
-      +'background:'+(on?m.couleur+'22':'transparent')+';border:0.5px solid '+(on?m.couleur:'color-mix(in srgb,var(--text) 14%,transparent)')+';'
-      +'color:'+(on?m.couleur:'var(--text3)')+';">'+m.court+'</button>';
-  }).join('');
+  var html=_btnMoments('setAmSlot',_amSlot);
   ['am-slots','am-slots-entree'].forEach(function(id){
     var el=document.getElementById(id);
     if(el)el.innerHTML=html;
@@ -12751,7 +12580,7 @@ function applyPendingMealToConfirm(){
   document.getElementById('addmeal-gluc').value=_pendingMeal.gluc;
   document.getElementById('addmeal-lip').value=_pendingMeal.lip;
   _majFibAjout((typeof _pendingMeal.fib==='number')?_pendingMeal.fib:null,!!_pendingMeal.fibPartiel);
-  {var _f=document.getElementById('addmeal-ia-faite');if(_f){if(_iaAnalyse){_f.style.display='block';_f.textContent='\ud83e\udd16 Analysé par '+(_iaAnalyse==='gemini'?'Gemini':'Groq')+'. Vérifie avant d\u2019ajouter.';}else _f.style.display='none';}}
+  {var _f=document.getElementById('addmeal-ia-faite');if(_f){if(_iaAnalyse){_f.style.display='block';_f.textContent='Analysé par '+(_iaAnalyse==='gemini'?'Gemini':'Groq')+'. Vérifie avant d\u2019ajouter.';}else _f.style.display='none';}}
   _addMealInvSuggestions=[];
   // Si le detail existe, ce sont les lignes qui portent le total : la base
   // repart de zero, sans quoi tout serait compte deux fois.
@@ -12938,7 +12767,7 @@ Réponds UNIQUEMENT en JSON sans markdown:
     document.getElementById('addmeal-analyzing').style.display = 'none';
     if(_amPhotos.length)_montrerPhotos();else document.getElementById('addmeal-input').style.display = 'block';
     _erreurAjout(err.message === 'NO_KEY'
-      ? "⚠ Configure ta clé API d'abord (bouton ⚙)"
+      ? "⚠ Configure d'abord ta clé d'IA dans les Réglages"
       : "⚠ " + _aiFriendlyErr(err));
     /* pas de reseau : proposer de garder le repas (photos ou texte) pour l'analyser plus tard */
     if(err.message!=='NO_KEY'&&_erreurReseau(err))_majPlusTard(true);
