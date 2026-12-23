@@ -54,6 +54,13 @@ t('*** il dort de 22 h a 5 h : le clic l\'agace, trois niveaux, puis rien tant q
     eq(X('Etal.agacer()'),'','4e clic');
   }finally{sb.heureProfil=vh;sb.performance=vp;}
 });
+t('il ne se couche que la nuit : une journee passee vue l\'apres-midi le montre debout (retour de Liam)',()=>{
+  const vh=sb.heureProfil;
+  try{prepa();S.dayMeals[J(-1)]=[{rid:'x',name:'R',slot:'lunch',macros:{kcal:2250,prot:120,gluc:200,lip:60}}];
+    const vus=[15,23].map(h=>{sb.heureProfil=()=>h;return X('_coachDuJour(shiftDate(S.today,-1)).humeur');});
+    if(vus[0]==='nuit')throw new Error('au lit a 15 h');eq(vus[1]==='nuit'||vus[1]===vus[0],true);
+  }finally{sb.heureProfil=vh;}
+});
 t('le jour, le clic le fait jouer une scene, chaque fois une autre',()=>{
   const vh=sb.heureProfil,joues=[];sb.__h=h=>{joues.push(h);};X('var __eh2=Etal.humeur;Etal.humeur=__h');sb.heureProfil=()=>15;
   try{prepa();for(let i=0;i<4;i++)X('toucherKakin()');}finally{X('Etal.humeur=__eh2');sb.heureProfil=vh;}

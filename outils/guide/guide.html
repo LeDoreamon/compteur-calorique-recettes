@@ -5,11 +5,13 @@
 <title>Dorayaki — Guide d'utilisation</title>
 <style>
 @page { size: A4; margin: 15mm 15mm 17mm 15mm; }
-:root { --or:#E9A13B; --or-f:#B87516; --terre:#C05746; --encre:#1F1A16; --gris:#5E554D; --clair:#E6DBCB; --ligne:#D9CCBA; --vert:#3E8E45; --bleu:#2F7FA6; --rouge:#C0392B; }
+@font-face { font-family:'Mplus'; src:url('mplus-700.woff2') format('woff2'); font-weight:600 700; }
+@font-face { font-family:'Mplus'; src:url('mplus-800.woff2') format('woff2'); font-weight:800; }
+:root { --or:#F5AE3D; --or-f:#8A5200; --terre:#9A2A45; --encre:#2E0F1B; --gris:#6A4655; --clair:#EFE2E6; --ligne:#E3CFD5; --vert:#3F6B14; --bleu:#19648A; --rouge:#B92C27; }
 * { box-sizing: border-box; }
 html { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 body { margin:0; font-family:'Inter',sans-serif; font-size:10.4pt; line-height:1.52; color:var(--encre); }
-h1,h2,h3 { font-family:'Inter Display','Inter',sans-serif; line-height:1.2; }
+h1,h2,h3 { font-family:'Mplus','Inter Display','Inter',sans-serif; line-height:1.2; }
 p { margin:0 0 7px; }
 ul,ol { margin:3px 0 8px; padding-left:18px; }
 li { margin:2px 0; }
@@ -99,11 +101,11 @@ td { padding:5px 7px; border-bottom:1px solid var(--ligne); vertical-align:top; 
     <div>
       <h1>Guide d'utilisation</h1>
       <div class="sous">Suivi calorique, recettes et anti-gaspi : tout ce que l'appli sait faire, écran par écran.</div>
-      <div class="pour">Pour bien démarrer, ajouter tes repas en quelques secondes, cuisiner avec ce que tu as déjà, garder ton inventaire à jour et suivre tes progrès.</div>
+      <div class="pour">Pour bien démarrer, ajouter tes repas en quelques secondes, cuisiner avec ce que tu as déjà, garder ton stock à jour et suivre tes progrès.</div>
     </div>
-    <div class="tel"><img src="img/16-repas-haut.png" alt=""></div>
+    <div class="tel"><img src="img/10-jour.png" alt=""></div>
   </div>
-  <div class="couv-bas"><span>Version de novembre 2026 (build du 6 novembre)</span><span>Les captures montrent un compte d'exemple, « Alex ».</span></div>
+  <div class="couv-bas"><span>Version de décembre 2026</span><span>Les captures montrent un compte d'exemple, « Alex ».</span></div>
 </div>
 
 <!-- ============ SOMMAIRE ============ -->
@@ -120,9 +122,9 @@ td { padding:5px 7px; border-bottom:1px solid var(--ligne); vertical-align:top; 
     <div><span class="rn">1</span><span class="rt">Installe l'appli</span><p>Ouvre le lien de Dorayaki dans Safari (iPhone) ou Chrome (Android), puis ajoute-la à ton écran d'accueil. Voir <b>1.1</b>.</p></div>
     <div><span class="rn">2</span><span class="rt">Crée ton compte</span><p>Six petites étapes : ton compte, toi, ton objectif, ton alimentation, tes cibles et les IA. Voir <b>1.2</b>.</p></div>
     <div><span class="rn">3</span><span class="rt">Active l'IA (gratuit)</span><p>Une clé Groq suffit pour décrire un repas en une phrase ou le prendre en photo. Voir <b>1.4</b>.</p></div>
-    <div><span class="rn">4</span><span class="rt">Ajoute ton premier repas</span><p>Touche le gros bouton <span class="bouton">+</span> en bas à droite, puis « Décrire un repas ». Voir <b>4</b>.</p></div>
-    <div><span class="rn">5</span><span class="rt">Regarde ta journée</span><p>L'onglet <b>Repas</b> montre ce que tu as mangé, ce qu'il te reste et ta marge. Voir <b>5</b>.</p></div>
-    <div><span class="rn">+</span><span class="rt">Et ensuite</span><p>Remplis ton <b>inventaire</b> (partie 7) : l'appli te proposera des recettes avec ce que tu as déjà et retirera les ingrédients tout seule.</p></div>
+    <div><span class="rn">4</span><span class="rt">Ajoute ton premier repas</span><p>Touche le gros <span class="bouton">+</span> au milieu de la barre du bas et écris ce que tu as mangé. Voir <b>4</b>.</p></div>
+    <div><span class="rn">5</span><span class="rt">Regarde ta journée</span><p>L'onglet <b>Jour</b> montre ce que tu as mangé, ce qu'il te reste et ta marge. Voir <b>3</b> et <b>5</b>.</p></div>
+    <div><span class="rn">+</span><span class="rt">Et ensuite</span><p>Remplis ton <b>stock</b> (partie 7) : l'appli te proposera des recettes avec ce que tu as déjà et retirera les ingrédients tout seule.</p></div>
   </div>
   <h2><span class="n">0.1</span>Comment lire ce guide</h2>
   <p>Le guide suit l'appli : d'abord le démarrage, puis chaque onglet de la barre du bas, dans l'ordre. Les noms des boutons sont écrits <span class="bouton">comme ceci</span>. Trois sortes d'encadrés reviennent :</p>
@@ -131,7 +133,7 @@ td { padding:5px 7px; border-bottom:1px solid var(--ligne); vertical-align:top; 
   <div class="encadre info" style="flex:1;margin:4px 0 8px;"><span class="tit">Bon à savoir</span>Comment l'appli calcule ou décide quelque chose.</div>
   <div class="encadre attention" style="flex:1;margin:4px 0 8px;"><span class="tit">Attention</span>Une action qui ne s'annule pas, ou un piège à éviter.</div>
   </div>
-  <p class="petit">Les captures viennent d'un compte d'exemple (« Alex », objectif : perte de poids, cible de 2200 kcal). Tes chiffres, tes recettes et ton inventaire seront différents. Sur iPhone, la police est un peu plus fine que sur les images.</p>
+  <p class="petit">Les captures viennent d'un compte d'exemple (« Alex », objectif : perte de poids, cible de 2200 kcal). Tes chiffres, tes recettes et ton stock seront différents, et le décor change avec l'heure et la saison (3.5). L'appli est montrée en thème sombre ; elle existe aussi en clair (11.1).</p>
   <h2><span class="n">0.2</span>Les mots qui reviennent</h2>
   <table>
     <tr><th style="width:32%">Mot</th><th>Ce que ça veut dire dans Dorayaki <span style="font-weight:400;color:var(--gris);">(glossaire complet : partie 15)</span></th></tr>
@@ -139,8 +141,7 @@ td { padding:5px 7px; border-bottom:1px solid var(--ligne); vertical-align:top; 
     <tr><td><b>Moment</b></td><td>Petit déjeuner, déjeuner, dîner ou collation. Chaque repas est rangé dans un moment.</td></tr>
     <tr><td><b>Part du repas</b></td><td>La part de ta cible prévue pour un moment (par défaut 24 / 30 / 30 / 16 %).</td></tr>
     <tr><td><b>Marge du jour</b></td><td>Cible + activité enregistrée − ce que tu as mangé.</td></tr>
-    <tr><td><b>Inventaire</b></td><td>Ce que tu as chez toi, rangé en Frigo, Congélateur, Placards et Épices.</td></tr>
-    <tr><td><b>DLC</b></td><td>La date limite d'un produit.</td></tr>
+    <tr><td><b>Stock</b> (ou inventaire)</td><td>Ce que tu as chez toi, rangé en Frigo, Congélateur, Placards et Épices.</td></tr>
   </table>
 </section>
 
@@ -160,7 +161,7 @@ td { padding:5px 7px; border-bottom:1px solid var(--ligne); vertical-align:top; 
   </ol>
   <h3>Sur Android (Chrome) et sur ordinateur</h3>
   <p>Ouvre le lien dans Chrome. Touche le menu <b>⋮</b>, puis <b>« Installer l'application »</b> ou <b>« Ajouter à l'écran d'accueil »</b>. Sur ordinateur, l'appli fonctionne aussi dans le navigateur, et ton compte est le même partout.</p>
-  <div class="encadre info"><span class="tit">Bon à savoir</span>Quand une nouvelle version est publiée, un bandeau « Une nouvelle version de Dorayaki est prête · Recharger » apparaît au-dessus du bouton +. Rien ne se recharge en plein milieu d'une saisie : tu choisis le moment. La fenêtre « Quoi de neuf » résume ensuite les changements.</div>
+  <div class="encadre info"><span class="tit">Bon à savoir</span>Quand une nouvelle version est publiée, un bandeau « Une nouvelle version de Dorayaki est prête · Recharger » apparaît en bas de l'écran. Rien ne se recharge en plein milieu d'une saisie : tu choisis le moment. La fenêtre « Quoi de neuf » résume ensuite les changements.</div>
 
   <h2><span class="n">1.2</span>Créer ton compte</h2>
   <div class="duo">
@@ -221,15 +222,15 @@ td { padding:5px 7px; border-bottom:1px solid var(--ligne); vertical-align:top; 
     </div>
     <figure><img src="img/06-inscription-ia.png"><figcaption>La dernière étape de l'inscription explique les deux services pas à pas.</figcaption></figure>
   </div>
-  <div class="encadre info"><span class="tit">Et sans clé ?</span>L'appli reste utilisable : code-barres, saisie manuelle, composition depuis l'inventaire, recettes, courses, pesées et Bilan fonctionnent. Seules la description en texte, la photo et la génération de recettes demandent une clé. Le menu + propose alors <span class="bouton">Activer l'IA</span>.</div>
+  <div class="encadre info"><span class="tit">Et sans clé ?</span>L'appli reste utilisable : code-barres, saisie manuelle, composition depuis ton stock, recettes, courses, pesées et Bilan fonctionnent. Seules la description en texte, la photo et la génération de recettes demandent une clé. Le menu + propose alors <span class="bouton">Activer l'IA</span>.</div>
   <div class="encadre info"><span class="tit">Tes clés restent à toi</span>Chaque compte saisit sa propre clé. Elle est enregistrée avec ton compte, donc retrouvée sur tous tes appareils, mais elle n'apparaît jamais dans les sauvegardes ni dans les fichiers exportés.</div>
 
   <h2><span class="n">1.5</span>La visite guidée</h2>
   <div class="paire">
-    <figure><img src="img/50-tutoriel.png"><figcaption>Étape 1 : l'objectif du jour est mis en lumière.</figcaption></figure>
+    <figure><img src="img/50-tutoriel.png"><figcaption>Étape 1 : l'étal et ta journée sont mis en lumière.</figcaption></figure>
     <figure><img src="img/51-tutoriel-2.png"><figcaption>Étape 2 : le bouton + pour tout ajouter.</figcaption></figure>
   </div>
-  <p>À la première ouverture, une visite en 7 étapes présente l'objectif du jour, le bouton +, ta journée dans Repas, puis l'inventaire, les courses et le Bilan (avec des exemples), et enfin les Réglages. <span class="bouton">Précédent</span> revient en arrière, <span class="bouton">Passer le tutoriel</span> l'arrête. Tu peux la relancer à tout moment : <b>Réglages › Revoir le tutoriel</b>.</p>
+  <p>À la première ouverture, une visite en 7 étapes présente ta journée, le bouton +, le point du coach, puis ton stock, tes courses et le Bilan (avec des exemples), et enfin les Réglages. <span class="bouton">Précédent</span> revient en arrière, <span class="bouton">Passer le tutoriel</span> l'arrête. Tu peux la relancer à tout moment : <b>Réglages › Revoir le tutoriel</b>.</p>
 
   <h2><span class="n">1.6</span>À l'ouverture : Kakin en cuisine</h2>
   <div class="paire">
@@ -242,56 +243,82 @@ td { padding:5px 7px; border-bottom:1px solid var(--ligne); vertical-align:top; 
 <!-- ============ 2 ============ -->
 <section class="partie">
   <h1 class="h-partie"><span class="num">2</span>Se repérer dans l'appli</h1>
-  <p class="chapeau">Cinq onglets en bas, un bouton + toujours à portée de pouce, les réglages en haut à droite.</p>
+  <p class="chapeau">Quatre onglets en bas, un bouton + au milieu, tes réglages derrière ton avatar.</p>
   <div class="duo">
     <div>
-      <h3>L'en-tête</h3>
-      <p>En haut : ton icône, ton prénom, ton objectif et ta cible de calories. La roue dentée <span class="emoji">⚙️</span> ouvre les <b>Réglages</b> (partie 11).</p>
       <h3>La barre du bas</h3>
       <table>
         <tr><th>Onglet</th><th>À quoi il sert</th></tr>
-        <tr><td><b>Accueil</b></td><td>Ton objectif du jour, le point du coach et les recettes qui rentrent dans ce qu'il te reste.</td></tr>
-        <tr><td><b>Repas</b></td><td>Le suivi jour par jour (semaine, anneau, repas par moment, marge) et toutes tes recettes.</td></tr>
-        <tr><td><b>Inventaire</b></td><td>Ce que tu as chez toi, les dates limites, les plats maison, ce qui reste à ranger.</td></tr>
-        <tr><td><b>Courses</b></td><td>Ta liste par rayon, avec les produits à racheter d'après ton stock.</td></tr>
-        <tr><td><b>Bilan</b></td><td>Ta semaine, tes moyennes, ton poids, ton calendrier, tes mensurations et photos.</td></tr>
+        <tr><td><b>Jour</b></td><td>L'étal de Kakin : ce qu'il te reste, le point du coach, tes repas et des idées pour la suite.</td></tr>
+        <tr><td><b>Recettes</b></td><td>Les recettes faisables avec ton stock, les tiennes, tes favorites et ce qu'il faut finir vite.</td></tr>
+        <tr><td><b>Stock</b></td><td>« À la maison » : ce que tu as chez toi. « À acheter » : ta liste de courses.</td></tr>
+        <tr><td><b>Bilan</b></td><td>Ta semaine, tes moyennes, ton objectif, ton poids, ton calendrier, tes mensurations et photos.</td></tr>
       </table>
+      <p>Une <b>pastille rouge</b> sur Stock compte les articles à finir vite. Toucher l'onglet déjà ouvert remonte en haut de la page (et revient à aujourd'hui dans Jour).</p>
       <h3>Le bouton +</h3>
-      <p>Le gros bouton doré en bas à droite ajoute tout : un repas (texte, photo, code-barres, inventaire, saisie manuelle), tes pas et activités, une pesée, un plat maison, ou un repas habituel en un toucher (partie 4).</p>
+      <p>Au milieu de la barre, il ajoute tout : un repas (phrase, photo, code-barres, stock, saisie à la main), un repas habituel, tes pas et activités, une pesée ou un plat maison (partie 4).</p>
+      <h3>Ton avatar</h3>
+      <p>En haut à droite de chaque page, il ouvre les <b>Réglages</b> (partie 11). Un point doré dessus : il te manque une clé d'IA (1.4).</p>
     </div>
-    <figure><img src="img/10-accueil.png"><figcaption>L'Accueil, l'en-tête et la barre du bas.</figcaption></figure>
+    <figure><img src="img/10-jour.png"><figcaption>L'onglet Jour, la barre du bas et ton avatar.</figcaption></figure>
   </div>
-  <div class="encadre info"><span class="tit">L'indicateur de synchronisation</span>Le petit « ☁ sync » vert confirme que tes données sont bien enregistrées en ligne. « hors ligne » : tes saisies sont gardées sur le téléphone et partiront dès le retour du réseau. « conflit — recharger » : voir la partie 12.</div>
-  <div class="encadre astuce"><span class="tit">Les ⓘ</span>Un petit ⓘ à côté d'un mot (Protéines, Fibres, Consommées…) ouvre une explication courte : à quoi sert ce nutriment, combien en viser, d'où viennent les chiffres.</div>
+  <div class="encadre astuce"><span class="tit">Tu t'es trompé ?</span>Retirer un repas, un article ou une pesée se fait d'un geste, sans question. Un bandeau <b>« Annuler »</b> reste 6 secondes en bas de l'écran : un toucher, et tout revient comme avant, stock compris.</div>
+  <div class="encadre info"><span class="tit">L'indicateur de synchronisation</span>Tout en bas de l'onglet Jour, « Synchronisé » confirme que tes données sont bien enregistrées en ligne. « hors ligne » : tes saisies sont gardées sur le téléphone et partiront dès le retour du réseau. « conflit — recharger » : voir la partie 12.</div>
 </section>
 
 <!-- ============ 3 ============ -->
 <section class="partie">
-  <h1 class="h-partie"><span class="num">3</span>L'Accueil</h1>
+  <h1 class="h-partie"><span class="num">3</span>Jour : l'étal de Kakin</h1>
   <p class="chapeau">Un coup d'œil pour savoir où tu en es aujourd'hui et quoi manger ensuite.</p>
   <div class="duo">
     <div>
-      <h2><span class="n">3.1</span>Objectif du jour</h2>
-      <p>Le grand chiffre en haut à droite donne les calories déjà mangées sur ta cible (« 1140 / 2200 kcal »). Dessous, une barre par macro : protéines, glucides, lipides et fibres, chacune avec sa cible.</p>
-      <p>La ligne <b>Protéines par repas</b> détaille ce que chaque repas a apporté. Un repas principal sous 25 g de protéines apparaît en orange, avec un conseil si c'est sous 20 g : répartir les protéines sur la journée aide à garder tes muscles.</p>
-      <h2><span class="n">3.2</span>Rappels et garde-fous</h2>
-      <ul>
-        <li><b>Rappel de pesée</b> : si ta dernière pesée date de 2 jours ou plus, une carte te le rappelle (environ 3 pesées par semaine suffisent). « Plus tard » la cache pour la journée.</li>
-        <li><b>Journées très basses</b> : si 2 de tes 3 derniers jours complets sont sous 1500 kcal (1200 pour une femme), une carte orange te prévient. Manger trop peu fait perdre du muscle et finit souvent en fringale. « Compris » la ferme.</li>
-      </ul>
+      <h2><span class="n">3.1</span>L'étal</h2>
+      <p>Le rideau a <b>un pan par repas</b> : petit déjeuner, déjeuner, dîner, collation. Il se teint du bas vers le haut quand tu notes ce que tu manges :</p>
+      <table>
+        <tr><td style="width:36%"><span class="pastille" style="background:#358549"></span>Vert</td><td>Dans la part prévue pour ce repas, avec assez de protéines.</td></tr>
+        <tr><td><span class="pastille" style="background:#B25D30"></span>Cuivre</td><td>Plus de 5 % au-dessus de la part prévue. Pas de reproche : une information.</td></tr>
+        <tr><td><span class="pastille" style="background:#2C3F8C"></span>Indigo</td><td>En cours, ou un peu court en protéines.</td></tr>
+      </table>
+      <p>Touche un pan vide (<span class="bouton">+</span>) pour y ajouter un repas ; touche un pan rempli pour descendre à ce repas. Le grand chiffre donne les <b>calories restantes</b> sur ta cible ; touche-le pour le détail de ta journée.</p>
+      <h3>La semaine</h3>
+      <p>En haut, les 6 derniers jours, aujourd'hui et demain. Touche un jour pour l'ouvrir : tu peux compléter un oubli d'hier ou préparer demain. Le point sous chaque jour passé résume la journée : <b>vert</b> dans ta cible (à 10 % près), <b>orange</b> au-dessus, <b>bleu</b> en dessous, <b>creux</b> si elle est incomplète (moins de la moitié de la cible notée).</p>
     </div>
-    <figure><img src="img/10-accueil.png"><figcaption>Objectif du jour et carte « Ta journée ».</figcaption></figure>
+    <figure><img src="img/20-repas-jour-passe.png"><figcaption>Une journée passée, quatre repas dans leur part.</figcaption></figure>
+  </div>
+  <div class="duo gauche">
+    <figure><img src="img/19-point-coach.png"><figcaption>Le détail de ta journée, derrière la bulle.</figcaption></figure>
+    <div>
+      <h2><span class="n">3.2</span>Le point du coach</h2>
+      <p>La bulle de Kakin est toujours là. Elle change au fil de la journée et après chaque ajout : un <b>cap</b> le matin, un <b>point d'étape</b> ensuite, un <b>bilan</b> le soir, un mot sur ta dépense après une activité. Elle suit les mêmes règles que la marge du jour (5.4).</p>
+      <p><b>Touche-la</b> pour ouvrir le détail :</p>
+      <ul>
+        <li>ta cible, ton activité, ce que tu as mangé (touche « mangées » pour savoir d'où viennent ces calories) et ce qu'il te reste ;</li>
+        <li>la marge du jour ;</li>
+        <li>les protéines de chaque repas : un repas principal sous 20 g te vaut un conseil, car les répartir sur la journée aide à garder tes muscles ;</li>
+        <li>tes pas et activités, et ta série de jours dans la cible.</li>
+      </ul>
+      <p><span class="bouton">Ajouter mes pas et activités</span> ouvre la saisie de ta dépense (partie 10).</p>
+    </div>
   </div>
   <div class="duo">
     <div>
-      <h2><span class="n">3.3</span>Ta journée : le point du coach</h2>
-      <p>Cette carte change au fil de la journée : un <b>cap</b> le matin, un <b>point d'étape</b> l'après-midi, un <b>bilan</b> le soir. Elle donne ce qu'il te reste en calories et en protéines, ton activité du jour, ta <b>marge</b> (voir 5.4), ta série de jours dans la cible et ton prochain repas.</p>
-      <p>Le bouton <span class="bouton">Ajouter mes pas et activités</span> ouvre directement la saisie de ta dépense (partie 10).</p>
-      <h2><span class="n">3.4</span>Ça rentre dans ce qu'il te reste</h2>
-      <p>En bas, l'appli propose des recettes de ton prochain moment qui tiennent dans ce qu'il te reste (à 5 % près), faisables avec ton inventaire, en privilégiant les protéines qui te manquent. Il peut y en avoir moins de trois, voire aucune : mieux vaut rien proposer que te faire dépasser. Un toucher ouvre la recette.</p>
+      <h2><span class="n">3.3</span>Tes barres et les idées de repas</h2>
+      <p>Sous la bulle, tes <b>protéines</b> en grand, puis glucides, lipides et fibres. Touche une barre : l'appli explique à quoi sert ce nutriment, combien en viser et d'où viennent tes chiffres. Au-delà de la cible, le chiffre passe en orange ; les fibres, elles, ne sont jamais « trop ».</p>
+      <p>Vient ensuite la <b>marge du jour</b> (5.4), puis des recettes <b>pour ton prochain repas</b> : elles tiennent dans ce qu'il te reste (à 5 % près), se font avec ton stock et privilégient les protéines qui te manquent. Il peut n'y en avoir aucune : mieux vaut ne rien proposer que te faire dépasser. « Tout voir » ouvre les recettes de ce moment.</p>
+      <h2><span class="n">3.4</span>Rappels et garde-fous</h2>
+      <ul>
+        <li><b>Rappel de pesée</b> : si ta dernière pesée date de 2 jours ou plus, une carte te le rappelle (environ 3 pesées par semaine suffisent). « Plus tard » la cache pour la journée.</li>
+        <li><b>Journées très basses</b> : si 2 de tes 3 derniers jours complets sont sous 1500 kcal (1200 pour une femme), une carte te prévient. Manger trop peu fait perdre du muscle et finit souvent en fringale.</li>
+      </ul>
     </div>
-    <figure><img src="img/11-accueil-suite.png"><figcaption>Le point du coach et les recettes qui rentrent dans le reste.</figcaption></figure>
+    <figure><img src="img/11-jour-suite.png"><figcaption>Barres, marge et recettes pour le prochain repas.</figcaption></figure>
   </div>
+  <h2><span class="n">3.5</span>Kakin, l'heure et les saisons</h2>
+  <div class="trio">
+    <figure><img src="img/60-kakin-nuit.png"><figcaption>De 22 h à 5 h, Kakin dort.</figcaption></figure>
+    <figure><img src="img/61-kakin-reveille.png"><figcaption>Si on insiste, il se réveille. De mauvaise humeur.</figcaption></figure>
+  </div>
+  <p><b>Kakin</b> joue la situation : pouce levé dans ta cible, pirouette pour une excellente journée, sur une corde quand c'est tout juste, assis par terre au-delà, en bandeau de sport après une activité. Touche-le, il a toujours quelque chose à montrer. Le ciel suit l'heure (soleil, puis lune) et les arbres la saison ; en décembre, l'étal se décore et Kakin met un bonnet de Noël.</p>
 </section>
 
 <!-- ============ 4 ============ -->
@@ -300,18 +327,19 @@ td { padding:5px 7px; border-bottom:1px solid var(--ligne); vertical-align:top; 
   <p class="chapeau">Six façons d'ajouter ce que tu as mangé, de la plus rapide (une phrase) à la plus précise (tes ingrédients pesés).</p>
   <div class="duo">
     <div>
-      <h2><span class="n">4.1</span>Le menu du bouton +</h2>
-      <p>Touche <span class="bouton">+</span> en bas à droite. Le volet propose :</p>
+      <h2><span class="n">4.1</span>Le volet du bouton +</h2>
+      <p>Touche <span class="bouton">+</span> au milieu de la barre du bas. De haut en bas :</p>
       <ul>
-        <li><b>Décrire un repas</b> : une phrase, l'IA calcule (4.2).</li>
+        <li><b>Le moment</b> : l'appli propose le premier repas qui manque. Change-le d'un toucher si besoin.</li>
+        <li><b>« Qu'est-ce que tu as mangé ? »</b> : une phrase, l'IA calcule (4.2).</li>
+        <li><b>Mon stock</b> : tu choisis tes ingrédients et leurs quantités (4.5).</li>
         <li><b>Photo</b> : l'IA reconnaît le plat (4.3).</li>
         <li><b>Code-barres</b> : un produit emballé (4.4).</li>
-        <li><b>Mon inventaire</b> : tu choisis tes ingrédients et leurs quantités (4.5).</li>
-        <li><b>Pas et activités</b> et <b>Pesée</b> : voir les parties 10 et 9.</li>
-        <li><b>Préparer un plat</b> : un plat cuisiné en une fois et mangé en plusieurs (7.6).</li>
-        <li><b>Refaire un repas habituel</b> : tes repas fréquents des 30 derniers jours, en un toucher (4.7).</li>
+        <li><b>À la main</b> : les valeurs d'une étiquette ou d'une carte (4.6).</li>
+        <li><b>Comme d'habitude</b> : tes repas fréquents, en un toucher (4.7).</li>
+        <li><b>Pesée</b>, <b>Activité</b> et <b>Plat maison</b> : voir 9.6, la partie 10 et 7.6.</li>
       </ul>
-      <p>Si tu regardes un autre jour que aujourd'hui dans l'onglet Repas, un bandeau bleu le rappelle : le repas sera ajouté à ce jour-là.</p>
+      <p>Si tu regardes un autre jour dans l'onglet Jour, le volet le dit (« Ajouter hier ») : le repas ira ce jour-là.</p>
     </div>
     <figure><img src="img/12-menu-ajout.png"><figcaption>Le volet « Ajouter » et tes repas habituels.</figcaption></figure>
   </div>
@@ -320,14 +348,13 @@ td { padding:5px 7px; border-bottom:1px solid var(--ligne); vertical-align:top; 
   <div class="duo">
     <div>
       <ol class="etapes">
-        <li><b>Stock de l'inventaire utilisé ?</b> <span class="bouton">Oui</span> si le repas vient de chez toi : les ingrédients reconnus seront retirés de ton stock. <span class="bouton">Non</span> pour un restaurant, un repas chez quelqu'un, un plat acheté.</li>
-        <li><b>Moment de la journée</b> : l'appli propose le premier moment qui manque aujourd'hui. Change-le d'un toucher si besoin. Chaque repas doit avoir un moment.</li>
-        <li><b>Décris ce que tu as mangé</b>, avec les quantités si tu les connais : « 200 g de poulet, 100 g de riz basmati, légumes sautés à l'huile d'olive ».</li>
-        <li>Touche <span class="bouton">✦ Analyser par IA</span>. L'écran annonce l'IA utilisée et son secours.</li>
+        <li><b>Écris ce que tu as mangé</b>, avec les quantités si tu les connais : « 200 g de poulet, 100 g de riz basmati, légumes sautés à l'huile d'olive ».</li>
+        <li><b>Avec des produits de mon stock</b> : laisse l'interrupteur allumé si le repas vient de chez toi, les ingrédients reconnus seront retirés de ton stock. Éteins-le pour un restaurant, un repas chez quelqu'un, un plat acheté.</li>
+        <li>Touche <span class="bouton">Analyser</span>. Kakin cherche à la loupe, l'écran dit quelle IA travaille, et <span class="bouton">Annuler</span> rend la main.</li>
       </ol>
       <div class="encadre astuce"><span class="tit">Plus c'est précis, plus c'est juste</span>Donne les poids (« 150 g »), le nombre (« 2 œufs »), la cuisson (« frit », « à l'huile ») et la marque si tu la connais. « Un bol de pâtes » marche aussi, mais l'IA devra deviner la portion.</div>
     </div>
-    <figure><img src="img/13-ajout-saisie.png"><figcaption>Saisie : stock, moment, description.</figcaption></figure>
+    <figure><img src="img/13-ajout-saisie.png"><figcaption>Une phrase, l'interrupteur du stock, et c'est parti.</figcaption></figure>
   </div>
   <div class="duo">
     <div>
@@ -340,7 +367,7 @@ td { padding:5px 7px; border-bottom:1px solid var(--ligne); vertical-align:top; 
         <li><b>Estimé — hors inventaire</b> : chaque aliment reconnu sur sa ligne (nom, quantité, calories). À la pièce, le poids supposé s'affiche (« ≈ 50 g »). Change une quantité, le total suit. Un aliment mal reconnu (un croissant à la place d'un Paris-brest) ? Corrige son nom et touche <span class="bouton">↻</span> : l'IA recalcule <b>cette ligne seule</b>. ✕ retire la ligne.</li>
       </ul>
       <p>Si l'IA a compris autre chose que ce que tu as écrit, elle te demande d'abord <b>« Est-ce bien : … ? »</b> : <span class="bouton">Oui, c'est ça</span> ou <span class="bouton">Non, je reformule</span>.</p>
-      <p>Touche <span class="bouton">✓ Ajouter au tracker</span>. Le repas apparaît dans l'onglet Repas, dans la carte de son moment, et le <b>point du coach</b> s'affiche quelques secondes (5.4).</p>
+      <p>Touche <span class="bouton">Ajouter au tracker</span>. L'appli revient sur Jour : le pan du rideau se teint, et Kakin commente dans sa bulle (3.2).</p>
     </div>
     <figure><img src="img/14-ajout-confirmation.png"><figcaption>Confirmation : macros, moment et aliments reconnus, chacun corrigeable (↻).</figcaption></figure>
   </div>
@@ -348,36 +375,36 @@ td { padding:5px 7px; border-bottom:1px solid var(--ligne); vertical-align:top; 
   <h2><span class="n">4.3</span>Prendre le repas en photo</h2>
   <p>Avant d'ouvrir l'appareil photo, l'appli demande si le repas vient de ton inventaire :</p>
   <ul>
-    <li><span class="bouton">📦 Oui, avec mon inventaire</span> : les aliments reconnus sur la photo seront retirés de ton stock ;</li>
-    <li><span class="bouton">🍽️ Non, hors inventaire</span> : le repas est seulement compté (restaurant, plat acheté…).</li>
+    <li><span class="bouton">Oui, avec mon inventaire</span> : les aliments reconnus sur la photo seront retirés de ton stock ;</li>
+    <li><span class="bouton">Non, hors inventaire</span> : le repas est seulement compté (restaurant, plat acheté…).</li>
   </ul>
-  <p>Prends une photo, ou plusieurs (4 au plus : deux assiettes, le dessert…). Ajoute si besoin une <b>précision</b> (« + 2 verrines tiramisu »), puis <span class="bouton">✦ Analyser</span> : tout est analysé en une fois. L'écran dit quelle IA travaille ; <span class="bouton">Annuler</span> rend la main. Pas de réseau ? <span class="bouton">🕓 Garder pour plus tard</span> garde le tout : le repas t'attend en haut de l'onglet Repas.</p>
+  <p>Prends une photo, ou plusieurs (4 au plus : deux assiettes, le dessert…). Ajoute si besoin une <b>précision</b> (« + 2 verrines tiramisu »), puis <span class="bouton">Analyser</span> : tout est analysé en une fois. Pas de réseau ? <span class="bouton">Garder pour plus tard</span> garde le tout : le repas t'attend en haut de l'onglet Jour.</p>
 
   <h2><span class="n">4.4</span>Scanner un code-barres</h2>
   <p>Touche <span class="bouton">Code-barres</span> et vise le code du produit. L'appli retrouve ses valeurs nutritionnelles (base OpenFoodFacts) et propose la quantité de l'emballage. Ajuste la <b>quantité</b> réellement mangée : les calories se recalculent toutes seules. Il faut une connexion et l'accès à l'appareil photo.</p>
 
-  <h2><span class="n">4.5</span>Composer depuis ton inventaire</h2>
+  <h2><span class="n">4.5</span>Composer depuis ton stock</h2>
   <div class="duo">
     <div>
-      <p><span class="bouton">📦 Composer depuis mon inventaire</span> (ou « Mon inventaire » dans le menu +) ouvre la fenêtre <b>« Qu'as-tu utilisé ? »</b>. Pour chaque ingrédient, tape la quantité utilisée ; les macros du repas s'additionnent en bas.</p>
+      <p><b>Mon stock</b>, dans le volet +, ouvre la fenêtre <b>« Qu'as-tu utilisé ? »</b>. Pour chaque ingrédient, tape la quantité utilisée ; les macros du repas s'additionnent en bas.</p>
       <ul>
-        <li><b>Onglets</b> Frigo, Congél., Placards, Épices, comme dans l'inventaire. Sous chaque onglet, le nombre d'articles ; la pastille verte, ceux que tu as choisis.</li>
+        <li><b>Onglets</b> Frigo, Congél., Placards, Épices, comme dans ton stock. Sur chaque onglet, le nombre d'articles ; la pastille verte, ceux que tu as choisis.</li>
         <li><b>Dans ton repas</b> : les ingrédients choisis, tous onglets confondus. Un toucher sur une pastille ouvre son onglet.</li>
-        <li><b>Dates limites</b> sous le nom, comme dans l'inventaire : rouge sous 7 jours, orange jusqu'à 14, « Expiré » ensuite. Pratique pour finir ce qui presse.</li>
+        <li><b>Dates limites</b> sous le nom, comme dans ton stock : rouge sous 7 jours, orange jusqu'à 14, « Expiré » ensuite. Pratique pour finir ce qui presse.</li>
         <li><b>Plats maison</b> en tête de leur catégorie ; tu peux en compter en parts ou en grammes.</li>
-        <li><b>Recherche</b> : tape quelques lettres pour chercher dans tout l'inventaire.</li>
+        <li><b>Recherche</b> : tape quelques lettres pour chercher dans tout ton stock.</li>
         <li>« reste 900 g » rappelle ton stock ; au-delà, la ligne passe en rouge.</li>
       </ul>
-      <p>Touche <span class="bouton">✓ Ajouter au repas</span>, puis vérifie le nom et le moment avant d'enregistrer. Les quantités sont retirées de ton stock.</p>
+      <p>Touche <span class="bouton">Ajouter au repas</span>, puis vérifie le nom et le moment avant d'enregistrer. Les quantités sont retirées de ton stock.</p>
     </div>
     <figure><img src="img/15-composer-inventaire.png"><figcaption>« Qu'as-tu utilisé ? » : onglets, dates limites, ingrédients choisis.</figcaption></figure>
   </div>
 
-  <h2><span class="n">4.6</span>Saisie manuelle</h2>
-  <p><span class="bouton">🔢 Manuel</span> ouvre l'écran de confirmation vide : nom, moment, calories et macros lues sur une étiquette ou une carte.</p>
+  <h2><span class="n">4.6</span>Saisie à la main</h2>
+  <p><b>À la main</b> ouvre l'écran de confirmation vide : nom, moment, calories et macros lues sur une étiquette ou une carte.</p>
 
   <h2><span class="n">4.7</span>Refaire un repas habituel</h2>
-  <p>En bas du menu +, tes repas les plus fréquents des 30 derniers jours (« 2 fois en 30 j »), puis les plus récents, seulement s'il te reste de quoi les refaire. Le <span class="bouton">+</span> l'ajoute tel quel, au même moment, et retire les mêmes ingrédients du stock.</p>
+  <p>Sous « Comme d'habitude », tes repas les plus fréquents des 30 derniers jours (« 2 fois en 30 jours »), puis les plus récents, seulement s'il te reste de quoi les refaire. Le <span class="bouton">+</span> l'ajoute tel quel, au moment choisi en haut du volet, et retire les mêmes ingrédients du stock.</p>
 
   <h2><span class="n">4.8</span>Après minuit : hier ou aujourd'hui ?</h2>
   <p>Entre minuit et 4 h du matin, un repas ajouté « aujourd'hui » déclenche une question : <span class="bouton">Hier</span> ou <span class="bouton">Aujourd'hui</span>. Un en-cas à 1 h du matin compte souvent encore pour la veille. Sans réponse, le repas reste noté et la question revient.</p>
@@ -385,60 +412,48 @@ td { padding:5px 7px; border-bottom:1px solid var(--ligne); vertical-align:top; 
 
 <!-- ============ 5 ============ -->
 <section class="partie">
-  <h1 class="h-partie"><span class="num">5</span>Repas : ta journée</h1>
-  <p class="chapeau">L'onglet Repas commence par ton suivi : la semaine, l'anneau des calories, tes repas rangés par moment et ta marge.</p>
+  <h1 class="h-partie"><span class="num">5</span>Jour : tes repas et ta marge</h1>
+  <p class="chapeau">Plus bas dans l'onglet Jour : « Au menu », tes repas rangés par moment, puis tes pas et ta pesée.</p>
+  <h2><span class="n">5.1</span>Au menu : tes repas par moment</h2>
   <div class="duo">
     <div>
-      <h2><span class="n">5.1</span>La bande de la semaine</h2>
-      <p>En haut, les 6 derniers jours, aujourd'hui (entouré de doré) et demain (« DEM. »). Touche un jour pour l'afficher : il passe en doré plein. Tu peux ainsi compléter un oubli d'hier ou préparer demain.</p>
-      <p>Le petit point sous chaque jour passé résume la journée :</p>
+      <p>Toujours dans le même ordre : Petit déjeuner, Déjeuner, Dîner, Collation. À droite du titre, ce que tu y as mangé sur la <b>part prévue</b> pour ce repas (« 420 sur 528 kcal »).</p>
       <table>
-        <tr><td style="width:46%"><span class="pastille" style="background:#6FBF73"></span>Vert</td><td>Dans ta cible (à 10 % près).</td></tr>
-        <tr><td><span class="pastille" style="background:#E9A13B"></span>Orange</td><td>Au-dessus de ta cible.</td></tr>
-        <tr><td><span class="pastille" style="background:#5FA8C9"></span>Bleu</td><td>En dessous de ta cible.</td></tr>
-        <tr><td><span class="pastille creuse"></span>Rond vide</td><td>Journée incomplète (moins de la moitié de la cible notée).</td></tr>
-        <tr><td><span class="pastille" style="background:#E9A13B;border-color:#B87516"></span>Doré (aujourd'hui, demain)</td><td>Au moins un repas saisi.</td></tr>
+        <tr><td style="width:40%"><span class="puce-txt" style="background:#E4F1D2;color:#3F6B14">Vert</span></td><td>Dans la part prévue <b>et</b> avec assez de protéines (au moins 90 % de la part) : « Bien joué ».</td></tr>
+        <tr><td><span class="puce-txt" style="background:#F6E0D2;color:#9C4A1C">Cuivre</span></td><td>Plus de 5 % au-dessus de la part prévue. Pas de reproche : c'est une information, à équilibrer sur les autres repas.</td></tr>
+        <tr><td><span class="puce-txt" style="background:#EFE2E6;color:#6A4655">Neutre</span></td><td>Dans la part, mais un peu court en protéines.</td></tr>
       </table>
-      <h2><span class="n">5.2</span>L'anneau et les barres</h2>
-      <p>L'anneau donne les <b>kcal restantes</b> au centre, les <b>consommées</b> à gauche et les <b>dépensées</b> (activité) à droite. Dessous, les barres de protéines, glucides, lipides et fibres. Une barre qui dépasse sa cible passe en couleur d'alerte ; les fibres, elles, ne sont jamais « trop ».</p>
-    </div>
-    <figure><img src="img/16-repas-haut.png"><figcaption>La semaine, l'anneau et les macros du jour affiché.</figcaption></figure>
-  </div>
-
-  <h2><span class="n">5.3</span>Tes repas, rangés par moment</h2>
-  <div class="duo">
-    <div>
-      <p>Chaque moment a sa carte, toujours dans le même ordre : Petit déjeuner, Déjeuner, Dîner, Collation. L'en-tête montre ce que tu y as mangé sur la <b>part prévue</b> pour ce repas (« 420 / 528 kcal ») et les protéines (« 34/36 g »), avec une barre.</p>
-      <h3>Les couleurs d'une carte</h3>
-      <table>
-        <tr><td style="width:40%"><span class="puce-txt" style="background:#DDF7EA;color:#1F7A4D">Vert clair</span></td><td>Dans la part prévue <b>et</b> avec assez de protéines (au moins 90 % de la part). Un petit mot te félicite : « Bien joué ».</td></tr>
-        <tr><td><span class="puce-txt" style="background:#F6E0D2;color:#9C4A1C">Orange cuivré</span></td><td>Plus de 5 % au-dessus de la part prévue. Pas de reproche : c'est une information, à équilibrer sur les autres repas.</td></tr>
-        <tr><td><span class="puce-txt" style="background:#EFEAE4;color:#5E554D">Couleur du moment</span></td><td>Dans la part, mais un peu court en protéines.</td></tr>
-      </table>
-      <p>Une carte vide affiche « Rien pour l'instant » et un lien <span class="bouton">+ Ajouter</span> : le menu s'ouvre avec ce moment déjà choisi (« Pour le dîner d'aujourd'hui »). Une carte remplie a un petit <span class="bouton">+</span> dans son en-tête pour y ajouter autre chose.</p>
+      <p>Un moment vide affiche <span class="bouton">+ Ajouter le dîner</span> avec les calories prévues. Un moment rempli garde un petit <span class="bouton">+</span> à côté de son titre pour y ajouter autre chose.</p>
       <div class="encadre info"><span class="tit">D'où vient la part prévue ?</span>Ta cible du jour est répartie entre les moments : par défaut 24 % au petit déjeuner, 30 % au déjeuner, 30 % au dîner et 16 % en collation. Tu peux changer cette répartition dans Réglages › Modifier le profil (11.2).</div>
+      <p class="petit">Les anciens repas enregistrés avant l'arrivée des moments sont regroupés sous « Sans moment ». Touche-les pour leur en choisir un.</p>
     </div>
-    <figure><img src="img/17-repas-cartes.png"><figcaption>Petit déjeuner en vert clair, déjeuner en orange cuivré, dîner et collation à venir.</figcaption></figure>
+    <figure><img src="img/17-repas-cartes.png"><figcaption>Petit déjeuner réussi, déjeuner un peu au-dessus, dîner et collation à venir.</figcaption></figure>
   </div>
-  <div class="duo">
+  <h2><span class="n">5.2</span>Glisser : copier ou retirer</h2>
+  <div class="duo gauche">
+    <figure><img src="img/17b-repas-glisse.png"><figcaption>Un repas glissé vers la gauche.</figcaption></figure>
     <div>
-      <h3>Modifier, copier, supprimer un repas</h3>
+      <p><b>Glisse un repas vers la gauche</b> (à la souris aussi) pour découvrir deux boutons :</p>
       <ul>
-        <li><b>Modifier</b> : touche le nom du repas. Tu peux changer son moment, son nom, ses macros ou ses ingrédients (le stock suit). Les ingrédients y sont rangés par provenance (frigo, congélateur, placards, épices), aux couleurs de l'inventaire.</li>
-        <li><b>Copier</b> <span class="bouton">⧉</span> : copie ce repas vers la date choisie dans « Copier vers » (sous les cartes). <span class="bouton">⧉ Jour entier</span> copie toute la journée. Le stock est retiré au moment de la copie, même pour un jour à venir.</li>
-        <li><b>Supprimer</b> <span class="bouton">✕</span> : l'appli demande confirmation, puis remet dans ton inventaire ce que le repas y avait pris.</li>
+        <li><span class="bouton">Demain</span> le copie au lendemain. Depuis un jour passé, le bouton devient <span class="bouton">Aujourd'hui</span>. Le stock est retiré tout de suite, même pour un jour à venir.</li>
+        <li><span class="bouton">Retirer</span> l'enlève et remet dans ton stock ce que le repas y avait pris. « Annuler » le fait revenir.</li>
       </ul>
+      <p><b>Copier toute la journée</b>, sous les repas, recopie tous les repas du jour vers la date de ton choix.</p>
+      <div class="encadre astuce"><span class="tit">Prévoir demain</span>Cuisiné pour deux ? « Pour 2 » (6.4) met automatiquement la deuxième portion sur demain.</div>
       <p>On peut modifier les jours de la semaine écoulée et demain (« Modifiable de J−7 à J+1 »).</p>
-      <div class="encadre astuce"><span class="tit">Prévoir demain</span>Cuisiné pour deux ? « Préparer pour 2 » (partie 6) met automatiquement la deuxième portion sur demain. Tu peux aussi copier un repas vers demain avec ⧉.</div>
-      <p class="petit">Les anciens repas enregistrés avant l'arrivée des moments sont regroupés dans une carte « Sans moment ». Touche-les pour leur en choisir un.</p>
     </div>
-    <figure><img src="img/20-repas-jour-passe.png"><figcaption>Un jour passé : cartes, copie et marge du jour.</figcaption></figure>
   </div>
+  <h2><span class="n">5.3</span>Modifier un repas</h2>
+  <div class="paire">
+    <figure><img src="img/21b-modifier-repas.png"><figcaption>Touche un repas pour l'ouvrir.</figcaption></figure>
+    <figure><img src="img/21c-copier-repas.png"><figcaption>« Copier » : choisis le jour.</figcaption></figure>
+  </div>
+  <p>Tu peux changer son moment, son nom, ses macros ou ses ingrédients : le stock suit la différence. Les ingrédients sont rangés par provenance (frigo, congélateur, placards, épices), aux couleurs du stock. En bas : <span class="bouton">Copier</span> vers n'importe quel jour, <span class="bouton">La recette</span> si le repas en vient, et <span class="bouton">Retirer</span>. <span class="bouton">Enregistrer comme recette perso</span> en fait une recette à toi (6.5).</p>
 
-  <h2><span class="n">5.4</span>Marge du jour et point du coach</h2>
+  <h2><span class="n">5.4</span>La marge du jour</h2>
   <div class="duo">
     <div>
-      <p>Sous les cartes, l'encadré <b>Marge du jour</b> fait le compte : <b>ta cible + l'activité enregistrée − ce que tu as mangé</b>. Il n'utilise aucune estimation de dépense, seulement ce que tu as saisi.</p>
+      <p>Sous tes barres, l'encadré <b>Marge du jour</b> fait le compte : <b>ta cible + l'activité enregistrée − ce que tu as mangé</b>. Il n'utilise aucune estimation de dépense, seulement ce que tu as saisi.</p>
       <p><b>En perte de poids</b>, la couleur dit où tu en es :</p>
       <table>
         <tr><td style="width:36%"><span class="pastille" style="background:#8FD6F5"></span>Bleu clair</td><td>Bien sous ta cible : ton déficit va au-delà du prévu.</td></tr>
@@ -450,78 +465,74 @@ td { padding:5px 7px; border-bottom:1px solid var(--ligne); vertical-align:top; 
       <p>Une journée terminée très basse (sous 1500 kcal, 1200 pour une femme) est signalée en orange « Très bas ce jour-là » : un oubli de saisie, ou trop peu mangé.</p>
       <p><b>En maintien et en prise de masse</b>, ton activité s'ajoute à la cible (elle est à compenser) : « Cible atteinte », « Encore N kcal à manger », « Un peu trop », « Pas assez »…</p>
     </div>
-    <figure><img src="img/18-repas-marge.png"><figcaption>La marge du jour et le bouton « Point du coach ».</figcaption></figure>
+    <figure><img src="img/11-jour-suite.png"><figcaption>La marge du jour, sous les barres.</figcaption></figure>
   </div>
-  <div class="duo gauche">
-    <figure><img src="img/19-point-coach.png"><figcaption>Le point du coach du soir : Kakin s'est couché.</figcaption></figure>
-    <div>
-      <h3>Le point du coach</h3>
-      <p>Après chaque ajout, un message apparaît en bas pendant quelques secondes : ce qu'il te reste, une idée pour la suite, un mot sur tes protéines. Touche-le pour le fermer. <b>Kakin</b>, le petit dorayaki, y joue la situation : pouce levé dans ta cible, sauts et pirouette en l'air pour une excellente journée, en équilibre sur une corde quand c'est tout juste, assis par terre au-delà, en bandeau de sport après une activité ; le soir, il troque sa toque contre un bonnet de nuit et plonge dans son lit. Le message suit les mêmes règles que la marge du jour.</p>
-      <p>Tu l'as manqué ? Le bouton <span class="bouton">💬 Point du coach</span>, sous la marge, le réaffiche pour le jour affiché, recalculé.</p>
-      <h3>La barre « Reste »</h3>
-      <p>Quand tu fais défiler l'onglet Repas vers tes recettes, une barre reste collée en haut : « Reste 1060 kcal · 68 g prot. ». Un toucher te ramène au suivi.</p>
-      <div class="encadre info"><span class="tit">Pourquoi l'activité ne s'ajoute pas à la cible en perte de poids ?</span>En perte de poids, bouger creuse ton déficit : c'est un plus, pas une permission de manger davantage. La marge te montre ce bonus. Les recettes proposées, elles, restent calées sur ta cible de base.</div>
-    </div>
-  </div>
+  <div class="encadre info"><span class="tit">Pourquoi l'activité ne s'ajoute pas à la cible en perte de poids ?</span>En perte de poids, bouger creuse ton déficit : c'est un plus, pas une permission de manger davantage. La marge te montre ce bonus. Les recettes proposées, elles, restent calées sur ta cible de base.</div>
+  <h2><span class="n">5.5</span>La barre du haut, tes pas et ta pesée</h2>
+  <p>Quand tu descends dans l'onglet Jour, une barre reste en haut : « 1 060 kcal restantes · 68 g prot. » (ou ta marge, les jours d'activité). Un toucher te ramène à l'étal. Tout en bas, deux cartes : tes <b>pas et activités</b> du jour (partie 10) et ta dernière <b>pesée</b> (9.6). Touche-les pour les compléter.</p>
 </section>
 
 <!-- ============ 6 ============ -->
 <section class="partie">
   <h1 class="h-partie"><span class="num">6</span>Les recettes</h1>
-  <p class="chapeau">Sous ton suivi, l'onglet Repas liste tes recettes : celles de l'IA, les tiennes et tes favorites, avec ce qu'il te faut et les étapes.</p>
+  <p class="chapeau">Les recettes que ton stock te permet de faire maintenant : celles de l'IA, les tiennes et tes favorites, avec ce qu'il te faut et les étapes.</p>
   <div class="duo">
     <div>
       <h2><span class="n">6.1</span>Trouver une recette</h2>
       <ul>
-        <li><b>Onglets</b> : Petit-déj, Déjeuner, Collation, Dîner, puis <b>Mes recettes</b> (les tiennes), <b>⚠ DLC</b> (des recettes pour finir ce qui arrive à date) et <b>⭐ Favoris</b>.</li>
-        <li><b>Trier</b> : A-Z, kcal, protéines, ou « Prot./100 kcal » pour les plus protéinées à calories égales. La flèche qui apparaît à côté inverse l'ordre.</li>
-        <li><b>Favori</b> : l'étoile ☆ devant le nom. Les favoris restent en tête.</li>
-        <li>Chaque carte donne le temps, les calories, les macros et les fibres. Le symbole ✨ marque une recette proposée par l'IA.</li>
+        <li><b>Par moment</b> : Petit-déj, Déjeuner, Collation, Dîner. Fais glisser la rangée pour <b>Mes recettes</b>, <b>Favoris</b> et <b>À finir vite</b> (ce qui périme dans les 14 jours, avec les recettes qui l'utilisent).</li>
+        <li><b>Trier</b> : A-Z, kcal, protéines, ou « Prot./100 kcal » pour les plus protéinées à calories égales. Les cartes se rangent sous tes yeux ; la flèche inverse l'ordre.</li>
+        <li><b>Favori</b> : l'étoile sur l'assiette.</li>
+        <li>« Cuisiné aujourd'hui » signale ce que tu as déjà fait.</li>
       </ul>
-      <h2><span class="n">6.2</span>Générer des recettes avec l'IA</h2>
-      <p>Le bouton <span class="bouton">✨ Générer des recettes selon mon stock</span>, au-dessus des onglets, demande à l'IA des recettes faites <b>uniquement avec ton inventaire</b>, adaptées à ton objectif (portions, protéines), à ton régime, tes allergies, ton équipement et ton temps de cuisine.</p>
-      <p>L'appli en demande juste assez pour avoir environ 4 recettes faisables par repas. Elle écarte les recettes incohérentes (un ingrédient absent de ton stock, une omelette sans œufs…). <span class="bouton">🗑 Effacer les recettes IA</span> les retire après confirmation, sauf tes favorites ; l'appli propose alors de passer celles-ci dans <b>Mes recettes</b> (6.5), où elles restent modifiables. Générer de nouvelles recettes remplace aussi les recettes IA qui ne sont pas en favori : l'appli te le demande avant ; mets en favori ⭐ celles que tu veux garder.</p>
+      <h2><span class="n">6.2</span>Inventer des recettes avec l'IA</h2>
+      <p><span class="bouton">Inventer des recettes avec mon stock</span>, sous la liste, demande à l'IA des recettes faites <b>uniquement avec ce que tu as</b>, adaptées à ton objectif (portions, protéines), à ton régime, tes allergies, ton équipement et ton temps de cuisine.</p>
+      <p>L'appli en demande juste assez pour avoir environ 4 recettes faisables par repas. Elle écarte les recettes incohérentes (un ingrédient absent de ton stock, une omelette sans œufs…). Une nouvelle génération remplace les recettes de l'IA qui ne sont pas en favori : l'appli te le demande avant. <b>Effacer les recettes de l'IA</b> les retire après confirmation ; tes favorites peuvent passer dans <b>Mes recettes</b>, où elles restent modifiables.</p>
     </div>
-    <figure><img src="img/21-recettes-liste.png"><figcaption>Onglets, tri, favoris et recettes de l'IA.</figcaption></figure>
+    <figure><img src="img/21-recettes-liste.png"><figcaption>Les recettes faisables pour le dîner.</figcaption></figure>
   </div>
-  <div class="duo">
-    <div>
-      <h2><span class="n">6.3</span>Lire une recette</h2>
-      <p>Touche une recette pour la déplier :</p>
-      <ul>
-        <li><b>Photo</b> : <span class="bouton">📷 Ajouter une photo</span> pour mettre la tienne ; sinon une illustration est dessinée automatiquement.</li>
-        <li><b>Ce qu'il faut</b> : chaque ingrédient avec sa quantité, <b>à la couleur de son rangement</b> (légende à droite) : <span class="puce-txt" style="background:#DCEBF3;color:#22648A">Frigo</span> <span class="puce-txt" style="background:#E3E6FB;color:#4450B5">Congélateur</span> <span class="puce-txt" style="background:#FBEBD2;color:#94600F">Placards</span> <span class="puce-txt" style="background:#DFF0DF;color:#2E6E33">Épices</span>.</li>
-        <li><span class="puce-txt" style="background:#FADCD8;color:#B03A2E">⚠ en rouge</span> : il t'en manque (ou pas assez). <span class="puce-txt" style="background:#FBEBD2;color:#94600F">🔄 en orange</span> : un ingrédient au choix, à préciser au moment de cuisiner.</li>
-        <li><b>Étapes</b> : les ingrédients y sont surlignés de la même couleur, avec leur nom exact dans ton inventaire.</li>
-        <li><b>Dessert</b> : ajoute un dessert de ton stock (marque un article avec 🍰 dans sa fiche pour qu'il apparaisse ici) ou « Autre… ».</li>
-      </ul>
-      <div class="encadre astuce"><span class="tit">Les couleurs t'évitent des allers-retours</span>Un coup d'œil suffit pour savoir s'il faut ouvrir le frigo, le congélateur ou les placards. Si un ingrédient n'a pas la couleur attendue, c'est qu'il est rangé dans une autre catégorie de ton inventaire.</div>
-    </div>
-    <figure><img src="img/22-recette-ouverte.png"><figcaption>Une recette dépliée : ingrédients et étapes à la couleur de leur rangement.</figcaption></figure>
+  <h2><span class="n">6.3</span>Lire une recette</h2>
+  <div class="paire">
+    <figure><img src="img/22-recette-ouverte.png"><figcaption>Touche une carte : la recette s'ouvre en plein écran.</figcaption></figure>
+    <figure><img src="img/23-recette-etapes.png"><figcaption>Les étapes, aux couleurs du rangement.</figcaption></figure>
   </div>
+  <ul>
+    <li><b>En haut</b> : la flèche referme, l'appareil photo met la tienne à la place du dessin, l'étoile en fait une favorite.</li>
+    <li><b>Ce qu'il faut</b> : chaque ingrédient, sa quantité et <b>ce qu'il t'en reste</b>, à la couleur de son rangement : <span class="puce-txt" style="background:#DCEBF3;color:#22648A">Frigo</span> <span class="puce-txt" style="background:#E3E6FB;color:#4450B5">Congélateur</span> <span class="puce-txt" style="background:#FBEBD2;color:#94600F">Placards</span> <span class="puce-txt" style="background:#DFF0DF;color:#2E6E33">Épices</span>. En <span class="puce-txt" style="background:#FADCD8;color:#B03A2E">rouge</span>, il t'en manque. « Au choix » : tu préciseras l'ingrédient au moment de cuisiner.</li>
+    <li><b>En cuisine</b> : les ingrédients sont surlignés de la même couleur, avec leur nom exact dans ton stock.</li>
+    <li><b>Un dessert avec ?</b> : ajoute un dessert de ton stock (coche « Proposer comme dessert » dans la fiche d'un article pour qu'il apparaisse ici) ou « Autre… ».</li>
+  </ul>
+  <div class="encadre astuce"><span class="tit">Les couleurs t'évitent des allers-retours</span>Un coup d'œil suffit pour savoir s'il faut ouvrir le frigo, le congélateur ou les placards. Si un ingrédient n'a pas la couleur attendue, c'est qu'il est rangé ailleurs dans ton stock.</div>
   <div class="duo">
     <div>
       <h2><span class="n">6.4</span>Cuisiner une recette</h2>
-      <p>Sous la recette, choisis :</p>
+      <p>En bas de la recette :</p>
       <ul>
-        <li><span class="bouton">1 portion</span> : tu manges la recette maintenant ;</li>
-        <li><span class="bouton">Préparer pour 2</span> : deux portions, la deuxième est mise sur <b>demain</b>, au même moment ;</li>
-        <li>en prise de masse, une proposition <span class="bouton">💪 Portion prise de masse ×1,4</span> peut apparaître pour un plat trop petit pour ta cible (jamais imposée).</li>
+        <li><span class="bouton">C'est cuisiné, 572 kcal</span> : tu manges la recette maintenant ;</li>
+        <li><span class="bouton">Pour 2</span> : deux portions, la deuxième est mise sur <b>demain</b>, au même moment ;</li>
+        <li>en prise de masse, une <span class="bouton">Portion prise de masse ×1,4</span> peut être proposée pour un plat trop petit pour ta cible (jamais imposée).</li>
       </ul>
-      <p>La fenêtre de confirmation montre le <b>moment</b> (modifiable) et chaque ingrédient avec sa quantité : ajuste si tu as utilisé autre chose. <span class="bouton">+ Ajouter</span> sous « Ingrédients en plus ? » ajoute un extra (fromage, sauce…). Le total se met à jour. <span class="bouton">✓ Confirmer la cuisson</span> enregistre le repas et retire les ingrédients de ton stock.</p>
-      <p>Il te manque un ingrédient ? <span class="bouton">🔁 Remplacer &amp; cuisiner</span> ouvre la même fenêtre avec les manquants à 0 : ajoute ton substitut avec « + Ajouter ». La recette d'origine n'est pas modifiée.</p>
-      <p><span class="bouton">👨‍🍳 Mode cuisine</span> affiche les étapes en grand, à cocher d'un toucher, et garde l'écran allumé. Sur une recette de l'IA, <span class="bouton">📌 Garder dans Mes recettes</span> la met à l'abri d'une nouvelle génération.</p>
-      <p>Après la cuisson, la recette indique « Cuisiné aujourd'hui » avec un bouton <span class="bouton">Recuisiner</span>. Si la recette utilisait des épices, l'appli te demande si elles sont encore en stock.</p>
+      <p>La fenêtre de confirmation montre le <b>moment</b> et chaque ingrédient avec sa quantité : ajuste si tu as utilisé autre chose. <span class="bouton">+ Ajouter</span> ajoute un extra (fromage, sauce…). <span class="bouton">Confirmer la cuisson</span> enregistre le repas et retire les ingrédients de ton stock.</p>
+      <p>Il te manque un ingrédient ? <span class="bouton">Cuisiner en remplaçant</span> ouvre la même fenêtre avec les manquants à 0 : ajoute ton substitut. La recette d'origine n'est pas modifiée. Si la recette utilisait des épices, l'appli te demande ensuite si elles sont encore en stock.</p>
     </div>
     <figure><img src="img/24-confirmation-cuisson.png"><figcaption>Confirmation de cuisson : moment, quantités, extras.</figcaption></figure>
+  </div>
+  <div class="duo gauche">
+    <figure><img src="img/23b-mode-cuisine.png"><figcaption>Le mode cuisine : grandes étapes à cocher.</figcaption></figure>
+    <div>
+      <h3>Le mode cuisine</h3>
+      <p><b>Mode cuisine</b>, à côté de « En cuisine », affiche les étapes en grand, à cocher d'un toucher, et garde l'écran allumé. Rien n'est compté ni retiré du stock : c'est « C'est cuisiné » qui enregistre le repas.</p>
+      <h3>Garder une recette de l'IA</h3>
+      <p><span class="bouton">Garder dans Mes recettes</span>, au bas d'une recette de l'IA, la met à l'abri d'une nouvelle génération et te permet de la modifier.</p>
+    </div>
   </div>
   <div class="duo">
     <div>
       <h2><span class="n">6.5</span>Créer tes propres recettes</h2>
-      <p>Dans l'onglet <b>Mes recettes</b>, crée une recette : nom, temps, types de repas, ingrédients de ton inventaire (avec quantités), étapes (une par ligne). Les macros se calculent toutes seules.</p>
+      <p><span class="bouton">Écrire la mienne</span>, sous la liste des recettes : nom, temps, types de repas, ingrédients de ton stock (avec quantités), étapes (une par ligne). Les macros se calculent toutes seules.</p>
       <p>Pour qu'un ingrédient soit surligné dans les étapes, écris-le <b>entre crochets</b> : « Cuire le [riz] 12 min ». Le plus simple : touche un ingrédient dans la liste au-dessus des étapes, il s'insère au curseur avec ses crochets. Tout ce qui n'est pas entre crochets reste ton texte, tel quel.</p>
-      <p>Le symbole 🔄 sur un ingrédient le rend « au choix » : tu choisiras le vrai ingrédient au moment de cuisiner (par exemple n'importe quelles pâtes).</p>
-      <div class="encadre astuce"><span class="tit">Depuis un repas</span>Un repas que tu refais souvent ? Ouvre-le (touche son nom dans le suivi), puis <span class="bouton">👨‍🍳 Enregistrer comme recette perso</span>.</div>
+      <p>Le bouton aux deux flèches rend un ingrédient « au choix » : tu choisiras le vrai au moment de cuisiner (par exemple n'importe quelles pâtes).</p>
+      <div class="encadre astuce"><span class="tit">Depuis un repas</span>Un repas que tu refais souvent ? Ouvre-le dans Jour, puis <span class="bouton">Enregistrer comme recette perso</span>.</div>
     </div>
     <figure><img src="img/25-recette-perso.png"><figcaption>L'éditeur de recette : ingrédients, et étapes avec crochets.</figcaption></figure>
   </div>
@@ -529,75 +540,75 @@ td { padding:5px 7px; border-bottom:1px solid var(--ligne); vertical-align:top; 
 
 <!-- ============ 7 ============ -->
 <section class="partie">
-  <h1 class="h-partie"><span class="num">7</span>L'inventaire</h1>
+  <h1 class="h-partie"><span class="num">7</span>Stock : à la maison</h1>
   <p class="chapeau">Ce que tu as chez toi. Plus il est à jour, plus les recettes et les déductions automatiques sont justes.</p>
   <div class="duo">
     <div>
       <h2><span class="n">7.1</span>Vue d'ensemble</h2>
       <p>De haut en bas :</p>
       <ul>
-        <li><b>Trier par DLC</b> : un interrupteur pour voir tout ton stock trié par date limite (7.7).</li>
-        <li><b>Rechercher</b> dans tout l'inventaire, et <span class="bouton">✏️ Modifier</span> pour passer en mode édition (7.3).</li>
-        <li><b>Points à corriger</b> : un bandeau si le diagnostic a repéré des fiches à vérifier (7.9).</li>
+        <li><b>À la maison / À acheter</b> : ton stock, ou ta liste de courses (partie 8).</li>
+        <li><b>À ranger</b> : ce que tu as acheté, à mettre dans ton stock (7.8).</li>
+        <li><b>Chercher</b> dans tout le stock, et <span class="bouton">Modifier</span> pour l'édition rapide (7.3).</li>
+        <li><b>Trier par date limite</b> : tout ton stock, du plus pressé au moins pressé (7.7).</li>
+        <li><span class="bouton">+ Ajouter un article</span> (7.5).</li>
+        <li><b>Points à corriger</b> : si le diagnostic a repéré des fiches à vérifier (7.9).</li>
+        <li><b>À finir vite</b> : les 5 dates limites les plus proches (14 jours ou moins, ou dépassées), tous rangements confondus.</li>
         <li><b>Plats maison</b> : tes plats cuisinés en plusieurs parts (7.6).</li>
-        <li><b>⏳ À consommer vite</b> : les 5 dates limites les plus proches (14 jours ou moins, ou dépassées), toutes catégories. « Tout voir par date » ouvre le tri par DLC.</li>
-        <li><b>À ranger</b> : ce que tu as acheté, à mettre dans l'inventaire (7.8).</li>
-        <li>Puis les <b>onglets</b> Frigo, Congél., Placards, Épices.</li>
+        <li>Puis les <b>rangements</b> : Frigo, Congél., Placards, Épices.</li>
       </ul>
     </div>
-    <figure><img src="img/26-inventaire-haut.png"><figcaption>Le haut de l'inventaire.</figcaption></figure>
+    <figure><img src="img/26-stock-haut.png"><figcaption>Le haut du Stock.</figcaption></figure>
   </div>
   <div class="duo">
     <div>
-      <h2><span class="n">7.2</span>Les onglets</h2>
-      <p>Une catégorie à la fois : touche un onglet pour l'ouvrir ; l'appli se souvient du dernier utilisé. Sous chaque icône, le nombre d'articles en stock. Une <b>pastille rouge</b> signale les articles à surveiller (date à moins de 7 jours ou dépassée, produit périssable marqué). La barre d'onglets reste collée en haut quand tu fais défiler.</p>
-      <p>Chaque ligne donne le nom, la quantité (« 0,8 × 500 g » pour un paquet entamé) et la date limite quand elle approche (14 jours ou moins). Un ⏱ et un nom en rouge ou orange signalent ce qui presse. Touche un nom pour ouvrir sa <b>fiche</b> (7.4). Les articles à 0 sont masqués.</p>
-      <div class="encadre info"><span class="tit">Les couleurs des onglets</span>Frigo en bleu, Congélateur en bleu-violet, Placards en doré, Épices en vert. Ce sont les mêmes couleurs que dans les recettes.</div>
+      <h2><span class="n">7.2</span>Les rangements</h2>
+      <p>Un rangement à la fois : touche-le pour l'ouvrir ; l'appli se souvient du dernier. Le chiffre donne le nombre d'articles en stock, la <b>pastille rouge</b> ceux à surveiller (date à moins de 7 jours ou dépassée, produit périssable marqué). La rangée reste collée en haut quand tu défiles.</p>
+      <p>Chaque ligne donne le nom, la quantité (« 1900 g · 19 × 100 g »), une <b>barre de niveau</b> (ce qu'il reste par rapport à ton dernier achat) et la date limite quand elle approche. Touche une ligne pour ouvrir sa <b>fiche</b> (7.4). Les articles à 0 sont masqués.</p>
+      <div class="encadre info"><span class="tit">Les couleurs des rangements</span>Frigo en bleu, Congélateur en bleu-violet, Placards en doré, Épices en vert. Ce sont les mêmes couleurs que dans les recettes.</div>
     </div>
-    <figure><img src="img/27-inventaire-liste.png"><figcaption>L'onglet Frigo : quantités et dates qui approchent.</figcaption></figure>
+    <figure><img src="img/27-stock-liste.png"><figcaption>Le Frigo : quantités, niveaux et dates qui approchent.</figcaption></figure>
   </div>
   <div class="duo">
     <div>
       <h2><span class="n">7.3</span>Le mode Modifier</h2>
-      <p><span class="bouton">✏️ Modifier</span> passe tout l'inventaire en édition rapide, une ligne par article :</p>
+      <p><span class="bouton">Modifier</span> passe tout le stock en édition rapide, une ligne par article :</p>
       <ul>
         <li><b>∞</b> : « présent » sans quantité (sel, huile, épices…).</li>
         <li><b>Quantité</b> : tape la nouvelle valeur ; <span class="bouton">−1</span> / <span class="bouton">+1</span> retirent ou ajoutent un paquet entier.</li>
-        <li><b>Date</b> : la pastille (jj/mm) ouvre une petite fenêtre ; rien n'est enregistré avant <span class="bouton">OK</span>. <span class="bouton">Enlever</span> supprime la date.</li>
-        <li><span class="bouton">✕</span> supprime l'article (récupérable 24 h dans « Récemment supprimés »).</li>
-        <li><b>Épuisés</b> : les articles à 0 passent en bas de leur catégorie, grisés ; ils remontent dès que tu leur remets une quantité.</li>
-        <li><span class="bouton">+ Ajouter un article</span> en haut (7.5).</li>
+        <li><b>Date</b> : le calendrier ou la date (jj/mm) ouvre une petite fenêtre ; rien n'est enregistré avant <span class="bouton">OK</span>.</li>
+        <li><b>La croix</b> retire l'article. « Annuler » le fait revenir tout de suite ; sinon il reste récupérable 24 h dans « Récemment supprimés ».</li>
+        <li><b>Épuisés</b> : les articles à 0 passent en bas, grisés ; ils remontent dès que tu leur remets une quantité.</li>
       </ul>
-      <p>Touche <span class="bouton">✓ Terminer</span> pour revenir à la vue normale.</p>
+      <p>Touche <span class="bouton">Terminé</span> pour revenir à la vue normale.</p>
     </div>
-    <figure><img src="img/28-inventaire-modifier.png"><figcaption>Le mode Modifier.</figcaption></figure>
+    <figure><img src="img/28-stock-modifier.png"><figcaption>Le mode Modifier.</figcaption></figure>
   </div>
-  <div class="duo">
-    <div>
-      <h2><span class="n">7.4</span>La fiche d'un article</h2>
-      <p>Touche le nom d'un article pour tout régler :</p>
-      <ul>
-        <li><b>Nom</b> et <b>date limite</b> (« Effacer » pour l'enlever) ;</li>
-        <li><b>Unité</b> (g, ml, pièces, pots…) et <b>poids d'une unité</b> pour les articles à la pièce (un œuf = 55 g) ;</li>
-        <li><b>Proposer comme dessert</b> 🍰 : il apparaîtra dans les desserts des recettes ;</li>
-        <li><b>Déplacer vers</b> une autre catégorie ;</li>
-        <li><b>Valeurs nutritionnelles</b> pour 100 g/ml ou par pièce, fibres comprises. <span class="bouton">✎ Manuel</span> pour les taper, <span class="bouton">✨ Auto</span> pour les faire estimer par l'IA, ou <b>scanner le code-barres</b> du produit.</li>
-      </ul>
-      <p>Pour un produit très transformé (classement NOVA 4 d'OpenFoodFacts), une petite usine orange s'affiche, avec une explication sans jugement.</p>
-    </div>
-    <figure><img src="img/29-fiche-article.png"><figcaption>La fiche d'un article.</figcaption></figure>
+  <h2><span class="n">7.4</span>La fiche d'un article</h2>
+  <div class="paire">
+    <figure><img src="img/29-fiche-article.png"><figcaption>La fiche : l'essentiel d'un coup d'œil.</figcaption></figure>
+    <figure><img src="img/29b-fiche-modifier.png"><figcaption>« Modifier la fiche » : tout se règle ici.</figcaption></figure>
   </div>
+  <p>La fiche montre ce qu'il te reste, la date limite, les valeurs (calories, protéines, glucides, lipides, fibres, chacune dans sa couleur) et les recettes qui utilisent l'article. Tu peux le mettre sur ta liste de courses ou le supprimer. <span class="bouton">Modifier la fiche</span> ouvre le reste :</p>
+  <ul>
+    <li><b>Nom</b> et <b>date limite</b> (« Effacer » pour l'enlever) ;</li>
+    <li><b>Unité</b> (g, ml, pièces, pots…) et <b>poids d'une unité</b> pour un article qui se compte (un œuf = 55 g) : c'est ce poids qui permet de le noter aussi en grammes ;</li>
+    <li><b>Proposer comme dessert</b> : il apparaîtra dans les desserts des recettes ;</li>
+    <li><b>Déplacer vers</b> un autre rangement ;</li>
+    <li><b>Valeurs nutritionnelles</b> pour 100 g/ml ou par pièce, fibres comprises : à la main, par l'IA, ou en scannant le code-barres du produit.</li>
+  </ul>
+  <p class="petit">Pour un produit très transformé (classement NOVA 4 d'OpenFoodFacts), une petite usine orange s'affiche, avec une explication sans jugement.</p>
   <div class="duo">
     <div>
       <h2><span class="n">7.5</span>Ajouter un article</h2>
-      <p>En mode Modifier, <span class="bouton">+ Ajouter un article</span> ouvre le formulaire :</p>
+      <p><span class="bouton">+ Ajouter un article</span>, en haut du Stock, ouvre le formulaire :</p>
       <ol class="etapes">
-        <li><span class="bouton">📷 Scanner un code-barres</span> remplit tout seul le nom, l'emballage et les valeurs nutritionnelles. Sinon, tape le <b>nom</b>.</li>
+        <li><span class="bouton">Scanner un code-barres</span> remplit tout seul le nom, l'emballage et les valeurs nutritionnelles. Sinon, tape le <b>nom</b>.</li>
         <li><b>Emballage</b> (paquet, boîte…) : coche-le pour indiquer la taille d'un paquet ; les −1/+1 du mode Modifier compteront en paquets.</li>
         <li><b>Quantité</b> et <b>unité</b>. Laisse vide pour « présent », ou coche « stock illimité ».</li>
-        <li><b>Date limite</b> (facultative), puis la <b>catégorie</b>.</li>
-        <li><b>Macros</b> : manuelles, ou <span class="bouton">❄ Chercher les macros</span> pour les faire trouver.</li>
-        <li><span class="bouton">✓ Ajouter</span>.</li>
+        <li><b>Date limite</b> (facultative), puis le <b>rangement</b>.</li>
+        <li><b>Macros</b> : à la main, ou <span class="bouton">Chercher les macros</span> pour les faire trouver par l'IA.</li>
+        <li><span class="bouton">Ajouter</span>.</li>
       </ol>
       <div class="encadre info"><span class="tit">Déjà en stock ?</span>Si un article du même nom existe déjà, l'appli propose de le <b>recharger</b> (ajouter la quantité) plutôt que de créer un doublon. La date limite la plus proche est gardée.</div>
     </div>
@@ -606,32 +617,32 @@ td { padding:5px 7px; border-bottom:1px solid var(--ligne); vertical-align:top; 
   <div class="duo">
     <div>
       <h2><span class="n">7.6</span>Les plats maison</h2>
-      <p>Pour un plat que tu ne manges pas en une fois (gâteau, lasagnes, chili, meal prep) : <span class="bouton">+ Préparer un plat</span> dans la carte « Plats maison » (ou dans le menu +).</p>
+      <p>Pour un plat que tu ne manges pas en une fois (gâteau, lasagnes, chili, meal prep) : <span class="bouton">Préparer un plat</span>, à côté de « Plats maison » (ou « Plat maison » dans le volet +).</p>
       <ol class="etapes">
-        <li>Indique les ingrédients de ton inventaire, avec leur quantité : ils sont <b>retirés du stock</b>. Un ingrédient que tu n'as pas en stock s'ajoute à part (macros à la main ou par l'IA).</li>
+        <li>Indique les ingrédients de ton stock, avec leur quantité : ils sont <b>retirés du stock</b>. Un ingrédient que tu n'as pas en stock s'ajoute à part (macros à la main ou par l'IA).</li>
         <li>Choisis en combien de <b>parts</b> tu le découpes. Pas besoin de peser : le poids d'une part est estimé par la somme des ingrédients.</li>
         <li>Choisis le rangement (Frigo ou Congélateur) et la date limite.</li>
       </ol>
-      <p>Le plat entier rejoint ton inventaire ; il ne compte pas dans ta journée tant que tu n'en manges pas. Pour en manger : <b>+ › Mon inventaire</b>, en parts ou en grammes. Fini, il disparaît tout seul ; il n'est jamais ajouté aux courses.</p>
-      <p><span class="bouton">✎</span> <b>modifie</b> le plat : ton stock suit l'écart et les parts déjà mangées restent comptées. <span class="bouton">✕</span> le <b>supprime</b>, en proposant de remettre en stock les ingrédients des parts restantes.</p>
+      <p>Le plat entier rejoint ton stock ; il ne compte pas dans ta journée tant que tu n'en manges pas. Pour en manger : <b>+ › Mon stock</b>, en parts ou en grammes. Fini, il disparaît tout seul ; il n'est jamais ajouté aux courses.</p>
+      <p>Le crayon <b>modifie</b> le plat : ton stock suit l'écart et les parts déjà mangées restent comptées. La croix rouge le <b>supprime</b>, en proposant de remettre en stock les ingrédients des parts restantes.</p>
     </div>
     <figure><img src="img/31-plat-maison.png"><figcaption>Préparer un plat : le mode d'emploi est dans la fenêtre.</figcaption></figure>
   </div>
   <div class="duo">
     <div>
       <h2><span class="n">7.7</span>Trier par date limite</h2>
-      <p>L'interrupteur <b>Trier par DLC</b> affiche tout ton stock, toutes catégories, de la date la plus proche à la plus lointaine. Chaque ligne indique sa catégorie et le nombre de jours restants. Le signe « ~ » marque une date <b>estimée</b> pour un produit frais sans date (fruits, légumes).</p>
+      <p>L'interrupteur <b>Trier par date limite</b> affiche tout ton stock, tous rangements confondus, de la date la plus proche à la plus lointaine. Chaque ligne indique son rangement et le nombre de jours restants. Le signe « ~ » marque une date <b>estimée</b> pour un produit frais sans date (fruits, légumes).</p>
       <div class="encadre info"><span class="tit">Œufs, yaourts, fromage blanc</span>Ils se gardent en général environ deux semaines après la date du carton : l'appli leur accorde 14 jours de marge dans ses alertes.</div>
       <h2><span class="n">7.8</span>Ranger après les courses</h2>
-      <p>Quand tu valides tes courses (partie 8), les articles achetés arrivent dans <b>À ranger</b>. Touche <span class="bouton">→</span> à côté d'un article :</p>
+      <p>Quand tu valides tes courses (partie 8), les articles achetés arrivent dans <b>À ranger</b>, en haut du Stock. Touche <span class="bouton">Ranger</span> à côté d'un article :</p>
       <ul>
-        <li>s'il existe déjà dans ton inventaire, une petite fenêtre demande juste la <b>quantité achetée</b> (et la date) ;</li>
+        <li>s'il existe déjà dans ton stock, une petite fenêtre demande juste la <b>quantité achetée</b> (et la date) ;</li>
         <li>si un nom proche existe, l'appli te le propose ;</li>
         <li>sinon, le formulaire complet s'ouvre.</li>
       </ul>
-      <p><span class="bouton">✕</span> retire un article de la liste sans le ranger.</p>
+      <p>La croix retire un article de la liste sans le ranger.</p>
       <h2><span class="n">7.9</span>Les points à corriger</h2>
-      <p>Le bandeau « ⚠ N points à corriger » ouvre le diagnostic : doublons à fusionner, dates dépassées, unités ou valeurs nutritionnelles qui semblent fausses, article épuisé qui ressemble à un article plein… Touche une ligne pour ouvrir la fiche concernée et corriger.</p>
+      <p>Le bandeau « N points à corriger dans ton inventaire » ouvre le diagnostic : doublons à fusionner, dates dépassées, unités ou valeurs nutritionnelles qui semblent fausses, article épuisé qui ressemble à un article plein… Touche une ligne pour ouvrir la fiche concernée et corriger.</p>
       <p class="petit">Un article épuisé n'est rapproché d'un article en stock que s'ils ont au moins deux mots importants en commun (« Crème fraîche légère » et « Crème fraîche épaisse »), ou si le nom le plus court est tout entier dans l'autre (« Lait » et « Lait sans lactose ») : « Fromage blanc » et « Fromage râpé » ne sont pas rapprochés. Si deux noms le sont à tort, <span class="bouton">Ce sont deux produits</span> masque la paire.</p>
     </div>
     <figure><img src="img/32-tri-dlc.png"><figcaption>Tout le stock trié par date limite.</figcaption></figure>
@@ -640,24 +651,24 @@ td { padding:5px 7px; border-bottom:1px solid var(--ligne); vertical-align:top; 
 
 <!-- ============ 8 ============ -->
 <section class="partie">
-  <h1 class="h-partie"><span class="num">8</span>Les courses</h1>
-  <p class="chapeau">Une liste rangée par rayon, qui se remplit d'après ton stock et alimente ton inventaire quand tu rentres.</p>
+  <h1 class="h-partie"><span class="num">8</span>Stock : à acheter</h1>
+  <p class="chapeau">Une liste rangée par rayon, qui se remplit d'après ton stock et l'alimente quand tu rentres. Onglet Stock, puis « À acheter ».</p>
   <div class="duo">
     <div>
       <h2><span class="n">8.1</span>Remplir la liste</h2>
       <ul>
-        <li><span class="bouton">✨ N articles à racheter d'après ton stock</span> : l'appli propose ce qui est épuisé ou presque fini (il reste un quart ou moins depuis ton dernier achat). Décoche ce que tu ne veux pas ; le ✕ d'une ligne ne te le proposera plus.</li>
-        <li><b>Ajouter un article</b> : tape son nom ; le rayon est deviné (« Auto ») ou choisi dans la liste. Le bouton 📷 scanne un code-barres.</li>
+        <li><b>« N articles à racheter d'après ton stock »</b> : l'appli propose ce qui est épuisé ou presque fini (il reste un quart ou moins depuis ton dernier achat). Ouvre l'encadré et décoche ce que tu ne veux pas ; la croix d'une ligne ne te le proposera plus.</li>
+        <li><b>Ajouter un article</b> : tape son nom ; le rayon est deviné, ou choisi dans la liste « Rayon ». Le bouton à droite scanne un code-barres.</li>
         <li>Pas de doublon : un article déjà sur la liste n'est pas ajouté deux fois.</li>
       </ul>
       <h2><span class="n">8.2</span>Au magasin</h2>
       <ol class="etapes">
         <li>Coche un article quand tu le mets dans ton panier : il reste visible, barré, « dans le panier ».</li>
-        <li>À la caisse, touche <span class="bouton">✓ Valider les courses</span> : les articles cochés passent en « achetés » et arrivent dans <b>À ranger</b> de l'inventaire (7.8).</li>
+        <li>À la caisse, touche <span class="bouton">J'ai acheté N articles</span>, en bas de l'écran : ils passent en « achetés » et arrivent dans <b>À ranger</b> (7.8).</li>
       </ol>
-      <div class="encadre info"><span class="tit">Le petit carré à droite (🧾)</span>Pour un article qui ne va pas dans l'inventaire (éponges, produits ménagers…), coche ce carré : il est compté acheté sans passer par « À ranger ». Les rayons hors alimentation fonctionnent déjà ainsi.</div>
+      <div class="encadre info"><span class="tit">Le petit ticket à droite</span>Pour un article qui ne va pas dans ton stock (éponges, produits ménagers…), touche le ticket : il sera compté acheté sans passer par « À ranger ». Les rayons hors alimentation fonctionnent déjà ainsi. Les trois points ouvrent l'article (nom, rayon, suppression).</div>
       <h2><span class="n">8.3</span>Les achetés</h2>
-      <p><span class="bouton">Afficher les achetés</span> les montre dans leur rayon ; décocher un acheté le remet sur la liste. <span class="bouton">Effacer les achetés</span> fait le ménage. Racheter un article déjà acheté le fait simplement revenir sur la liste.</p>
+      <p><span class="bouton">Afficher les achetés</span>, en bas de la liste, les montre dans leur rayon ; décocher un acheté le remet sur la liste. <span class="bouton">Effacer les achetés</span> fait le ménage. Racheter un article déjà acheté le fait simplement revenir sur la liste.</p>
     </div>
     <figure><img src="img/34-courses.png"><figcaption>La liste par rayon, avec le panier.</figcaption></figure>
   </div>
@@ -669,46 +680,46 @@ td { padding:5px 7px; border-bottom:1px solid var(--ligne); vertical-align:top; 
   <p class="chapeau">Prendre du recul sur ta semaine et voir ton poids évoluer, sans te noyer dans les chiffres.</p>
   <div class="duo">
     <div>
-      <h2><span class="n">9.1</span>La marge de la semaine</h2>
-      <p>Du lundi au dimanche, la somme des marges de tes <b>journées complètes</b> (« +1632 kcal sur 3 jours complets »). La couleur suit les mêmes règles que la marge du jour (5.4). Les 7 barres représentent les jours : aujourd'hui en pointillés, une journée incomplète en gris, les jours à venir vides.</p>
+      <h2><span class="n">9.1</span>Ta semaine</h2>
+      <p>En tête : le nombre de jours dans ta marge, puis la somme des marges de tes <b>journées complètes</b>, du lundi au dimanche. La couleur suit les mêmes règles que la marge du jour (5.4). Les 7 barres montrent ce que tu as mangé chaque jour ; le trait pointillé est ta cible, activité comprise. Aujourd'hui est en doré, une journée incomplète reste estompée. Touche un jour pour l'ouvrir.</p>
       <p>Quand tes pesées le permettent, une ligne ajoute le <b>déficit réel estimé</b> : ce que ton poids dit vraiment de ta dépense.</p>
       <p>Le lundi et le mardi, un <b>bilan de la semaine précédente</b> apparaît en haut ; tu peux le masquer.</p>
-      <h2><span class="n">9.2</span>Le point du coach et le pilotage</h2>
-      <p>« Sur 5 jours, moyenne de 2129 kcal : dans ta cible » : le coach résume tes journées complètes (hors aujourd'hui), tes protéines et tes fibres. Le <b>pilotage</b> affiche tes moyennes de calories et de protéines par jour et l'évolution de ton poids sur 7 jours. Une moyenne en dehors de ta cible passe en orange.</p>
+      <h2><span class="n">9.2</span>Le point du coach et tes moyennes</h2>
+      <p>« Sur 5 jours, moyenne de 2129 kcal : dans ta cible » : le coach résume tes journées complètes (hors aujourd'hui), tes protéines et tes fibres. Dessous, tes moyennes de calories et de protéines par jour et l'évolution de ton poids sur 7 jours. Une moyenne en dehors de ta cible passe en orange.</p>
       <div class="encadre info"><span class="tit">Journée complète ?</span>Une journée passée où tu as noté au moins la moitié de ta cible. Les journées trop incomplètes faussent les moyennes : elles sont mises de côté.</div>
     </div>
-    <figure><img src="img/36-bilan-haut.png"><figcaption>Marge de la semaine, coach et pilotage.</figcaption></figure>
+    <figure><img src="img/36-bilan-haut.png"><figcaption>La semaine, le coach et les moyennes.</figcaption></figure>
+  </div>
+  <h2><span class="n">9.3</span>Ta vraie dépense</h2>
+  <p><b>Dépense réelle estimée</b> : en comparant ce que tu manges et l'évolution de ton poids, l'appli estime ta vraie dépense quotidienne et te propose une <b>cible conseillée</b> (environ un demi-kilo par semaine en perte de poids). Le bouton <span class="bouton">Appliquer</span> la reprend : elle ne fait que baisser, par étapes de 300 kcal au plus, et garde tes protéines et tes lipides.</p>
+  <div class="duo gauche">
+    <figure><img src="img/37-bilan-objectif.png"><figcaption>Kakin marche vers ton objectif.</figcaption></figure>
+    <div>
+      <h2><span class="n">9.4</span>Ton objectif de poids</h2>
+      <p>Kakin avance sur le chemin de ton poids de départ jusqu'au drapeau, ton poids visé. Dessous : la part du chemin parcourue, ta <b>tendance</b> (moyenne sur 7 jours, plus fiable qu'une pesée isolée), ton rythme en kg par semaine et la date estimée d'arrivée. <b>Changer</b> modifie le poids visé.</p>
+      <p>Objectif atteint ? Kakin brandit son trophée, et l'appli te propose de <span class="bouton">Passer en maintien</span> ou de <span class="bouton">Viser un autre poids</span>.</p>
+      <div class="encadre astuce"><span class="tit">Regarde la tendance, pas la pesée du jour</span>Ton poids varie d'un jour à l'autre (eau, sel, repas de la veille). La moyenne sur 7 jours lisse ces variations : c'est elle qui compte pour juger tes progrès.</div>
+    </div>
   </div>
   <div class="duo">
     <div>
-      <h2><span class="n">9.3</span>Dépense et tendance sur 14 jours</h2>
-      <p><b>Dépense réelle estimée</b> : en comparant ce que tu manges et l'évolution de ton poids, l'appli estime ta vraie dépense quotidienne et te propose une <b>cible conseillée</b> (environ un demi-kilo par semaine en perte de poids). Le bouton <span class="bouton">Appliquer</span> la reprend : elle ne fait que baisser, par étapes de 300 kcal au plus, et garde tes protéines et tes lipides.</p>
-      <p><b>Dépense énergétique</b> : tes pas et activités jour par jour ; touche un jour pour compléter un oubli.</p>
-      <p><b>Tendance 14 jours</b> : deux graphiques en barres, calories et protéines, avec ta cible en pointillés. Vert = dans la cible, orange = au-dessus, bleu = en dessous, gris = journée non saisie ou incomplète. Une ligne t'encourage sur ta série de jours avec assez de protéines.</p>
+      <h2><span class="n">9.5</span>Activité, 14 jours et calendrier</h2>
+      <p><b>Activité</b> : tes pas et activités des 7 derniers jours ; touche un jour pour compléter un oubli.</p>
+      <p><b>Tes 14 derniers jours</b> : calories et protéines, avec ta cible en pointillés. Vert = dans la cible, orange = au-dessus, bleu = en dessous, gris = journée non saisie ou incomplète. Une ligne t'encourage sur ta série de jours avec assez de protéines.</p>
+      <p><b>Le calendrier du mois</b> : <span class="pastille" style="background:#8FB84F"></span>vert dans la cible (à 10 % près, activité comprise), <span class="pastille" style="background:#F3924F"></span>orange au-dessus, <span class="pastille" style="background:#6FBFE0"></span>bleu en dessous, en pointillés sous 50 % (journée incomplète). Un point signale les protéines atteintes. Les flèches changent de mois ; touche un jour pour voir son détail et l'ouvrir dans Jour.</p>
     </div>
-    <figure><img src="img/37-bilan-suite.png"><figcaption>Dépense énergétique et tendance sur 14 jours.</figcaption></figure>
-  </div>
-  <div class="duo">
-    <div>
-      <h2><span class="n">9.4</span>Le calendrier du mois</h2>
-      <p>Chaque jour du mois prend la couleur de son bilan : <span class="pastille" style="background:#6FBF73"></span>vert dans la cible (à 10 % près, activité comprise), <span class="pastille" style="background:#E9A13B"></span>orange au-dessus, <span class="pastille" style="background:#5FA8C9"></span>bleu en dessous, en pointillés sous 50 % (journée incomplète). Un point vert signale les protéines atteintes. Les flèches changent de mois ; touche un jour pour voir son détail et l'ouvrir dans le suivi.</p>
-      <h2><span class="n">9.5</span>Ton objectif de poids</h2>
-      <p>La carte <b>Objectif</b> montre ta progression vers ton poids visé, ta <b>tendance</b> (moyenne sur 7 jours, plus fiable qu'une pesée isolée), ton rythme en kg par semaine et la date estimée d'arrivée. « modifier » change le poids visé.</p>
-    </div>
-    <figure><img src="img/40-bilan-calendrier.png"><figcaption>Le calendrier et l'objectif de poids.</figcaption></figure>
+    <figure><img src="img/40-bilan-calendrier.png"><figcaption>Les 14 derniers jours et le calendrier.</figcaption></figure>
   </div>
   <h2><span class="n">9.6</span>Ton poids</h2>
   <div class="paire">
-    <figure><img src="img/38-bilan-poids.png"><figcaption>Le graphique du poids, période « Tout ».</figcaption></figure>
+    <figure><img src="img/38-pesee.png"><figcaption>La pesée : tape ton poids, ou ajuste de 100 g en 100 g.</figcaption></figure>
     <figure><img src="img/39-bilan-poids-touche.png"><figcaption>Toucher la courbe : la date et le poids de la pesée.</figcaption></figure>
   </div>
   <ul>
-    <li><b>Peser</b> : tape ton poids du matin dans « Poids du jour » et valide, ou passe par <b>+ › Pesée</b>. Une seule pesée par jour : la nouvelle remplace l'ancienne.</li>
-    <li><b>En haut</b> : ta dernière pesée et les écarts sur la dernière pesée, 7 jours et 30 jours.</li>
-    <li><b>Le graphique</b> : tes pesées (points) et la moyenne sur 7 jours (ligne verte). Choisis la période : <span class="bouton">7 j</span> <span class="bouton">1 mois</span> <span class="bouton">3 mois</span> <span class="bouton">Tout</span> (l'appli se souvient de ton choix). <b>Touche la courbe</b> pour afficher la date et le poids de la pesée la plus proche ; touche ailleurs pour fermer.</li>
-    <li><b>L'historique</b> : toutes tes pesées ; la corbeille en supprime une.</li>
+    <li><b>Me peser</b> (ou <b>+ › Pesée</b>) : le matin, à jeun. L'écart avec la dernière pesée s'affiche avant d'enregistrer. Une seule pesée par jour : la nouvelle remplace l'ancienne.</li>
+    <li><b>Le graphique</b> : tes pesées (points) et la moyenne sur 7 jours (ligne). Choisis la période : <span class="bouton">7 j</span> <span class="bouton">1 mois</span> <span class="bouton">3 mois</span> <span class="bouton">Tout</span>. <b>Touche la courbe</b> pour afficher la date et le poids de la pesée la plus proche.</li>
+    <li><b>Sous le graphique</b> : les écarts sur la dernière pesée, 7 jours et 30 jours, puis l'<b>historique</b> ; la croix retire une pesée (« Annuler » la remet).</li>
   </ul>
-  <div class="encadre astuce"><span class="tit">Regarde la tendance, pas la pesée du jour</span>Ton poids varie d'un jour à l'autre (eau, sel, repas de la veille). La moyenne sur 7 jours lisse ces variations : c'est elle qui compte pour juger tes progrès.</div>
   <div class="duo">
     <div>
       <h2><span class="n">9.7</span>Mensurations et photos de progression</h2>
@@ -726,15 +737,15 @@ td { padding:5px 7px; border-bottom:1px solid var(--ligne); vertical-align:top; 
   <div class="duo">
     <div>
       <h2><span class="n">10.1</span>Saisir ta dépense du jour</h2>
-      <p>Ouvre <b>+ › Pas et activités</b> (ou le bouton de la carte « Ta journée »).</p>
+      <p>Ouvre <b>+ › Activité</b>, ou la carte de tes pas en bas de l'onglet Jour.</p>
       <ol class="etapes">
         <li>Vérifie le <b>jour</b>.</li>
         <li>Tape ton <b>nombre de pas</b> (celui de ton téléphone ou de ta montre).</li>
-        <li>Ajoute une <b>séance de ton programme</b> (10.2) ou une <b>activité</b> : nom et durée (« course, vélo, muscu… »), puis <span class="bouton">✨ Estimer les calories &amp; ajouter</span>. Les activités récentes se remplissent d'un toucher.</li>
-        <li><span class="bouton">✓ Enregistrer</span>.</li>
+        <li>Ajoute une <b>séance de ton programme</b> (10.2) ou une <b>activité</b> : nom et durée (« course, vélo, muscu… »), puis <span class="bouton">Estimer les calories &amp; ajouter</span>. Les activités récentes se remplissent d'un toucher.</li>
+        <li><span class="bouton">Enregistrer</span>.</li>
       </ol>
       <div class="encadre info"><span class="tit">Pourquoi « au-dessus de ta routine » ?</span>Tes pas d'une journée ordinaire (indiqués à l'inscription, 8000 par exemple) sont déjà comptés dans ta cible. Seuls les pas au-delà s'ajoutent à ta dépense, calculés selon ton poids du jour. De même, l'IA estime une activité sans compter ce que ton corps dépense au repos : rien n'est compté deux fois.</div>
-      <p>La dépense s'ajoute à l'anneau (« dépensées »), à ta marge du jour et au Bilan. Si tes pas restent sous ta routine, l'appli le dit simplement : ta journée ordinaire est déjà dans ta cible.</p>
+      <p>La dépense s'ajoute à ta marge du jour et au Bilan. Si tes pas restent sous ta routine, l'appli le dit simplement : ta journée ordinaire est déjà dans ta cible.</p>
     </div>
     <figure><img src="img/42-activite.png"><figcaption>Dépense du jour : pas, séance, activités.</figcaption></figure>
   </div>
@@ -745,9 +756,9 @@ td { padding:5px 7px; border-bottom:1px solid var(--ligne); vertical-align:top; 
       <ul>
         <li>un <b>nom</b> (« Push », « Jambes », « Full body ») ;</li>
         <li>les <b>exercices</b> (facultatif, pour t'en souvenir et aider l'IA) ;</li>
-        <li>la <b>durée</b> et l'<b>intensité</b> (légère, modérée, soutenue ou intense). <span class="bouton">✨ Estimer l'intensité et la durée avec l'IA</span> les propose à partir des exercices.</li>
+        <li>la <b>durée</b> et l'<b>intensité</b> (légère, modérée, soutenue ou intense). <span class="bouton">Estimer l'intensité et la durée avec l'IA</span> les propose à partir des exercices.</li>
       </ul>
-      <p>Ensuite, dans la dépense du jour, choisis la séance dans la liste : sa dépense est calculée pour ton poids. « Modifier » et ✕ gèrent tes séances.</p>
+      <p>Ensuite, dans la dépense du jour, choisis la séance dans la liste : sa dépense est calculée pour ton poids. « Modifier » et la croix gèrent tes séances.</p>
     </div>
     <figure><img src="img/43-programme.png"><figcaption>Mon programme : tes séances habituelles.</figcaption></figure>
   </div>
@@ -755,7 +766,7 @@ td { padding:5px 7px; border-bottom:1px solid var(--ligne); vertical-align:top; 
     <figure><img src="img/43b-activite-coach.png"><figcaption>Après une activité : Kakin en bandeau de sport.</figcaption></figure>
     <div>
       <h3>Après l'enregistrement</h3>
-      <p>Le point du coach résume ta dépense et ce qu'elle change à ta marge du jour. Kakin y enfile son <b>bandeau de sport</b> et, au hasard, soulève une haltère, court, fait des squats à la barre ou saute à la corde. Quelques pas sous ta routine ? Il marche tranquillement sur place.</p>
+      <p>L'appli revient sur Jour : la bulle résume ta dépense et ce qu'elle change à ta marge du jour. Kakin enfile son <b>bandeau de sport</b> et, au hasard, soulève une haltère, court, fait des squats à la barre ou saute à la corde. Quelques pas sous ta routine ? Il marche tranquillement sur place.</p>
     </div>
   </div>
 </section>
@@ -763,20 +774,25 @@ td { padding:5px 7px; border-bottom:1px solid var(--ligne); vertical-align:top; 
 <!-- ============ 11 ============ -->
 <section class="partie">
   <h1 class="h-partie"><span class="num">11</span>Les réglages</h1>
-  <p class="chapeau">La roue dentée ⚙️ en haut à droite : ton profil, tes clés IA, tes sauvegardes, l'aide et ton compte.</p>
+  <p class="chapeau">Ton avatar, en haut à droite : ton profil, l'apparence, tes clés IA, tes sauvegardes, l'aide et ton compte.</p>
   <div class="duo">
     <div>
       <h2><span class="n">11.1</span>Ce que contiennent les réglages</h2>
       <ul>
-        <li><b>Ton profil</b> en résumé et <span class="bouton">✏️ Modifier le profil</span> (11.2).</li>
+        <li><b>Ton profil</b> en résumé et <span class="bouton">Modifier le profil</span> (11.2).</li>
+        <li><b>Apparence</b> : automatique (comme ton téléphone), clair ou sombre. Le choix vaut pour cet appareil.</li>
         <li><b>Clé API Groq</b> et <b>Clé Gemini</b> : enregistrer ou supprimer (1.4). Les clés sont masquées à l'écran.</li>
         <li><b>Sauvegardes automatiques</b> et <b>fichier de sauvegarde</b> (11.3).</li>
-        <li><b>🩺 Un souci ?</b> (11.4), <b>Revoir le tutoriel</b> et <b>📖 Guide d'utilisation (PDF)</b> : ce guide, à jour de la dernière version.</li>
+        <li><b>Un souci ?</b> (11.4), <b>Revoir le tutoriel</b> et <b>Guide d'utilisation (PDF)</b> : ce guide, à jour de la dernière version.</li>
         <li><b>Se déconnecter</b> et <b>Supprimer mon compte</b> (11.5).</li>
         <li>Tout en bas, le numéro de version et le lien <b>Quoi de neuf ?</b></li>
       </ul>
     </div>
-    <figure><img src="img/44-reglages.png"><figcaption>Le haut des réglages : profil et clés IA.</figcaption></figure>
+    <figure><img src="img/44-reglages.png"><figcaption>Le haut des réglages : profil, apparence et clés IA.</figcaption></figure>
+  </div>
+  <div class="duo gauche">
+    <figure><img src="img/62-theme-clair.png"><figcaption>Le même écran en thème clair, à 13 h.</figcaption></figure>
+    <div><h3>Clair ou sombre</h3><p>En automatique, l'appli suit ton téléphone : claire le jour et sombre le soir, si tu l'as réglé ainsi. Tu peux aussi imposer l'un ou l'autre. Le ciel de l'étal, lui, ne dépend que de l'heure.</p></div>
   </div>
   <div class="duo">
     <div>
@@ -784,7 +800,7 @@ td { padding:5px 7px; border-bottom:1px solid var(--ligne); vertical-align:top; 
       <p>Le profil reprend les rubriques de l'inscription : <b>Toi</b>, <b>Objectif</b> (dont le poids visé et tes pas habituels), <b>Alimentation</b> et <b>Cibles</b>. Le texte au-dessus des cibles se met à jour quand tu changes les calories ; <span class="bouton">Recalculer depuis mes infos</span> refait le calcul.</p>
       <h3>Répartition par repas</h3>
       <p>La part de ta cible pour chaque moment, en % : Petit-déj, Déjeuner, Dîner, Collation. Le total doit faire 100 % ; la ligne dessous l'affiche en direct avec les calories de chaque repas (« Total 100 % · soit 528 / 660 / 660 / 352 kcal »). <span class="bouton">Revenir à 24 / 30 / 30 / 16</span> remet les valeurs par défaut.</p>
-      <div class="encadre astuce"><span class="tit">Adapte-la à ta vie</span>Gros déjeuner au travail et dîner léger ? Passe à 20 / 40 / 28 / 12 par exemple. Les cartes de l'onglet Repas suivront.</div>
+      <div class="encadre astuce"><span class="tit">Adapte-la à ta vie</span>Gros déjeuner au travail et dîner léger ? Passe à 20 / 40 / 28 / 12 par exemple. Le rideau et les repas de l'onglet Jour suivront.</div>
       <h3>Connexion</h3>
       <p>Changer de mot de passe (avec confirmation et bouton œil) ou d'adresse e-mail (un compte à simple identifiant peut ainsi passer à une adresse e-mail). Si l'appli répond que le changement d'adresse est bloqué, c'est un réglage de sécurité du serveur : demande à Liam.</p>
       <p><span class="bouton">Enregistrer</span> en bas valide tout.</p>
@@ -797,18 +813,18 @@ td { padding:5px 7px; border-bottom:1px solid var(--ligne); vertical-align:top; 
       <ul>
         <li><b>Sauvegardes automatiques</b> : un instantané par jour, les 14 derniers sont gardés. <span class="bouton">Sauvegarder maintenant</span> en fait un tout de suite.</li>
         <li><span class="bouton">Voir les sauvegardes</span> : la liste, pour restaurer une version. On y trouve aussi les versions <b>mises de côté</b> par l'appli avant de remplacer tes données (par exemple « modifié sur un autre appareil », voir partie 12).</li>
-        <li><span class="bouton">⬇ Sauvegarde complète (.json)</span> : un fichier avec tout (repas, inventaire, recettes, poids), sauf tes clés IA. Sur iPhone, la feuille de partage permet de l'enregistrer dans Fichiers ou de l'envoyer.</li>
+        <li><span class="bouton">Sauvegarde complète (.json)</span> : un fichier avec tout (repas, inventaire, recettes, poids), sauf tes clés IA. Sur iPhone, la feuille de partage permet de l'enregistrer dans Fichiers ou de l'envoyer.</li>
         <li><span class="bouton">Restaurer une sauvegarde</span> : recharge un fichier .json.</li>
         <li><span class="bouton">Poids (.csv)</span> : tes pesées, pour un tableur.</li>
       </ul>
       <div class="encadre attention"><span class="tit">Restaurer remplace tes données actuelles</span>L'appli met d'abord la version actuelle de côté (récupérable dans « Voir les sauvegardes »), mais vérifie bien la date de la sauvegarde avant de confirmer.</div>
       <h2><span class="n">11.4</span>Un souci ?</h2>
-      <p>Quelque chose ne marche pas ? <span class="bouton">📋 Copier le rapport</span> copie un résumé des derniers problèmes rencontrés sur cet appareil (version, type d'appareil, état de la synchro, erreurs récentes). Colle-le dans un message à Liam. Les clés et adresses e-mail sont masquées, et <b>rien n'est envoyé tout seul</b>. <span class="bouton">Effacer</span> vide le journal.</p>
+      <p>Quelque chose ne marche pas ? <span class="bouton">Copier le rapport</span> copie un résumé des derniers problèmes rencontrés sur cet appareil (version, type d'appareil, état de la synchro, erreurs récentes). Colle-le dans un message à Liam. Les clés et adresses e-mail sont masquées, et <b>rien n'est envoyé tout seul</b>. <span class="bouton">Effacer</span> vide le journal.</p>
     </div>
     <figure><img src="img/46-reglages-fin.png"><figcaption>Sauvegardes, fichier, « Un souci ? » et compte.</figcaption></figure>
   </div>
   <h2><span class="n">11.5</span>Se déconnecter, supprimer ton compte</h2>
-  <p><span class="bouton">⏻ Se déconnecter</span> envoie d'abord tes dernières saisies (l'appli te prévient si l'une n'a pas pu partir), puis efface tes données de ce téléphone. Elles restent dans ton compte : reconnecte-toi pour les retrouver.</p>
+  <p><span class="bouton">Se déconnecter</span> envoie d'abord tes dernières saisies (l'appli te prévient si l'une n'a pas pu partir), puis efface tes données de ce téléphone. Elles restent dans ton compte : reconnecte-toi pour les retrouver.</p>
   <div class="encadre attention"><span class="tit">Supprimer mon compte est définitif</span>Le lien sous « Se déconnecter » efface ton compte et toutes tes données enregistrées en ligne. L'appli demande ton mot de passe et te propose de télécharger une sauvegarde avant. Rien ne peut être récupéré ensuite.</div>
   <div class="duo gauche">
     <figure><img src="img/49-quoi-de-neuf.png"><figcaption>« Quoi de neuf dans Dorayaki ? »</figcaption></figure>
@@ -824,10 +840,10 @@ td { padding:5px 7px; border-bottom:1px solid var(--ligne); vertical-align:top; 
   <h1 class="h-partie"><span class="num">12</span>Synchronisation, hors ligne et sécurité</h1>
   <p class="chapeau">Comment tes données circulent entre tes appareils, et ce qui se passe sans réseau.</p>
   <h2><span class="n">12.1</span>Plusieurs appareils</h2>
-  <p>Ton compte est le même sur ton téléphone, ta tablette et ton ordinateur : chaque modification est enregistrée en ligne, et l'autre appareil la récupère quand tu le rouvres. L'indicateur « ☁ sync » confirme que tout est parti.</p>
+  <p>Ton compte est le même sur ton téléphone, ta tablette et ton ordinateur : chaque modification est enregistrée en ligne, et l'autre appareil la récupère quand tu le rouvres. « Synchronisé », en bas de l'onglet Jour, confirme que tout est parti.</p>
   <h2><span class="n">12.2</span>« Modifié sur un autre appareil »</h2>
   <p>Si tu as fait des changements sur deux appareils sans qu'ils se soient synchronisés entre-temps, l'appli ne choisit pas à ta place : elle te demande quelle version garder. La version écartée n'est pas perdue : elle est <b>mise de côté</b> et récupérable dans <b>Réglages › Voir les sauvegardes</b>.</p>
-  <div class="encadre astuce"><span class="tit">Pour l'éviter</span>Avant de changer d'appareil, attends que « ☁ sync » soit vert. En cas de doute, garde la version de l'appareil sur lequel tu viens de saisir.</div>
+  <div class="encadre astuce"><span class="tit">Pour l'éviter</span>Avant de changer d'appareil, attends de lire « Synchronisé » en bas de l'onglet Jour. En cas de doute, garde la version de l'appareil sur lequel tu viens de saisir.</div>
   <h2><span class="n">12.3</span>Sans réseau</h2>
   <ul>
     <li>L'appli s'ouvre et fonctionne <b>hors ligne</b> (une fois installée et ouverte au moins une fois en ligne), même juste après une mise à jour.</li>
@@ -849,29 +865,28 @@ td { padding:5px 7px; border-bottom:1px solid var(--ligne); vertical-align:top; 
   <p class="chapeau">Dorayaki parle beaucoup en couleurs. Voici ce qu'elles veulent dire, écran par écran.</p>
   <table>
     <tr><th style="width:24%">Où</th><th style="width:28%">Couleur</th><th>Signification</th></tr>
-    <tr><td rowspan="5"><b>Bande de la semaine</b> (Repas) et <b>calendrier</b> (Bilan)</td><td><span class="pastille" style="background:#6FBF73"></span>Vert</td><td>Journée dans la cible (± 10 %)</td></tr>
-    <tr><td><span class="pastille" style="background:#E9A13B"></span>Orange</td><td>Au-dessus de la cible</td></tr>
-    <tr><td><span class="pastille" style="background:#5FA8C9"></span>Bleu</td><td>En dessous de la cible</td></tr>
+    <tr><td rowspan="3"><b>Rideau de l'étal</b> et <b>Au menu</b> (Jour)</td><td><span class="pastille" style="background:#358549"></span>Vert</td><td>Dans la part prévue, protéines au rendez-vous</td></tr>
+    <tr><td><span class="pastille" style="background:#B25D30"></span>Cuivre</td><td>Plus de 5 % au-dessus de la part</td></tr>
+    <tr><td><span class="pastille" style="background:#2C3F8C"></span>Indigo / neutre</td><td>En cours, ou protéines un peu courtes</td></tr>
+    <tr><td rowspan="5"><b>Semaine</b> (Jour) et <b>calendrier</b> (Bilan)</td><td><span class="pastille" style="background:#8FB84F"></span>Vert</td><td>Journée dans la cible (± 10 %)</td></tr>
+    <tr><td><span class="pastille" style="background:#F3924F"></span>Orange</td><td>Au-dessus de la cible</td></tr>
+    <tr><td><span class="pastille" style="background:#6FBFE0"></span>Bleu</td><td>En dessous de la cible</td></tr>
     <tr><td><span class="pastille creuse"></span>Creux / pointillés</td><td>Journée incomplète (moins de 50 % noté)</td></tr>
-    <tr><td><span class="pastille" style="background:#E9A13B"></span>Doré</td><td>Aujourd'hui ou demain, au moins un repas</td></tr>
-    <tr><td rowspan="3"><b>Cartes des repas</b> (Repas)</td><td><span class="puce-txt" style="background:#DDF7EA;color:#1F7A4D">Vert clair</span></td><td>Dans la part prévue, protéines au rendez-vous</td></tr>
-    <tr><td><span class="puce-txt" style="background:#F6E0D2;color:#9C4A1C">Orange cuivré</span></td><td>Plus de 5 % au-dessus de la part</td></tr>
-    <tr><td><span class="puce-txt" style="background:#EFEAE4;color:#5E554D">Couleur du moment</span></td><td>Dans la part, protéines un peu courtes</td></tr>
+    <tr><td><span class="pastille" style="background:#F5AE3D"></span>Doré</td><td>Aujourd'hui ou demain, au moins un repas</td></tr>
     <tr><td rowspan="5"><b>Marge du jour et de la semaine</b> (perte de poids)</td><td><span class="pastille" style="background:#8FD6F5"></span>Bleu clair</td><td>Bien sous la cible : déficit au-delà du prévu</td></tr>
     <tr><td><span class="pastille" style="background:#6FBF73"></span>Vert</td><td>Dans la cible, avec de la marge</td></tr>
     <tr><td><span class="pastille" style="background:#B5CC5C"></span>Vert-jaune</td><td>Tout juste dans la cible</td></tr>
     <tr><td><span class="pastille" style="background:#E9A13B"></span>Orange</td><td>Un peu au-dessus, ou journée très basse</td></tr>
     <tr><td><span class="pastille" style="background:#E05C4F"></span>Rouge</td><td>Au-delà de la cible et de l'activité</td></tr>
-    <tr><td rowspan="4"><b>Recettes</b> et <b>inventaire</b></td><td><span class="puce-txt" style="background:#DCEBF3;color:#22648A">Bleu</span></td><td>Frigo</td></tr>
+    <tr><td rowspan="4"><b>Recettes</b> et <b>stock</b></td><td><span class="puce-txt" style="background:#DCEBF3;color:#22648A">Bleu</span></td><td>Frigo</td></tr>
     <tr><td><span class="puce-txt" style="background:#E3E6FB;color:#4450B5">Bleu-violet</span></td><td>Congélateur</td></tr>
     <tr><td><span class="puce-txt" style="background:#FBEBD2;color:#94600F">Doré</span></td><td>Placards</td></tr>
     <tr><td><span class="puce-txt" style="background:#DFF0DF;color:#2E6E33">Vert</span></td><td>Épices</td></tr>
-    <tr><td rowspan="2"><b>Recettes</b> (ingrédients)</td><td><span class="puce-txt" style="background:#FADCD8;color:#B03A2E">Rouge ⚠</span></td><td>Il t'en manque</td></tr>
-    <tr><td><span class="puce-txt" style="background:#FBEBD2;color:#94600F">Orange 🔄</span></td><td>Ingrédient au choix</td></tr>
-    <tr><td rowspan="3"><b>Dates limites</b> (inventaire, « Qu'as-tu utilisé ? »)</td><td><span class="puce-txt" style="background:#FADCD8;color:#B03A2E">DLC 3j ⚠</span></td><td>Moins de 7 jours</td></tr>
-    <tr><td><span class="puce-txt" style="background:#FBEBD2;color:#94600F">DLC 10j</span></td><td>7 à 14 jours</td></tr>
-    <tr><td><span class="puce-txt" style="background:#EFEAE4;color:#5E554D">DLC Expiré</span></td><td>Date dépassée</td></tr>
-    <tr><td><b>Tendance 14 jours</b> (Bilan)</td><td>Vert / orange / bleu / gris</td><td>Dans la cible / au-dessus / en dessous / non saisi ou incomplet</td></tr>
+    <tr><td><b>Recettes</b> (ingrédients)</td><td><span class="puce-txt" style="background:#FADCD8;color:#B03A2E">Rouge</span></td><td>Il t'en manque</td></tr>
+    <tr><td rowspan="3"><b>Dates limites</b> (Stock, « Qu'as-tu utilisé ? »)</td><td><span class="puce-txt" style="background:#FADCD8;color:#B03A2E">3 j</span></td><td>Moins de 7 jours</td></tr>
+    <tr><td><span class="puce-txt" style="background:#FBEBD2;color:#94600F">10 j</span></td><td>7 à 14 jours</td></tr>
+    <tr><td><span class="puce-txt" style="background:#EFEAE4;color:#5E554D">Expiré</span></td><td>Date dépassée</td></tr>
+    <tr><td><b>14 derniers jours</b> (Bilan)</td><td>Vert / orange / bleu / gris</td><td>Dans la cible / au-dessus / en dessous / non saisi ou incomplet</td></tr>
   </table>
 </section>
 
@@ -881,19 +896,19 @@ td { padding:5px 7px; border-bottom:1px solid var(--ligne); vertical-align:top; 
   <p class="chapeau">Les petits blocages les plus courants, et comment s'en sortir.</p>
   <dl class="faq">
     <dt>Je n'ai pas encore de clé IA. Je peux utiliser l'appli ?</dt>
-    <dd>Oui : code-barres, saisie manuelle, composition depuis l'inventaire, recettes perso, courses, pesées et Bilan fonctionnent sans IA. La clé Groq est gratuite et prend deux minutes à créer (1.4).</dd>
+    <dd>Oui : code-barres, saisie à la main, composition depuis ton stock, recettes perso, courses, pesées et Bilan fonctionnent sans IA. La clé Groq est gratuite et prend deux minutes à créer (1.4).</dd>
     <dt>L'analyse IA échoue ou répond « quota ».</dt>
     <dd>Les IA gratuites ont une limite par minute et par jour : attends un peu et réessaie. Gemini Flash-Lite relaie Gemini Flash, et avec les deux clés (Groq et Gemini), l'une relaie l'autre.</dd>
     <dt>Les calories proposées par l'IA me semblent fausses.</dt>
     <dd>Corrige directement sur l'écran de confirmation : chaque ligne du détail et chaque macro sont modifiables. Pour la prochaine fois, précise les quantités dans ta description (4.2).</dd>
     <dt>Je me suis trompé de jour ou de moment.</dt>
-    <dd>Touche le repas dans son suivi pour changer son moment. Pour le jour : copie-le vers le bon jour avec ⧉, puis supprime l'original avec ✕ (le stock est rendu).</dd>
+    <dd>Touche le repas dans l'onglet Jour pour changer son moment. Pour le jour : « Copier » vers le bon jour, puis « Retirer » l'original (le stock est rendu).</dd>
     <dt>J'ai oublié de noter un repas hier.</dt>
-    <dd>Dans l'onglet Repas, touche le jour d'hier dans la bande de la semaine, puis « + Ajouter » sur la carte du bon moment.</dd>
-    <dt>Un ingrédient n'a pas été retiré de mon inventaire.</dt>
-    <dd>Vérifie que « Stock de l'inventaire utilisé ? » était sur Oui et l'article coché. Sinon, corrige la quantité en mode Modifier (7.3).</dd>
-    <dt>Une recette apparaît « non faisable » alors que j'ai l'ingrédient.</dt>
-    <dd>Regarde les pastilles rouges ⚠ dans « Ce qu'il faut » : la quantité en stock est peut-être insuffisante. Sinon, utilise « 🔁 Remplacer &amp; cuisiner » avec ton propre ingrédient.</dd>
+    <dd>Dans l'onglet Jour, touche hier en haut de l'écran, puis le pan vide du rideau (ou « Ajouter » dans « Au menu »).</dd>
+    <dt>Un ingrédient n'a pas été retiré de mon stock.</dt>
+    <dd>Vérifie que « Avec des produits de mon stock » était allumé et l'article coché. Sinon, corrige la quantité en mode Modifier (7.3).</dd>
+    <dt>Une recette dit qu'il me manque un ingrédient que j'ai.</dt>
+    <dd>Regarde les lignes rouges dans « Ce qu'il faut » : la quantité en stock est peut-être insuffisante. Sinon, « Cuisiner en remplaçant » accepte ton propre ingrédient.</dd>
     <dt>« Modifié sur un autre appareil » : que choisir ?</dt>
     <dd>Garde la version de l'appareil où tu viens de saisir. L'autre version est mise de côté et récupérable dans Réglages › Voir les sauvegardes (12.2).</dd>
     <dt>J'ai oublié mon mot de passe.</dt>
@@ -901,11 +916,11 @@ td { padding:5px 7px; border-bottom:1px solid var(--ligne); vertical-align:top; 
     <dt>L'appli ne montre pas les dernières nouveautés.</dt>
     <dd>Touche « Recharger » sur le bandeau « Une nouvelle version de Dorayaki est prête ». Sinon, ferme l'appli et rouvre-la avec du réseau.</dd>
     <dt>Je suis hors ligne : mes saisies sont-elles perdues ?</dt>
-    <dd>Non : elles restent sur le téléphone et partent au retour du réseau (« ☁ sync »).</dd>
+    <dd>Non : elles restent sur le téléphone et partent au retour du réseau.</dd>
     <dt>Mon poids monte alors que je respecte ma cible.</dt>
     <dd>Regarde la tendance (moyenne 7 jours) plutôt que la pesée du jour, et attends deux à trois semaines de pesées : le Bilan estimera ta vraie dépense et pourra te proposer une cible ajustée (9.3).</dd>
     <dt>Comment signaler un bug ?</dt>
-    <dd>Réglages › 🩺 Un souci ? › Copier le rapport, puis colle-le dans un message à Liam avec une phrase sur ce que tu faisais (11.4).</dd>
+    <dd>Réglages › Un souci ? › Copier le rapport, puis colle-le dans un message à Liam avec une phrase sur ce que tu faisais (11.4).</dd>
   </dl>
 </section>
 
@@ -915,30 +930,31 @@ td { padding:5px 7px; border-bottom:1px solid var(--ligne); vertical-align:top; 
   <p class="chapeau">Les mots de l'appli, en une phrase.</p>
   <dl class="glossaire">
     <dt>Activité</dt><dd>Une dépense en plus de ta journée ordinaire : séance, course, vélo… Estimée par l'IA selon ton poids et la durée.</dd>
-    <dt>À consommer vite</dt><dd>Les 5 dates limites les plus proches de ton inventaire (14 jours ou moins).</dd>
-    <dt>À ranger</dt><dd>Les articles achetés aux courses, en attente d'être rangés dans l'inventaire.</dd>
+    <dt>À finir vite</dt><dd>Les dates limites les plus proches de ton stock (14 jours ou moins).</dd>
+    <dt>À ranger</dt><dd>Les articles achetés aux courses, en attente d'être rangés dans ton stock.</dd>
     <dt>Cible</dt><dd>Tes objectifs quotidiens en calories, protéines, glucides et lipides.</dd>
     <dt>Cible conseillée</dt><dd>La cible proposée par le Bilan d'après ta vraie dépense, estimée avec tes pesées.</dd>
     <dt>Collation</dt><dd>Le quatrième moment de la journée : un en-cas, un dessert à part, un shaker.</dd>
     <dt>DLC</dt><dd>Date limite de consommation d'un produit. Les œufs, yaourts et fromage blanc ont 14 jours de marge.</dd>
     <dt>Déficit</dt><dd>En perte de poids, la différence entre ce que tu dépenses et ce que tu manges.</dd>
     <dt>Fibres</dt><dd>Repère fixe de 30 g par jour. « ≥ » signale qu'un aliment du jour n'a pas de valeur connue.</dd>
-    <dt>Inventaire</dt><dd>Tes produits, rangés en Frigo, Congélateur, Placards et Épices.</dd>
+    <dt>Étal</dt><dd>Le haut de l'onglet Jour : un pan de rideau par repas et ce qu'il te reste.</dd>
     <dt>Journée complète</dt><dd>Une journée passée avec au moins la moitié de ta cible notée ; seule à compter dans les moyennes.</dd>
-    <dt>Kakin</dt><dd>Le petit dorayaki de l'appli : il cuisine pendant le chargement et joue la situation dans le point du coach.</dd>
+    <dt>Kakin</dt><dd>Le petit dorayaki de l'appli : il cuisine pendant le chargement, tient l'étal de l'onglet Jour et y joue la situation.</dd>
     <dt>Macros</dt><dd>Protéines, glucides et lipides (et fibres), en grammes.</dd>
     <dt>Marge du jour</dt><dd>Cible + activité enregistrée − ce que tu as mangé.</dd>
     <dt>Marge de la semaine</dt><dd>La somme des marges des journées complètes, du lundi au dimanche.</dd>
     <dt>Moment</dt><dd>Petit déjeuner, déjeuner, dîner ou collation : chaque repas en a un.</dd>
     <dt>Part du repas</dt><dd>La part de ta cible prévue pour un moment (réglable dans le profil).</dd>
     <dt>Plat maison</dt><dd>Un plat cuisiné en une fois, découpé en parts, mangé en plusieurs fois.</dd>
-    <dt>Point du coach</dt><dd>Le message qui fait le point après un ajout, et la carte « Ta journée » de l'Accueil.</dd>
+    <dt>Point du coach</dt><dd>La bulle de Kakin, dans l'onglet Jour ; touche-la pour le détail de ta journée.</dd>
     <dt>Présent (∞)</dt><dd>Un article en stock sans quantité précise (sel, huile, épices).</dd>
     <dt>Routine de pas</dt><dd>Tes pas d'une journée ordinaire, déjà comptés dans ta cible.</dd>
+    <dt>Stock (ou inventaire)</dt><dd>Tes produits, rangés en Frigo, Congélateur, Placards et Épices.</dd>
     <dt>Tendance</dt><dd>La moyenne de ton poids sur 7 jours, plus fiable qu'une pesée isolée.</dd>
   </dl>
   <div class="sep"></div>
-  <p class="petit">Une idée, une question, un bug ? Écris à Liam. Ce guide décrit la version de novembre 2026 ; l'appli évolue souvent, regarde « Quoi de neuf ? » dans les réglages pour les dernières nouveautés.</p>
+  <p class="petit">Une idée, une question, un bug ? Écris à Liam. Ce guide décrit la version de décembre 2026 ; l'appli évolue souvent, regarde « Quoi de neuf ? » dans les réglages pour les dernières nouveautés.</p>
 </section>
 
 </body>
