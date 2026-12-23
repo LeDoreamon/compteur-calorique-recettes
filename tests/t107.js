@@ -22,7 +22,7 @@ t('*** quatre periodes (7 j, 1 mois, 3 mois, Tout), « Tout » par defaut ***',(
   prepa();const h=html();
   eq((h.match(/data-action="poids-periode"/g)||[]).length,4);
   ['7 j','1 mois','3 mois','Tout'].forEach(l=>{if(h.indexOf('>'+l+'</button>')<0)throw new Error(l);});
-  if(!/aria-selected="true" data-action="poids-periode" data-val="tout"/.test(h))throw new Error('Tout pas actif');
+  if(!/aria-selected="true" aria-pressed="true" data-action="poids-periode" data-val="tout"/.test(h))throw new Error('Tout pas actif');
   eq(pts(h).length,61,'toutes les pesees');
 });
 t('*** 7 j = aujourd\'hui et les 6 jours d\'avant ; 1 mois = 30 jours ; 3 mois = 90 jours ***',()=>{
@@ -65,7 +65,7 @@ t('*** le SVG porte les points, l\'etiquette cachee et le toucher ; le defilemen
   if(!/<svg class="graph-poids"[^>]*data-u="kg"[^>]*onclick="toucheGraphPoids\(event,this\)" onmousemove="toucheGraphPoids\(event,this\)"[^>]*touch-action:pan-y/.test(h))throw new Error('svg');
   if(!/<g class="gp-tip" style="display:none;pointer-events:none;">/.test(h))throw new Error('etiquette');
   const p=pts(h);if(!p.every(x=>x.length===4&&typeof x[0]==='number'&&/^\d{4}-\d\d-\d\d$/.test(x[2])))throw new Error('donnees');
-  if(h.indexOf('Touche la courbe pour voir la date et le poids')<0)throw new Error('aide');
+  if(h.indexOf('Touche la courbe pour voir une pesée')<0)throw new Error('aide');
 });
 t('*** toucher la courbe affiche l\'etiquette, un clic ailleurs la ferme ***',()=>{
   const el=()=>({attrs:{},style:{},textContent:'',setAttribute(k,v){this.attrs[k]=v;},getComputedTextLength(){return 80;}});

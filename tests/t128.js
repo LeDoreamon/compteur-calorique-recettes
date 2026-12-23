@@ -86,14 +86,17 @@ t('le bandeau serre legerement la brioche',()=>{
     let n=0;for(let x=0;x<W;x++)if(L[(50-10)*W+x])n++;return n;};
   const a=larg('aucun'),b=larg('bandeau');if(!(b<a))throw new Error('pas pince : '+b+' / '+a);
 });
-t('*** le bandeau du coach montre Kakin ; un message d\'information non ***',()=>{
-  prepa('perte');X("S.dayMeals[S.today]="+jour(800,40)+";showCoachToast(S.today)");
-  if(docEl('coach-toast').innerHTML.indexOf('id="coach-kakin"')<0)throw new Error('pas de Kakin');
-  X("_infoToast('Plat supprimé','x')");if(docEl('coach-toast').innerHTML.indexOf('coach-kakin')>=0)throw new Error('Kakin dans une info');
+t('*** Kakin joue l\'humeur du message sur l\'etal ; un message d\'information ne le derange pas (refonte 12/2026) ***',()=>{
+  const joues=[];sb.__note=(h,v)=>{joues.push(h);};X('var __eh=Etal.humeur;Etal.humeur=__note');
+  try{prepa('perte');X("S.displayDate=S.today;S.dayMeals[S.today]="+jour(800,40)+";showCoachToast(S.today)");
+    eq(joues.pop(),X('_coachDuJour(S.today).humeur'));joues.length=0;
+    X("_infoToast('Plat supprimé','x')");eq(joues.length,0);
+    if(docEl('coach-toast').innerHTML.indexOf('Plat supprimé')<0)throw new Error('info absente');
+  }finally{X('Etal.humeur=__eh');}
 });
 t('*** un message affiche juste apres une fermeture reste visible ***',()=>{
   const fils=[];const vrai=sb.setTimeout;sb.setTimeout=(f,d)=>{if(d===420)fils.push(f);return 1;};   /* seulement le masquage de fin de fermeture */
-  try{prepa('perte');X("S.dayMeals[S.today]="+jour(800,40)+";showCoachToast(S.today);hideCoachToast();showCoachToast(S.today)");
+  try{prepa('perte');X("S.dayMeals[S.today]="+jour(800,40)+";_infoToast('A','b');hideCoachToast();_infoToast('C','d')");
     fils.forEach(f=>{try{f();}catch(e){}});
     if(docEl('coach-toast').style.display==='none')throw new Error('masque par la fermeture precedente');}
   finally{sb.setTimeout=vrai;}

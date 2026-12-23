@@ -25,7 +25,7 @@ t('reponse vide : message d\'erreur, pas de plantage',async()=>{
 t('pas de cle : invitation a la configurer',async()=>{
   const vrai=sb.callAI;sb.callAI=async()=>{throw new Error('NO_KEY');};
   try{X('S.customDesserts={};');await X('analyzeCustomDessert')('r3','x');}finally{sb.callAI=vrai;}
-  if(X('S.customDesserts.r3.error').indexOf('clé API')<0)throw new Error('message');
+  if(X('S.customDesserts.r3.error').indexOf('clé d’IA')<0)throw new Error('message');
 });
 (async()=>{for(const [n,f] of tests){try{await f();pass++;console.log('  ok  '+n);}catch(e){fail++;console.log('  KO  '+n+' : '+e.message);}}
 console.log('---- '+pass+' ok, '+fail+' KO');})();

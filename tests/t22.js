@@ -67,8 +67,8 @@ t('*** le demarrage passe par la session ***',()=>{
 t('le bouton de changement de profil a disparu',()=>{
   if(/backToProfileSelect/.test(src))throw new Error('encore present');
 });
-t('le libelle du profil suit les cibles reelles',()=>{
-  if(!/\$\{_libObjectif\(\)\} · \$\{TARGETS\.kcal\} kcal/.test(src))
+t('le resume du profil (Reglages) suit les cibles reelles',()=>{
+  if(!/TARGETS\.kcal\+' kcal \\u00b7 '\+TARGETS\.prot\+' g prot\./.test(src))
     throw new Error('libelle fige');
 });
 console.log('\n---- '+pass+' ok, '+fail+' KO ----');

@@ -16,7 +16,8 @@ t('*** liens Wikimedia en largeur standard (sinon Wikimedia les limite et l\'ima
 t('*** chaque photo de recette affichee a un repli (onerror) : carte, recette depliee, accueil ***',()=>{
   const brutes=(src.match(/<img src="\$\{_?p[h]?\}"|<img src="'\+p\+'"/g)||[]);
   if(brutes.length)throw new Error(brutes.length+' image(s) de recette sans repli');
-  eq((src.match(/_imgRecette\(/g)||[]).length,4,'appels (definition + 3 affichages)');
+  eq((src.match(/_imgRecette\(/g)||[]).length,3,'appels (definition, cartes et vignettes, plein ecran)');
+  if(!/function _imageRecette\(r\)\{[^\n]*_imgRecette\(/.test(src))throw new Error('cartes');
   if(!/onerror="_imgEchec\(this\)"/.test(X("_imgRecette('https://x/y.jpg','')")))throw new Error('pas de onerror');
 });
 t('*** un lien qui echoue est ecarte : la vignette dessinee prend la place ***',async()=>{

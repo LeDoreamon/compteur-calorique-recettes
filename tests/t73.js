@@ -13,11 +13,10 @@ function prepa(){X(`_loaded=true;S.today='2026-10-03';S.displayDate=S.today;S.we
   S.shop={list:[{id:'a',name:'Lait',rayon:'laitiers',checked:false}],graveyard:[],graveRayons:[]};`);}
 
 console.log('\n=== XXIII. Audit ergonomie (03/10) ===');
-t('*** Bilan : point du coach sans « Moy. 7 j » (dans le pilotage), avec le reste du jour ***',()=>{
+t('*** Bilan : point du coach sans « Moy. 7 j » (dans le pilotage) ni « Reste » (dans Jour) ***',()=>{
   prepa();X("S.dayMeals[S.today]="+repas(800)+";S.dayMeals[shiftDate(S.today,-1)]="+repas(2000)+";");
   const h=X('renderCoachSummary()');
-  if(/Moy\. 7 j/.test(h))throw new Error('moyenne en double');
-  if(h.indexOf('>Reste<')<0)throw new Error('tuile Reste');
+  if(/Moy\. 7 j|>Reste</.test(h))throw new Error('en double');
 });
 t('*** Bilan : la depense reelle n\'apparait plus dans le bloc Depense energetique ***',()=>{
   prepa();X("estimateTDEE=function(){return {ok:true,tdee:2519};}");
@@ -26,13 +25,13 @@ t('*** Bilan : la depense reelle n\'apparait plus dans le bloc Depense energetiq
 });
 t('*** Bilan : pas de moyenne d\'activite sur moins de 3 jours ***',()=>{
   prepa();X("_burnData={};_burnData[S.today]={steps:8000,activities:[]};");
-  if(/Moy\. \d j/.test(X('renderBurnBlock()')))throw new Error('moyenne sur 1 jour');
+  if(/En moyenne/.test(X('renderBurnBlock()')))throw new Error('moyenne sur 1 jour');
   X("['2026-10-01','2026-10-02'].forEach(function(d){_burnData[d]={steps:6000,activities:[]};})");
-  if(!/Moy\. 3 j/.test(X('renderBurnBlock()')))throw new Error('moyenne absente a 3 jours');
+  if(!/En moyenne [\d\s\u202f]+ kcal par jour sur 3 jours/.test(X('renderBurnBlock()')))throw new Error('moyenne absente a 3 jours');
 });
 t('*** Courses : rayon « Auto » par defaut, le rayon est devine (plus de poulet en Articles menagers) ***',()=>{
   prepa();X("S.mainTab='courses'");const h=X('renderCoursesHTML()');
-  if(!/<select id="shop-add-rayon"[^>]*><option value="">Auto<\/option>/.test(h))throw new Error('option auto en tete');
+  if(!/<select id="shop-add-rayon"[^>]*><option value="">Rayon<\/option>/.test(h))throw new Error('option auto en tete');
   docEl('shop-add-name').value='Blanc de poulet';docEl('shop-add-rayon').value='';X('addShopItem()');
   const it=X("S.shop.list.find(function(i){return i.name==='Blanc de poulet'})");
   eq(it.rayon,X("_guessRayon('Blanc de poulet')"),'rayon devine');if(it.rayon==='menager')throw new Error('menager');
@@ -53,18 +52,19 @@ t('*** Courses : 🧾 par article (estompe s\'il va dans « À ranger »), regla
 t('*** Inventaire : plus de badge « À consommer » en double sur une ligne deja rouge ***',()=>{
   prepa();X("S.mainTab='inventory';S.openCat.frigo=1;S.inv.frigo=[{id:'x',name:'Avocats',qty:2,unit:'pcs',urgent:true}]");
   const h=X('renderInvCats()');
-  if(h.indexOf('⚠ À consommer')>=0)throw new Error('badge');if(h.indexOf('⏱')<0||h.indexOf('Avocats')<0)throw new Error('ligne');
+  if(h.indexOf('⚠ À consommer')>=0)throw new Error('badge');if(!/class="k-pil d"[^>]*>à finir<\/span>/.test(h)||h.indexOf('Avocats')<0)throw new Error('ligne');
 });
-t('Inventaire : explication des plats maison derriere ⓘ',()=>{
-  prepa();X('_platsAide=false');let h=X('renderPlatsMaison()');
-  if(h.indexOf('Un gâteau, des lasagnes')>=0)throw new Error('explication affichee');if(h.indexOf('Préparer un plat')<0)throw new Error('bouton');
-  X('_platsAide=true');if(X('renderPlatsMaison()').indexOf('Un gâteau, des lasagnes')<0)throw new Error('ⓘ sans effet');X('_platsAide=false');
+t('Stock : l\'explication des plats maison ne s\'affiche que tant qu\'il n\'y en a pas',()=>{
+  prepa();let h=X('renderPlatsMaison()');
+  if(h.indexOf('Un gâteau, des lasagnes')<0)throw new Error('explication');if(h.indexOf('Préparer un plat')<0)throw new Error('bouton');
+  X("S.inv.frigo=[{id:'pl_x',name:'Chili',qty:2,unit:'parts',macPiece:{kcal:300,prot:20,gluc:20,lip:9},plat:{creeLe:S.today,parts:4,ings:[]}}]");
+  if(X('renderPlatsMaison()').indexOf('Un gâteau, des lasagnes')>=0)throw new Error('encore affichee');
 });
-t('*** pastille « à consommer » : ouvre l\'inventaire sur l\'onglet concerne ***',()=>{
-  prepa();X("S.mainTab='bilan';S.inv.frigo=[{id:'x',name:'Avocats',qty:2,unit:'pcs',urgent:true}];S.inv.placards=[{id:'y',name:'Riz',qty:500,unit:'g'}]");
-  if(!/data-action="voir-urgents"[^>]*>⚠ 1 à consommer<\/button>/.test(src.replace(/\$\{urgTotal\}/,'1')))throw new Error('pastille non cliquable');
-  X("_onActionClick({target:{closest:function(){return {dataset:{action:'voir-urgents',val:''}};}}})");
-  eq(X('S.mainTab'),'inventory');eq(X('S.invTab'),'frigo','onglet du frigo (pas les placards, sans urgence)');
+t('*** pastille rouge sur l\'onglet Stock : somme des pastilles des rangements, rien sinon (refonte 12/2026) ***',()=>{
+  prepa();const b=docEl('bnav-b-inventory');let p=null;b.querySelector=()=>p;b.appendChild=e=>{p=e;e.remove=()=>{p=null;};};
+  X("S.inv.frigo=[{id:'x',name:'Avocats',qty:2,unit:'pcs',urgent:true},{id:'z',name:'Lait',qty:1,unit:'l',dlc:shiftDate(getToday(),2)},{id:'v',name:'Vide',qty:0,unit:'g',urgent:true}];S.inv.placards=[{id:'y',name:'Riz',qty:500,unit:'g'}];_majPastilleStock()");
+  eq(p&&p.textContent,2);
+  X("S.inv.frigo=[];_majPastilleStock()");eq(p,null,'retiree');
 });
 console.log('\n=== XXIV. Nouveautes apres une mise a jour ===');
 t('*** chaque build a ses nouveautes : BUILD_ID = sw.js = premiere entree ***',()=>{

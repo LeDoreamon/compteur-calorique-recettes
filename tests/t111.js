@@ -26,28 +26,28 @@ const pastille=id=>{const m=(ligne(id)||'').match(/<span class="pk-dlc" style="b
 console.log('\n=== LXXXIV. Dates limites dans « Qu\'as-tu utilise ? » ===');
 t('*** moins de 7 jours : pastille rouge « DLC 3j ⚠ », sous le nom ***',()=>{
   prepa();const p=pastille('gno');if(!p)throw new Error(ligne('gno'));
-  eq(p.txt,'DLC 3j ⚠');eq(p.color,'var(--red)');
+  eq(p.txt,'3\u00a0j');eq(p.color,'var(--red)');
   if(!/<span class="pk-nom"><span class="pk-n">Gnocchi a poêler extra raclette<\/span><span class="pk-dlc"/.test(ligne('gno')))throw new Error('place');
 });
 t('*** 7 a 14 jours : orange ; date depassee : « DLC Expiré » ***',()=>{
-  prepa();eq(pastille('creme').txt,'DLC 10j');eq(pastille('creme').color,'var(--orange)');
-  eq(pastille('chorizo').txt,'DLC Expiré');
+  prepa();eq(pastille('creme').txt,'10\u00a0j');eq(pastille('creme').color,'var(--orange)');
+  eq(pastille('chorizo').txt,'Expiré');
 });
 t('plus de 14 jours ou pas de date : rien, comme dans la liste de l\'inventaire',()=>{
   prepa();eq(pastille('jambon'),null,'40 jours');eq(pastille('lait'),null,'sans date');
 });
 t('*** œufs : la marge de 14 jours de l\'inventaire compte aussi ici ***',()=>{
-  prepa();eq(pastille('oeufs').txt,'DLC 9j','date du carton -5 j + 14 j');
+  prepa();eq(pastille('oeufs').txt,'9\u00a0j','date du carton -5 j + 14 j');
 });
 t('plat maison : sa date aussi',()=>{
-  prepa();eq(pastille('chili').txt,'DLC 2j ⚠');if(ligne('chili').indexOf('🍳 Chili maison')<0)throw new Error('nom du plat');
+  prepa();eq(pastille('chili').txt,'2\u00a0j');if(ligne('chili').indexOf('>Chili maison<')<0)throw new Error('nom du plat');
 });
 t('*** recherche dans tout l\'inventaire : pastilles gardees ***',()=>{
-  prepa();docEl('invpick-search').value='g';X('renderInvPick()');eq(pastille('gno').txt,'DLC 3j ⚠');
+  prepa();docEl('invpick-search').value='g';X('renderInvPick()');eq(pastille('gno').txt,'3\u00a0j');
 });
 t('*** saisir une quantite ne redessine pas la liste (le clavier reste ouvert), la pastille reste ***',()=>{
   prepa();const avant=docEl('invpick-list').innerHTML;X("invPickQty('gno','340')");
-  eq(docEl('invpick-list').innerHTML,avant,'liste redessinee');eq(pastille('gno').txt,'DLC 3j ⚠');
+  eq(docEl('invpick-list').innerHTML,avant,'liste redessinee');eq(pastille('gno').txt,'3\u00a0j');
 });
 t('nom long : coupe proprement sur une ligne, la pastille en dessous ne le raccourcit pas',()=>{
   const src=require('fs').readFileSync('index.html','utf8');

@@ -145,17 +145,18 @@ t('MEAL_TABS contient bien les 7 onglets',()=>{
   if(!m.includes("k:'urgent'"))throw new Error('onglet DLC absent');
   eq((m.match(/\{k:/g)||[]).length,7,'7 onglets');
 });
-t('le style rouge de l\'onglet DLC actif existe',()=>{
-  const src=require('fs').readFileSync('index.html','utf8');
-  if(!/\.mtab\.urg\.on \{ background: var\(--red\)/.test(src))throw new Error('regle CSS absente');
+t('*** l\'onglet « À finir vite » est une puce comme les autres, sans emoji (refonte 12/2026) ***',()=>{
+  S.mealTab='urgent';S.mainTab='recipes';sb.render();const h=docEl('root').innerHTML;
+  if(!/data-val="urgent" aria-pressed="true">À finir vite<\/button>/.test(h))throw new Error('puce');
 });
 t('renderDLCSection est de nouveau appelee',()=>{
   const src=require('fs').readFileSync('index.html','utf8');
-  if(!src.includes("S.mealTab==='urgent'?renderDLCSection()"))throw new Error('non rebranchee');
+  if(!src.includes("(urg?renderDLCSection()"))throw new Error('non rebranchee');
 });
 t('l\'onglet DLC ne liste que des recettes urgentes realisables',()=>{
   const src=require('fs').readFileSync('index.html','utf8');
   if(!src.includes("if(S.mealTab==='urgent')return r.urgent===1&&canCook(r,1);"))throw new Error('filtre absent');
+  if(!src.includes("urg?renderDLCSection()+(l.length?"))throw new Error('liste des dates, puis recettes');
 });
 t('les 7 onglets rendent sans erreur',()=>{
   S.inv={frigo:[],placards:[],congelateur:[],epices:[]};
@@ -165,14 +166,14 @@ t('les 7 onglets rendent sans erreur',()=>{
     if(!docEl('root').innerHTML)throw new Error('vide sur '+m);
   });
 });
-t('le trieur est masque dans l\'onglet Favoris',()=>{
-  S.mealTab='favs';sb.render();
-  if(/class="rec-tris"/.test(docEl('root').innerHTML))throw new Error('trieur affiche dans Favoris');
+t('les favoris se trient aussi, les cuisinables d\'abord (refonte 12/2026)',()=>{
+  const src=require('fs').readFileSync('index.html','utf8');
+  if(!/if\(S\.mealTab==='favs'\)return [^\n]*canCook\(b,1\)-canCook\(a,1\)\)\|\|_triRecettes\(a,b\)/.test(src))throw new Error('ordre des favoris');
 });
 t('*** le trieur se place sous la section DLC, pas au-dessus ***',()=>{
   const src=require('fs').readFileSync('index.html','utf8');
-  const a=src.indexOf("S.mealTab==='urgent'?renderDLCSection()");
-  const b=src.indexOf('renderRecTri()+shown.map');
+  const a=src.indexOf("+(urg?renderDLCSection()");
+  const b=src.indexOf('+(urg&&!l.length?\'\':renderRecTri())');
   if(a<0||b<0)throw new Error('reperes introuvables');
   if(b<a)throw new Error('le trieur surplombe la liste d articles DLC');
 });

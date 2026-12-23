@@ -30,20 +30,21 @@ t('*** « Sèche » pour mon compte, « Perte de poids » pour les autres ***',(
 console.log('\n=== XLIII. Ergonomie : ecrans vides ===');
 t('*** inventaire vide : un seul message, sans tri, edition ni recherche ***',()=>{
   compteNeuf();const h=X('renderInv()');
-  if(h.indexOf('Ton inventaire est vide.')<0)throw new Error('message');
-  if(/Trier par DLC|inv-search|Préparer un plat|toggleEditMode/.test(h))throw new Error('outils affiches');
+  if(h.indexOf('Ton stock est vide')<0)throw new Error('message');
+  if(/Trier par date|inv-search|Préparer un plat|toggleEditMode/.test(h))throw new Error('outils affiches');
   if(h.indexOf("openAddItem(\\'frigo\\')")<0&&h.indexOf("openAddItem('frigo')")<0)throw new Error('bouton ajout');
 });
 t('*** inventaire vide mais articles a ranger : la liste « À ranger » reste visible ***',()=>{
   compteNeuf();X("S.waiting=[{id:'w1',name:'Riz',rayon:'epicerie'}]");const h=X('renderInv()');
   if(h.indexOf('À ranger')<0)throw new Error('a ranger masque');
 });
-t('inventaire avec un article : outils de retour',()=>{compteNeuf();X("S.inv.frigo=[{id:'a',name:'Yaourt',qty:4,unit:'pcs'}]");if(X('renderInv()').indexOf('Trier par DLC')<0)throw new Error('outils absents');});
+t('inventaire avec un article : outils de retour',()=>{compteNeuf();X("S.inv.frigo=[{id:'a',name:'Yaourt',qty:4,unit:'pcs'}]");if(X('renderInv()').indexOf('Trier par date limite')<0)throw new Error('outils absents');});
 t('*** courses vides : ni mode d\'emploi ni bouton de validation ***',()=>{
   compteNeuf();const h=X('renderCoursesHTML()');
-  if(/Valider les courses|Coche ce que tu mets/.test(h))throw new Error('encore affiches');
+  if(/validateCourses|Coche ce que tu mets/.test(h))throw new Error('encore affiches');
   X("S.shop.list=[{id:'s1',name:'Riz',rayon:'epicerie',checked:false}]");const h2=X('renderCoursesHTML()');
-  if(h2.indexOf('Valider les courses')<0||h2.indexOf('Coche ce que tu mets')<0)throw new Error('absents avec un article');
+  if(/validateCourses/.test(h2)||h2.indexOf('Coche ce que tu mets')<0)throw new Error('mode d\'emploi absent, ou validation sans rien dans le panier');
+  X("S.shop.list[0].checked=true");if(!/id="valider-courses"><button class="k-gros" onclick="validateCourses\(\)">J’ai acheté 1 article</.test(X('renderCoursesHTML()')))throw new Error('validation absente');
 });
 t('*** bilan sans journee complete : pas de carte « Pilotage » vide ***',()=>{compteNeuf();if(/Pilotage de la/.test(X('renderCockpit()')))throw new Error('carte vide');});
 t('*** objectif avec une seule pesee : on explique qu\'il faut des pesees, sans reproche ***',()=>{
@@ -52,7 +53,7 @@ t('*** objectif avec une seule pesee : on explique qu\'il faut des pesees, sans 
   if(h.indexOf('ne baisse pas assez')>=0)throw new Error('reproche');
 });
 t('recettes vides pour un compte sans catalogue : marche a suivre',()=>{compteNeuf();sansIA(()=>{X("S.mainTab='recipes'");X('render()');const h=docEl('root').innerHTML;X("S.mainTab='accueil'");
-  if(h.indexOf('Pas encore de recettes. Remplis ton inventaire')<0)throw new Error('message');if(h.indexOf('il faut une clé IA')<0)throw new Error('cle');});});
+  if(h.indexOf('Pas encore de recettes. Remplis ton stock')<0)throw new Error('message');if(!/il faut une clé d.IA/.test(h))throw new Error('cle');});});
 console.log('\n=== XLIV. Ergonomie : sans IA, deconnexion, onglet ===');
 t('*** sans IA : le menu + commence par code-barres et saisie manuelle, propose d\'activer l\'IA ***',()=>{
   compteNeuf();sansIA(()=>X('ouvrirMenuAjout()'));const h=docEl('menu-ajout-corps').innerHTML;
@@ -70,8 +71,7 @@ t('*** sans IA : la fenetre d\'ajout masque la description et la photo ***',()=>
   eq(docEl('am-bloc-ia').style.display,'none');eq(docEl('am-m-photo').style.display,'none');eq(docEl('am-autrement').textContent,'Ajouter le repas');
   avecIA(()=>X("openAddMeal('text')"));eq(docEl('am-bloc-ia').style.display,'');eq(docEl('am-autrement').textContent,'Ou autrement');
 });
-t('avec IA : menu inchange',()=>{avecIA(()=>X('ouvrirMenuAjout()'));const h=docEl('menu-ajout-corps').innerHTML;if(h.indexOf("menuAjoutAction('texte')")<0)throw new Error('texte');});
-t('*** bandeau sans IA en clair (plus de « features », plus de « Clé API Groq ») ***',()=>{if(/features IA|Clé API Groq non configurée/.test(src))throw new Error('ancien texte');if(src.indexOf('Sans IA : pas d’analyse des repas')<0)throw new Error('nouveau texte');});
-t('*** onglet « Repas » (journal du jour et recettes) ***',()=>{if(src.indexOf("['recipes','\\ud83c\\udf7d\\ufe0f','Repas']")<0)throw new Error('libelle');});
+t('avec IA : on decrit son repas directement dans le volet',()=>{avecIA(()=>X('ouvrirMenuAjout()'));const h=docEl('menu-ajout-corps').innerHTML;if(h.indexOf('id="ma-texte"')<0)throw new Error('texte');});
+t('*** bandeau sans IA en clair (plus de « features », plus de « Clé API Groq ») ***',()=>{if(/features IA|Clé API Groq non configurée/.test(src))throw new Error('ancien texte');if(src.indexOf('<b>Sans clé d\\u2019IA</b>Pas d\\u2019analyse des repas décrits ou photographiés')<0)throw new Error('nouveau texte');});
 (async()=>{for(const [n,f] of tests){try{await f();pass++;console.log('  ok  '+n);}catch(e){fail++;console.log('  KO  '+n+' : '+e.message);}}
 console.log('---- '+pass+' ok, '+fail+' KO');})();

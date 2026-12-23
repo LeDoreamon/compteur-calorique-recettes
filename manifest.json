@@ -6,8 +6,8 @@
   "scope": "/compteur-calorique-recettes/",
   "display": "standalone",
   "orientation": "portrait-primary",
-  "background_color": "#0E0A07",
-  "theme_color": "#0E0A07",
+  "background_color": "#1c0b13",
+  "theme_color": "#1c0b13",
   "icons": [
     {
       "src": "icon-512.png",

@@ -1,5 +1,5 @@
-// build 2026-12-21 23h33
-const CACHE='macros-2026-12-21-2333';
+// build 2026-12-23 22h17
+const CACHE='macros-2026-12-23-2217';
 // Reseau d'abord, mais pas indefiniment : sur une connexion faible, la copie
 // en cache est servie au bout de DELAI_RESEAU ms. La requete continue et met
 // le cache a jour pour le lancement suivant.
@@ -11,7 +11,7 @@ const DELAI_RESEAU=6000;
 // la mise a jour si le reseau manque), et l'activation reprend de l'ancien cache ce que le
 // nouveau n'a pas encore.
 const BUILD=CACHE.replace('macros-','');
-const ESSENTIELS=['./','./catalogue.js?v='+BUILD,'./manifest.json','./icon-192.png?v=3','./icon-192.png','./icon-512.png'];
+const ESSENTIELS=['./','./catalogue.js?v='+BUILD,'./manifest.json','./icon-192.png?v=3','./icon-192.png','./icon-512.png','./polices/mplus-500.woff2','./polices/mplus-700.woff2','./polices/mplus-800.woff2'];
 self.addEventListener('install',e=>{
   self.skipWaiting();
   e.waitUntil(caches.open(CACHE).then(c=>Promise.all(ESSENTIELS.map(u=>c.add(new Request(u,{cache:'reload'})).catch(()=>{})))).catch(()=>{}));

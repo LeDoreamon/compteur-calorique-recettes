@@ -108,7 +108,7 @@ t('toutes en favori : rien a effacer, seulement la proposition',async()=>{
   eq(X('S.customRecipes.length'),3);eq(X('S.aiRecipes.length'),0);
 });
 t('*** reglages : le guide d\'utilisation en PDF, fichier present ***',()=>{
-  if(!/<a id="set-guide" href="guide\.pdf"[^>]*>📖 Guide d'utilisation \(PDF\)<\/a>/.test(src))throw new Error('lien');
+  if(!/<a id="set-guide" href="guide\.pdf"[^>]*>Guide d'utilisation \(PDF\)<\/a>/.test(src))throw new Error('lien');
   const b=fs.readFileSync('guide.pdf');eq(b.slice(0,5).toString(),'%PDF-');
   if(b.length>8e6)throw new Error('guide trop lourd : '+b.length);
 });

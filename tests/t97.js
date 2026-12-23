@@ -120,10 +120,10 @@ t('*** carte du Bilan : cumul, moyenne, 7 barres, deficit reel estime selon les 
   repasJ(L,2000);repasJ(X("shiftDate('"+L+"',1)"),2500);
   X("estimateTDEE=function(){return {ok:true,tdee:2673};}");
   let h=X('renderMargeSemaine()'),v=vis(h);
-  if(!/Marge de la semaine Marge cumulée · 2 jours complets \+100 kcal/.test(v))throw new Error(v.slice(0,200));
+  if(!/1 jour sur 2 dans ta marge Marge cumulée cette semaine \+100 kcal/.test(v))throw new Error(v.slice(0,200));
   if(!/Semaine tout juste dans ta cible\. \(≈ 50 kcal de marge par jour\)/.test(v))throw new Error('phrase : '+v);
-  eq((h.match(/margin-top:3px;">[LMJVSD]</g)||[]).length,7,'7 jours');
-  if(h.indexOf('border:1px dashed')<0)throw new Error('jour en cours non distingue');
+  eq((h.match(/<button[^>]* aria-label="(Lun|Mar|Mer|Jeu|Ven|Sam|Dim) : /g)||[]).length,7,'7 jours');
+  if(!/aria-label="Jeu : en cours"/.test(h)||!/<button disabled aria-label="Ven : à venir"/.test(h))throw new Error('jour en cours ou a venir non distingue');
   if(!/Déficit réel estimé cette semaine \(selon tes pesées\) : ≈ 423 kcal\/jour ?, soit ≈ 0,38 kg par semaine/.test(v))throw new Error('deficit reel : '+v);
   X("estimateTDEE=function(){return {ok:false};}");if(/réel estimé/.test(X('renderMargeSemaine()')))throw new Error('ligne sans estimation');
   if(src.indexOf('renderBilanSemaine()+renderMargeSemaine()+renderCoachSummary()')<0)throw new Error('pas dans le Bilan');
@@ -139,7 +139,7 @@ t('maintien et prise : « Ecart a ta cible », signe de l\'ecart (au-dessus = +)
   X("TARGETS={kcal:2600,prot:150,gluc:300,lip:80};");S.profil={prenom:'T',objectif:'maintien'};S.dayMeals={};X('__setBurn')({});
   repasJ(L,2800);repasJ(X("shiftDate('"+L+"',1)"),2700);
   const v=vis(X('renderMargeSemaine()'));
-  if(!/Écart à ta cible · 2 jours complets \+300 kcal/.test(v)||!/Semaine dans ta cible \(≈ \+150 kcal par jour, activité comprise\)\./.test(v))throw new Error(v);
+  if(!/2 jours sur 2 dans ta cible Écart à ta cible cette semaine \+300 kcal/.test(v)||!/Semaine dans ta cible \(≈ \+150 kcal par jour, activité comprise\)\./.test(v))throw new Error(v);
 }));
 t('*** bilan du lundi : la marge de la semaine ecoulee ***',()=>{
   const aujV=S.today,L=X('_lundiDe(S.today)'),Lp=X("shiftDate('"+L+"',-7)");
@@ -150,21 +150,18 @@ t('*** bilan du lundi : la marge de la semaine ecoulee ***',()=>{
     if(!/Marge de la semaine \+500 kcal/.test(v))throw new Error(v.slice(0,400));
   }finally{S.today=aujV;S.dayMeals={};}
 });
-t('*** bloc « Il te reste … ça rentre » de Repas : meme tolerance que l\'accueil, et dit « aujourd\'hui » sous un autre jour ***',()=>{
-  const f=src.slice(src.indexOf('function renderBudgetSuggestions'),src.indexOf('function renderBudgetSuggestions')+2600);
-  if(!/r\.kcal<=remK\*RENTRE_TOLERANCE/.test(f)||/remK\+60/.test(f))throw new Error('tolerance');
+t('*** recettes proposees dans Jour : tiennent dans le reste a 5 % pres ; rien sous un autre jour ***',()=>{
   X("TARGETS={kcal:2300,prot:170,gluc:230,lip:70};");S.profil={prenom:'T',objectif:'perte'};X('__setBurn')({});
   S.inv={frigo:[{id:'pz_a',name:'Poulet test',qty:5000,unit:'g',mac100:{kcal:100,prot:20,gluc:0,lip:2}}],placards:[],congelateur:[],epices:[]};
   const R=X('RCP');R.push({id:'rb_x',name:'rb_x',slots:['lunch'],time:10,kcal:500,prot:40,used:[{id:'pz_a',qty:500}]});
   const vv=X('recetteVisible');X("recetteVisible=function(x){return x.id==='rb_x';}");
   try{
     S.dayMeals={};S.dayMeals[S.today]=[{rid:'x',name:'R',mult:1,slot:'breakfast',macros:{kcal:1800,prot:50,gluc:100,lip:30}}];   /* reste 500 */
-    X("S.displayDate=S.today;");let h=vis(X('renderBudgetSuggestions()'));
-    if(!/^🎯 Il te reste 500 kcal/.test(h.trim()))throw new Error(h.slice(0,80));
-    X("S.displayDate=shiftDate(S.today,-2);");h=vis(X('renderBudgetSuggestions()'));
-    if(!/^🎯 Aujourd'hui, il te reste 500 kcal/.test(h.trim()))throw new Error(h.slice(0,80));
+    let h=X('_htmlIdees(S.today)');
+    if(h.indexOf('<h2>Pour le déjeuner</h2>')<0||h.indexOf('data-val="rb_x"')<0)throw new Error(h.slice(0,200));
+    eq(X('_htmlIdees(shiftDate(S.today,-2))'),'','un autre jour');
     S.dayMeals[S.today][0].macros.kcal=1830;   /* reste 470 : 500 > 470 × 1,05 = 493,5 */
-    eq(X('renderBudgetSuggestions()'),'','500 kcal pour 470 restantes : ne rentre pas');
+    if(X('_htmlIdees(S.today)').indexOf('rb_x')>=0)throw new Error('500 kcal pour 470 restantes : ne rentre pas');
   }finally{sb.__vv=vv;X('recetteVisible=__vv');R.splice(R.findIndex(r=>r.id==='rb_x'),1);X("S.displayDate=S.today;");}
 });
 t('le bleu clair existe et se distingue du bleu, du vert et du vert-jaune',()=>{
@@ -177,7 +174,7 @@ t('la couleur vert-jaune existe et se distingue du vert et de l\'orange',()=>{
 });
 t('*** la cible du jour ne bouge pas en seche (decision du 25/09/2026) ***',()=>{
   jour(1880,400);eq(X('_cibleDuJour(S.today)'),2300);
-  const r=X('calorieRing(1880,TARGETS.kcal,400)');if(vis(r).indexOf(' 420 kcal restantes')<0)throw new Error('anneau : '+vis(r));
+  X("S.mainTab='accueil';S.displayDate=S.today");const r=vis(X('_htmlBarreReste()'));if(r.indexOf(' 420 kcal')<0)throw new Error('reste : '+r);
 });
 t('*** rien sans activite enregistree (ni encadre, ni marge dans la barre) ***',()=>{
   jour(1880,0);eq(M(),null);eq(X('_htmlMarge')(S.today),'');
@@ -204,25 +201,26 @@ t('*** pas saisis mais sous la routine (cas de Liam du 26/10 : 9300 pour 9900) :
   if(/marge/.test(X('_htmlBarreReste()')))throw new Error('barre : la marge y vaut le reste, pas de doublon');
   X("S.pasBase=undefined;");
 });
-t('*** Repas : l\'encadre est en bas du bloc, sous « Copier vers », pour le jour affiche (demande du 12/10/2026) ***',()=>{
+t('*** Jour : l\'encadre est sous les barres, avant les repas, pour le jour affiche ***',()=>{
   const hier=X('shiftDate(S.today,-1)');jour(2500,400,'perte',hier);
-  X("S.mainTab='recipes';S.displayDate='"+hier+"';");
-  const h=X('renderMacros()');const a=h.indexOf('ring-arc'),c=h.indexOf('copy-day-target'),m=h.indexOf('marge-jour'),s=h.indexOf('id="sync-badge"');
+  X("S.mainTab='accueil';S.displayDate='"+hier+"';");
+  const h=X('renderAccueil()');const a=h.indexOf('id="acc-objectif"'),m=h.indexOf('marge-jour'),c=h.indexOf('repas-moments'),s=h.indexOf('id="sync-badge"');
   if(m<0)throw new Error('encadre absent pour le jour affiche');
-  if(!(a<c&&c<m&&m<s))throw new Error('mal place');
+  if(!(a<m&&m<c&&c<s))throw new Error('mal place');
   if(vis(h).indexOf('Marge du jour 200 kcal')<0)throw new Error(vis(h));   /* 2500 mangees, 400 d'activite */
   X("S.displayDate=S.today;");
 });
-t('*** Repas : l\'ancienne ligne en bas du tracker a disparu (pas de doublon) ***',()=>{
+t('*** Jour : une seule marge, pas de doublon ***',()=>{
   jour(1880,400);X("S.displayDate=S.today;");
-  const h=vis(X('renderMacros()'));
+  const h=vis(X('renderAccueil()'));
   eq((h.match(/Marge du jour/g)||[]).length,1);
   if(/en plus de ton déficit|Avec l'activité/.test(h))throw new Error('ancienne ligne');
 });
-t('*** accueil : tuile « Reste » = cible seule, encadre juste dessous, puis le detail ***',()=>{
+t('*** feuille du coach : « restantes » = cible seule, encadre juste dessous, puis le detail ***',()=>{
   jour(1880,400,'maintien');
-  const h=X('renderAccueil()');const v=vis(h);
-  if(!/420 kcal Reste/.test(v))throw new Error('tuile reste : '+v.slice(v.indexOf('Ta journée'),v.indexOf('Ta journée')+300));
+  let h='';const f=sb._feuille;sb._feuille=(id,t,c)=>{h=c;};try{X('S.displayDate=S.today;ouvrirJournee()');}finally{sb._feuille=f;}
+  const v=vis(h);
+  if(!/420 restantes/.test(v))throw new Error('tuile reste : '+v.slice(0,300));
   const m=h.indexOf('marge-jour'),d=h.indexOf('Activité du jour');
   if(m<0||d<0||m>d)throw new Error('ordre');
   if(v.indexOf('Marge du jour 820 kcal')<0)throw new Error('valeur');
@@ -250,11 +248,11 @@ t('*** « Ça rentre » : plus aucune recette au-dessus du reste (5 % de toleran
   }finally{X('__vv=null');sb.__vv=vraiVis;X('recetteVisible=__vv');for(let i=R.length-1;i>=0;i--)if(/^rt_/.test(R[i].id))R.splice(i,1);X('__setBurn')({});}
 });
 t('*** barre « Reste » collante : la marge, en couleur ***',()=>{
-  jour(2550,400);X("S.mainTab='recipes';S.displayDate=S.today;");
+  jour(2550,400);X("S.mainTab='accueil';S.displayDate=S.today;");
   const b=X('_htmlBarreReste()');
-  if(!/marge <strong style="color:var\(--green\);">150<\/strong>/.test(b))throw new Error(b);
-  jour(2800,400);if(!/marge <strong style="color:var\(--orange\);">−100<\/strong>/.test(X('_htmlBarreReste()')))throw new Error('serre');
-  jour(3300,400);if(!/marge <strong style="color:var\(--red\);">−600<\/strong>/.test(X('_htmlBarreReste()')))throw new Error('depasse');
+  if(!/<span style="color:var\(--green\);">marge 150<\/span>/.test(b))throw new Error(b);
+  jour(2800,400);if(!/<span style="color:var\(--orange\);">marge −100<\/span>/.test(X('_htmlBarreReste()')))throw new Error('serre');
+  jour(3300,400);if(!/<span style="color:var\(--red\);">marge −600<\/span>/.test(X('_htmlBarreReste()')))throw new Error('depasse');
 });
 t('*** message apres une activite : la marge, sans reproche ***',()=>{
   jour(1880,400);let c=X('coachActivite(S.today)');

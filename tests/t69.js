@@ -34,7 +34,7 @@ t('*** article au poids : macros pour 100 g importees, passees en manuel ***',()
 });
 t('*** article a la piece : converti pour une piece si son poids est connu ***',()=>{
   fiche({id:'oe',name:'Oeufs',qty:6,unit:'pcs',pieceG:55,macPiece:{kcal:70,prot:6,gluc:0,lip:5},mac100:{kcal:127,prot:11,gluc:0,lip:9}});
-  docEl('item-mac-pieceg').value='55';
+  docEl('item-pieceg').value='55';
   X("appliquerScanFiche('Oeufs plein air',{kcal:140,prot:12.6,gluc:0.6,lip:9.8},'')");
   eq(docEl('item-kcal').value,77);eq(docEl('item-prot').value,6.9);
   if(!/une pièce de 55 g/.test(docEl('item-scan-st').textContent))throw new Error('message piece');

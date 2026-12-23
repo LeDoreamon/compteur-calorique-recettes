@@ -29,23 +29,23 @@ t('la barre n\'est plus reconstruite par le template de rendu',()=>{
 });
 
 console.log('\n=== DG. Contenu de la barre ===');
-t('les cinq onglets sont presents',()=>{
+t('*** quatre onglets : Jour, Recettes, Stock, Bilan, le + au milieu (refonte 12/2026) ***',()=>{
   S.mainTab='recipes';sb.render();
   const h=docEl('bnav').innerHTML;
-  ['Accueil','Repas','Inventaire','Courses','Bilan'].forEach(function(l){
+  ['Jour','Recettes','Stock','Bilan'].forEach(function(l){
     if(!h.includes(l))throw new Error(l+' absent');
   });
-  eq((h.match(/data-action="main-tab"/g)||[]).length,5);
+  eq((h.match(/data-action="main-tab"/g)||[]).length,4);
 });
 t('*** un seul onglet actif a la fois ***',()=>{
   // La barre n'est plus reconstruite : on lit la classe de chaque bouton,
-  // pas le HTML pose au premier rendu.
-  const tabs=['accueil','recipes','inventory','courses','weight'];
-  tabs.forEach(function(tab){
-    S.mainTab=tab;sb.render();
-    const actifs=tabs.filter(function(x){return docEl('bnav-b-'+x).className==='bnav-b on';});
-    eq(actifs.length,1,tab+' : '+actifs.length+' onglets actifs');
-    eq(actifs[0],tab,tab+' non marque actif');
+  // pas le HTML pose au premier rendu. Stock couvre l'inventaire et les courses.
+  const btn=['accueil','recipes','inventory','weight'];
+  [['accueil','accueil'],['recipes','recipes'],['inventory','inventory'],['courses','inventory'],['weight','weight']].forEach(function(p){
+    S.mainTab=p[0];sb.render();
+    const actifs=btn.filter(function(x){return docEl('bnav-b-'+x).className==='bnav-b on';});
+    eq(actifs.length,1,p[0]+' : '+actifs.length+' onglets actifs');
+    eq(actifs[0],p[1],p[0]+' non marque actif');
   });
 });
 t('les libelles restent inchanges',()=>{
@@ -78,7 +78,7 @@ t('la couche de composition dediee est conservee',()=>{
   if(!/translateZ\(0\)/.test(src.slice(i,i+700)))throw new Error('translateZ perdu');
 });
 t('la reserve sous la barre est conservee',()=>{
-  if(!/\.container \{ padding-bottom: calc\((96|150)px/.test(src))throw new Error('reserve perdue');
+  if(!/^\.container \{[^}]*padding-bottom: calc\(1\d\dpx/m.test(src))throw new Error('reserve perdue');
 });
 t('la marge pour la barre home est conservee',()=>{
   const i=src.indexOf('.bnav { position: fixed');

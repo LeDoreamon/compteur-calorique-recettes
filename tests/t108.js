@@ -13,7 +13,7 @@ const R=(slot,nom,kcal,prot,extra)=>Object.assign({rid:'r_'+nom,name:nom,mult:1,
 const prepa=()=>{
   X("TARGETS={kcal:2310,prot:175,gluc:208,lip:80};S.profil={prenom:'T',objectif:'perte'};S.inv={frigo:[],placards:[],congelateur:[],epices:[]};S.dayMeals={};S.displayDate=S.today;S.mainTab='recipes';_menuMoment=null;");
 };
-const html=()=>X('renderMacros()');
+const html=()=>X('renderMacros()');const etal=()=>X('_bandeauJours(S.displayDate||S.today)');
 /* une carte : de son debut a la carte suivante (ou a la fin de la liste) */
 const carte=(h,id)=>{
   const i=h.indexOf('<div class="carte-moment" data-moment="'+id+'"');if(i<0)return null;
@@ -25,17 +25,17 @@ const alertes=[];const alerteAvant=sb.alert;sb.alert=m=>{alertes.push(String(m))
 
 console.log('\n=== LXXVIII. Suivi : bandeau de la semaine ===');
 t('*** huit jours, de J−6 a demain, a la place des fleches ***',()=>{
-  prepa();const h=html();
+  prepa();const h=etal();
   const vals=(h.match(/data-action="jour-bandeau" data-val="([^"]+)"/g)||[]).map(s=>s.slice(-11,-1));
   eq(vals.length,8,'jours');eq(vals[0],J(-6));eq(vals[6],X('S.today'));eq(vals[7],J(1));
   if(!/<span class="bj-j">dem\.<\/span>/.test(bouton(h,J(1))))throw new Error('demain');
   if(/prev-day|next-day|navBtn/.test(src))throw new Error('fleches encore la');
 });
 t('jour affiche plein (dore), aujourd\'hui entoure de dore',()=>{
-  prepa();X('S.displayDate=shiftDate(S.today,-2)');const h=html();
+  prepa();X('S.displayDate=shiftDate(S.today,-2)');const h=etal();
   if(!/class="bj on" aria-pressed="true"/.test(bouton(h,J(-2))))throw new Error('jour affiche');
   if(!/class="bj auj" aria-pressed="false"/.test(bouton(h,X('S.today'))))throw new Error('aujourd\'hui');
-  if(!/\.bj\.on \{ background: var\(--gold\);/.test(src)||!/\.bj\.auj \{ border-color: var\(--gold\); \}/.test(src))throw new Error('styles');
+  if(!/\.bj\.on \{[^}]*background: var\(--or\)/.test(src)||!/\.bj\.auj:not\(\.on\) \{ box-shadow: inset 0 0 0 2px var\(--or\); \}/.test(src))throw new Error('styles');
 });
 t('*** points : etat du calendrier pour les jours passes, dore des qu\'un repas est saisi aujourd\'hui ou demain ***',()=>{
   prepa();
@@ -44,14 +44,14 @@ t('*** points : etat du calendrier pour les jours passes, dore des qu\'un repas 
   S.dayMeals[J(-3)]=[R('lunch','c',1700,150)];   /* en dessous */
   S.dayMeals[J(-4)]=[R('lunch','d',800,50)];     /* incomplete */
   S.dayMeals[X('S.today')]=[R('breakfast','e',400,30)];
-  X('S.displayDate=shiftDate(S.today,-6)');const h=html();
+  X('S.displayDate=shiftDate(S.today,-6)');const h=etal();
   const pt=d=>(bouton(h,d).match(/<span class="bj-pt"( style="[^"]*")?><\/span>/)||[])[1]||'';
-  if(pt(J(-1)).indexOf('background:var(--green)')<0)throw new Error('cible '+pt(J(-1)));
-  if(pt(J(-2)).indexOf('background:var(--orange)')<0)throw new Error('dessus');
-  if(pt(J(-3)).indexOf('background:var(--blue)')<0)throw new Error('dessous');
-  if(pt(J(-4)).indexOf('border:1px solid var(--text3)')<0)throw new Error('incomplete : point creux');
+  if(pt(J(-1)).indexOf('background:var(--e2)')<0)throw new Error('cible '+pt(J(-1)));
+  if(pt(J(-2)).indexOf('background:var(--e3)')<0)throw new Error('dessus');
+  if(pt(J(-3)).indexOf('background:var(--e1)')<0)throw new Error('dessous');
+  if(pt(J(-4)).indexOf('border:2px solid var(--e4)')<0)throw new Error('incomplete : point creux');
   eq(pt(J(-5)),'','rien saisi : pas de point');
-  if(pt(X('S.today')).indexOf('background:var(--gold)')<0)throw new Error('aujourd\'hui');
+  if(pt(X('S.today')).indexOf('background:var(--or)')<0)throw new Error('aujourd\'hui');
   eq(pt(J(1)),'','demain vide');
   eq(pt(J(-6)),'','le jour affiche n\'a pas de point');
   if(bouton(h,J(-2)).indexOf('aria-label="')<0||bouton(h,J(-2)).indexOf('au-dessus de la cible"')<0)throw new Error('libelle accessible');
@@ -68,35 +68,33 @@ console.log('\n=== LXXIX. Suivi : une carte par repas ===');
 t('*** quatre cartes dans l\'ordre de la journee ; part de la cible par defaut 24/30/30/16 ***',()=>{
   prepa();const h=html();
   eq((h.match(/<div class="carte-moment" data-moment="([a-z]+)"/g)||[]).map(s=>s.match(/"([a-z]+)"$/)[1]).join(','),'breakfast,lunch,dinner,snack');
-  [['breakfast',554],['lunch',693],['dinner',693],['snack',370]].forEach(([m,k])=>{if(carte(h,m).indexOf('<span class="cm-part">/ '+k+' kcal</span>')<0)throw new Error(m+' : '+k);});
+  [['breakfast',554],['lunch',693],['dinner',693],['snack',370]].forEach(([m,k])=>{if(carte(h,m).indexOf('<span class="cm-k">0 sur '+k+' kcal</span>')<0)throw new Error(m+' : '+k);});
   if(h.indexOf('Aucun repas enregistré')>=0)throw new Error('ancien message');
 });
-t('carte vide : « Rien pour l\'instant » et « + Ajouter » ; jour passe : « Rien de noté »',()=>{
+t('carte vide : un bouton « Ajouter le dîner », avec les kcal de la part ; pas de + en double',()=>{
   prepa();let c=carte(html(),'dinner');
-  if(c.indexOf('Rien pour l\'instant')<0)throw new Error('aujourd\'hui');
-  if(!/<button class="cm-ajout" data-action="ajout-moment" data-val="dinner" aria-label="Ajouter au dîner"[^>]*>\+ Ajouter<\/button>/.test(c))throw new Error('bouton');
+  if(!/<button class="k-ajout" data-action="ajout-moment" data-val="dinner" aria-label="Ajouter au dîner"><svg[^]*?<\/svg>Ajouter le dîner<span class="k-n">693 kcal<\/span><\/button>/.test(c))throw new Error('bouton : '+c);
   if(c.indexOf('cm-plus')>=0)throw new Error('+ de l\'en-tete sur une carte vide');
   X('S.displayDate=shiftDate(S.today,-1)');c=carte(html(),'snack');
-  if(c.indexOf('Rien de noté')<0||c.indexOf('à la collation')<0)throw new Error('jour passe');
+  if(c.indexOf('Ajouter la collation')<0||c.indexOf('à la collation')<0)throw new Error('jour passe');
 });
 t('*** au-dessus de la part : orange cuivre, sans message ; jamais de rouge ***',()=>{
   prepa();S.dayMeals[X('S.today')]=[R('lunch','Burger',800,60)];
   const c=carte(html(),'lunch');
-  if(c.indexOf('data-etat="dessus"')<0||c.indexOf('color:var(--cuivre);">800</span>')<0||c.indexOf('background:var(--cuivre);')<0)throw new Error(c.slice(0,400));
-  if(/cm-bravo|--red/.test(c))throw new Error('message ou rouge');
+  if(c.indexOf('data-etat="dessus"')<0||c.indexOf('style="color:var(--cuivre);">800 sur 693 kcal</span>')<0)throw new Error(c.slice(0,400));
+  if(/Bien joué|--red/.test(c))throw new Error('message ou rouge');
   if(/<button class="cm-plus" data-action="ajout-moment" data-val="lunch"/.test(c)===false)throw new Error('+ de l\'en-tete');
 });
 t('*** dans la part avec les proteines qui vont avec : vert clair et un mot ***',()=>{
   prepa();S.dayMeals[X('S.today')]=[R('lunch','Poulet riz',650,50)];   /* part 693 kcal, 53 g : 90 % = 47,7 */
   const c=carte(html(),'lunch');
-  if(c.indexOf('data-etat="bien"')<0||c.indexOf('color:var(--menthe);">650</span>')<0||c.indexOf('background:var(--menthe);')<0)throw new Error(c.slice(0,400));
-  if(c.indexOf('<div class="cm-bravo">Bien joué : dans la part prévue, avec 50 g de protéines.</div>')<0)throw new Error('message');
-  if(c.indexOf('<span class="cm-p">50<span>/53 g</span></span>')<0)throw new Error('proteines');
+  if(c.indexOf('data-etat="bien"')<0||c.indexOf('style="color:var(--green);">Bien joué, 650 sur 693 kcal</span>')<0)throw new Error(c.slice(0,400));
+  if(c.indexOf('50 g prot.')<0)throw new Error('proteines du repas');
 });
-t('dans la part mais peu de proteines : couleur du moment, sans message',()=>{
+t('dans la part mais peu de proteines : neutre, sans message',()=>{
   prepa();S.dayMeals[X('S.today')]=[R('lunch','Pates',650,30)];
   const c=carte(html(),'lunch');
-  if(c.indexOf('data-etat="neutre"')<0||c.indexOf('background:#6FBF73;')<0||c.indexOf('cm-bravo')>=0)throw new Error(c.slice(0,400));
+  if(c.indexOf('data-etat="neutre"')<0||c.indexOf('<span class="cm-k">650 sur')<0||c.indexOf('Bien joué')>=0)throw new Error(c.slice(0,400));
 });
 t('limites : 5 % au-dessus de la part reste dans la part ; 90 % des proteines suffisent',()=>{
   eq(X('_etatMoment(727,60,693,53)'),'bien','727 <= 693 x 1,05');eq(X('_etatMoment(728,60,693,53)'),'dessus');
@@ -106,7 +104,7 @@ t('limites : 5 % au-dessus de la part reste dans la part ; 90 % des proteines su
 t('*** plusieurs repas d\'un moment additionnes, dessert et extras compris ***',()=>{
   prepa();S.dayMeals[X('S.today')]=[R('lunch','Riz',400,20,{extras:[{name:'Skyr',kcal:100,prot:15,gluc:5,lip:0}]}),R('dinner','Soupe',300,10),R('lunch','Pomme',150,10)];
   const c=carte(html(),'lunch');
-  if(c.indexOf('>650</span>')<0||c.indexOf('<span class="cm-p">45<span>/53 g')<0)throw new Error(c.slice(0,300));
+  if(c.indexOf('650 sur 693 kcal')<0)throw new Error(c.slice(0,300));
   if(c.indexOf('>Riz + Skyr')<0||c.indexOf('>Pomme')<0||c.indexOf('>Soupe')>=0)throw new Error('repas mal ranges');
   if(!/data-action="edit-meal" data-day="[^"]+" data-idx="2"/.test(c))throw new Error('index reel du repas');
 });
@@ -114,17 +112,18 @@ t('un moment inconnu passe dans « Sans moment », sans part de cible',()=>{
   prepa();S.dayMeals[X('S.today')]=[R('brunch','Brunch',500,20)];const c=carte(html(),'aucun');
   if(!c||c.indexOf('>Brunch')<0||c.indexOf('cm-barre')>=0||c.indexOf('data-action="ajout-moment"')>=0)throw new Error(c);
 });
-t('les couleurs d\'etat se distinguent des couleurs des moments',()=>{
-  const v=n=>(src.match(new RegExp('--'+n+': (#[0-9A-F]{6});','i'))||[])[1];
-  const cit=v('cuivre'),men=v('menthe');if(!cit||!men)throw new Error('variables');
-  const autres=X('MOMENTS.map(function(m){return m.couleur})').concat([v('lime'),v('warn'),v('gold'),v('green'),v('orange'),v('red'),v('accent')]).map(x=>x.toUpperCase());
-  if(autres.indexOf(cit.toUpperCase())>=0||autres.indexOf(men.toUpperCase())>=0)throw new Error('couleur en double');
+t('*** le cuivre (repas au-dessus) se distingue du rouge, de l\'orange et du dore, en sombre comme en clair ***',()=>{
+  const css=src.slice(src.indexOf('<style>'),src.indexOf('</style>')),clair=css.slice(css.indexOf(':root[data-theme="clair"]'));
+  const v=n=>(css.match(new RegExp('--'+n+': (#[0-9a-f]{6})','i'))||[])[1],w=n=>(clair.match(new RegExp('--'+n+': (#[0-9a-f]{6})','i'))||[])[1];
+  if(!v('cuivre')||!w('cuivre'))throw new Error('variables');
+  if([v('gold'),v('red'),v('orange'),v('green')].indexOf(v('cuivre'))>=0)throw new Error('sombre : en double');
+  if([w('gold'),w('red'),w('green')].indexOf(w('cuivre'))>=0)throw new Error('clair : en double');
 });
 
 console.log('\n=== LXXX. Repartition par repas ===');
 t('*** reglage du profil ; un reglage invalide revient au defaut ***',()=>{
   prepa();X("S.profil.repartition={breakfast:25,lunch:35,dinner:32,snack:8}");let h=html();
-  [['breakfast',578],['lunch',809],['dinner',739],['snack',185]].forEach(([m,k])=>{if(carte(h,m).indexOf('/ '+k+' kcal')<0)throw new Error(m+' : '+k);});
+  [['breakfast',578],['lunch',809],['dinner',739],['snack',185]].forEach(([m,k])=>{if(carte(h,m).indexOf('sur '+k+' kcal')<0)throw new Error(m+' : '+k);});
   [{breakfast:25,lunch:35,dinner:32,snack:7},{breakfast:'25',lunch:35,dinner:32,snack:8},{breakfast:-5,lunch:45,dinner:52,snack:8},{breakfast:25.5,lunch:34.5,dinner:32,snack:8},null].forEach(r=>{
     sb.__r=r;X('S.profil.repartition=__r');eq(X('_partMoment("breakfast")'),0.24,JSON.stringify(r));});
 });
@@ -184,15 +183,16 @@ t('*** moment propose : le premier qui manque ; les quatre pris : selon l\'heure
 t('*** « + Ajouter » d\'une carte : le volet annonce le moment, l\'ajout le reprend ***',()=>{
   prepa();clic('ajout-moment','dinner');
   eq(docEl('menu-ajout').style.display,'flex');
-  if(docEl('menu-ajout-corps').innerHTML.indexOf('>Pour le dîner d\'aujourd\'hui</div>')<0)throw new Error(docEl('menu-ajout-corps').innerHTML.slice(0,300));
+  if(!/data-mo="dinner" aria-pressed="true"/.test(docEl('menu-ajout-corps').innerHTML))throw new Error(docEl('menu-ajout-corps').innerHTML.slice(0,300));
   X("menuAjoutAction('texte')");eq(X('_amSlot'),'dinner','petit-dejeuner propose sinon');eq(X('_menuMoment'),null);
   clic('ajout-moment','pas-un-moment');eq(X('_menuMoment'),null);
 });
-t('le bouton + general n\'impose rien ; fermer le volet oublie le moment ; un autre jour est nomme',()=>{
+t('*** le + general propose le moment qui manque, modifiable d\'un toucher ; fermer le volet l\'oublie ; un autre jour est nomme ***',()=>{
   prepa();X("ouvrirMenuAjout('snack')");X('fermerMenuAjout()');eq(X('_menuMoment'),null);
-  X('ouvrirMenuAjout()');if(docEl('menu-ajout-corps').innerHTML.indexOf('menu-ajout-moment')>=0)throw new Error('moment impose');
-  X("menuAjoutAction('texte')");eq(X('_amSlot'),'breakfast');
-  X("S.displayDate=shiftDate(S.today,-1);ouvrirMenuAjout('lunch')");if(docEl('menu-ajout-corps').innerHTML.indexOf('Pour le déjeuner d\'hier')<0)throw new Error('hier');
+  X('ouvrirMenuAjout()');if(!/data-mo="breakfast" aria-pressed="true"/.test(docEl('menu-ajout-corps').innerHTML))throw new Error('moment propose');
+  X("choisirMenuMoment('dinner')");X("menuAjoutAction('manuel')");eq(X('_amSlot'),'dinner','choix du volet');
+  X("S.mainTab='accueil';S.displayDate=shiftDate(S.today,-1);ouvrirMenuAjout('lunch')");const h=docEl('menu-ajout-corps').innerHTML;
+  if(!/>hier<\/span>/.test(h)||!/data-mo="lunch" aria-pressed="true"/.test(h))throw new Error('hier');
   X('fermerMenuAjout()');
 });
 t('*** « Refaire un repas habituel » depuis une carte : le repas prend ce moment ***',()=>{
@@ -230,17 +230,17 @@ t('*** cuisson : « dessert » n\'est pas un moment ; la portion du lendemain ga
 });
 t('*** modifier un ancien repas sans moment : il faut en choisir un ***',()=>{
   prepa();S.dayMeals[X('S.today')]=[{rid:'x',name:'Vieux',mult:1,macros:{kcal:300,prot:20,gluc:30,lip:8}}];
-  X('openEditMeal(S.today,0)');if(docEl('em-moments').innerHTML.indexOf('Choisis le moment de ce repas.')<0)throw new Error('aide');
+  X('openEditMeal(S.today,0)');if(docEl('em-moments-aide').style.display!=='block')throw new Error('aide');
   docEl('em-name').value='Nouveau';alertes.length=0;X('saveEditMeal()');
   const m=S.dayMeals[X('S.today')][0];eq(m.name,'Vieux','modifie quand meme');eq(m.slot,undefined);
   if(!/^Choisis le moment du repas/.test(alertes[0]||''))throw new Error('message');
-  X("setEmMoment('snack')");if(docEl('em-moments').innerHTML.indexOf('Choisis le moment')>=0)throw new Error('aide restee');
+  X("setEmMoment('snack')");if(docEl('em-moments-aide').style.display!=='none')throw new Error('aide restee');
   X('saveEditMeal()');eq(S.dayMeals[X('S.today')][0].slot,'snack');eq(S.dayMeals[X('S.today')][0].name,'Nouveau');
   S.dayMeals[X('S.today')]=[R('dejeuner','Ancien',300,20)];X('openEditMeal(S.today,0)');
-  if(docEl('em-moments').innerHTML.indexOf('Choisis le moment de ce repas.')<0)throw new Error('moment inconnu : aide absente');
+  if(docEl('em-moments-aide').style.display!=='block')throw new Error('moment inconnu : aide absente');
 });
-t('tutoriel : l\'etape « Ta journée » parle de la semaine et des repas par moment',()=>{
-  if(X("TUTO.filter(function(e){return e.sel==='#daypane'})[0].txt").indexOf('la semaine en haut')<0)throw new Error('texte');
+t('tutoriel : l\'etape « Ta journée » parle du rideau par repas et du choix du jour',()=>{
+  const e=X("TUTO.filter(function(e){return e.sel==='#etal-hero'})[0].txt");if(e.indexOf('un pan par repas')<0||e.indexOf('Touche un jour')<0)throw new Error('texte');
 });
 
 sb.alert=alerteAvant;

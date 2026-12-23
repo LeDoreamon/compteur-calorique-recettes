@@ -42,23 +42,23 @@ t('maintien sous la cible : invite a remonter, pas « le deficit est la »',()=>
   const h=X('renderCoachSummary()');
   if(/déficit est là/.test(h)||h.indexOf('Pour un maintien, remonte')<0)throw new Error('phrase');
 });
-t('titre du pilotage selon l\'objectif',()=>{
-  prepa('maintien');X("S.dayMeals[shiftDate(S.today,-1)]="+repas(2000)+";");
-  if(X('renderCockpit()').indexOf('Pilotage du maintien')<0)throw new Error('maintien');
-  prepa('perte');X("S.dayMeals[shiftDate(S.today,-1)]="+repas(2000)+";");
-  if(X('renderCockpit()').indexOf('Pilotage de la sèche')<0)throw new Error('seche');
+t('les moyennes du Bilan disent leur periode, quel que soit l\'objectif',()=>{
+  ['maintien','perte'].forEach(o=>{prepa(o);X("S.dayMeals[shiftDate(S.today,-1)]="+repas(2000)+";");
+    const h=X('renderCockpit()');
+    if(h.indexOf("Moyenne sur 1 jour complet, hors aujourd'hui.")<0)throw new Error(o);
+    if(/Pilotage/.test(h))throw new Error('jargon');});
 });
 
 /* phrase du coach et tuile « Calories/j » du pilotage : une seule regle (5 % de la cible, 18/10/2026) */
 const coherence=(obj,cible,k)=>{
   prepa(obj);X("TARGETS={kcal:"+cible+",prot:175,gluc:208,lip:80};");
   for(let i=1;i<=7;i++)X("S.dayMeals[shiftDate(S.today,-"+i+")]="+repas(k)+";");
-  const coach=X('renderCoachSummary()'),tuile=(X('renderCockpit()').match(/Calories\/j<\/div><div style="[^"]*color:([^;]+);/)||[])[1];
-  return {coach,tuile,vert:/border-left:3px solid var\(--green\)/.test(coach)};
+  const coach=X('renderCoachSummary()'),tuile=(X('renderCockpit()').match(/<b style="color:([^;]+);">[^<]*<\/b>Calories\/j/)||[])[1];
+  return {coach,tuile,vert:/<small style="color:var\(--green\);">Le point du coach/.test(coach)};
 };
 t('*** cas de Liam : 2430 pour 2310 (+120, palier 116) = au-dessus partout, plus de « pile sur ta cible » en vert au-dessus d\'une tuile orange ***',()=>{
   const r=coherence('perte',2310,2430);
-  eq(r.tuile,'var(--orange)','tuile');eq(r.vert,false,'bordure du coach');
+  eq(r.tuile,'var(--orange)','tuile');eq(r.vert,false,'couleur du coach');
   if(r.coach.indexOf('Sur 7 jours, moyenne de 2430 kcal : 120 au-dessus de ta cible chaque jour')<0)throw new Error(r.coach.match(/Sur 7[^<]*/)+'');
   if(/pile sur ta cible|surplus/.test(r.coach))throw new Error('ancien libelle');
 });
@@ -84,7 +84,7 @@ t('la tuile « Déficit/jour » du coach dit sa periode (7 j), la carte de la se
   for(let i=1;i<=7;i++)X("S.dayMeals[shiftDate(S.today,-"+i+")]="+repas(2430)+";");
   const vrai=X('estimateTDEE');X("estimateTDEE=function(){return {ok:true,tdee:2787};}");
   try{const h=X('renderCoachSummary()');
-    if(!/Déficit\/jour<\/div><div[^>]*>357<\/div><div[^>]*>kcal · 7 j</.test(h))throw new Error('tuile : '+(h.match(/Déficit\/jour.{0,200}/)||[''])[0]);
+    if(!/>357<\/b>Déficit\/jour<br>kcal · 7 j</.test(h))throw new Error('tuile : '+(h.match(/Déficit\/jour.{0,200}/)||[''])[0]);
     if(h.indexOf('Ce déficit moyen estimé (357 kcal/j)')<0)throw new Error('phrase');
   }finally{sb.__e=vrai;X('estimateTDEE=__e');}
 });
@@ -92,7 +92,7 @@ t('la tuile « Déficit/jour » du coach dit sa periode (7 j), la carte de la se
 t('*** tuile « Protéines/j » du pilotage : orange quand le coach dit « Attention aux protéines » (avant : toujours verte) ***',()=>{
   const prot=(obj,p)=>{prepa(obj);X("TARGETS={kcal:2310,prot:175,gluc:208,lip:80};");
     for(let i=1;i<=7;i++)X("S.dayMeals[shiftDate(S.today,-"+i+")]="+JSON.stringify([{rid:'x',name:'R',macros:{kcal:2200,prot:p,gluc:0,lip:0}}])+";");
-    return {tuile:(X('renderCockpit()').match(/Protéines\/j<\/div><div style="[^"]*color:([^;]+);/)||[])[1],alerte:/Attention aux protéines/.test(X('renderCoachSummary()'))};};
+    return {tuile:(X('renderCockpit()').match(/<b style="color:([^;]+);">[^<]*<\/b>Protéines\/j/)||[])[1],alerte:/Attention aux protéines/.test(X('renderCoachSummary()'))};};
   let r=prot('perte',124);eq(r.tuile,'var(--orange)','124 pour 175');eq(r.alerte,true);
   r=prot('perte',158);eq(r.tuile,'var(--green)','158 >= 90 %');eq(r.alerte,false);
   r=prot('perte',157);eq(r.tuile,'var(--orange)','157 < 157,5');eq(r.alerte,true);
@@ -104,7 +104,7 @@ t('*** poids : virgule decimale et vrai signe moins, « Tendance (moyenne 7 j) �
   eq(X('_fmtKg(-1.2)'),'−1,2 kg');eq(X('_fmtKg(0.3)'),'+0,3 kg');eq(X('_fmtKg(0)'),'0,0 kg');
   const h=X('renderGoalBlock()+renderWeightHTML()+renderTDEEBlock(estimateTDEE())');
   if(/\d\.\d kg|\d\.\d\d kg\/sem/.test(h.replace(/<[^>]+>/g,' ')))throw new Error('point decimal restant : '+(h.replace(/<[^>]+>/g,' ').match(/[^ ]*\d\.\d[^ ]* kg[^ ]*/)||[''])[0]);
-  if(!/Tendance <strong[^>]*>10\d,\d kg<\/strong> \(moyenne 7 j\) · \d+ % du chemin/.test(h))throw new Error('tendance : '+(h.match(/Tendance.{0,120}/)||['absente'])[0]);
+  if(!/<b>\d+ % du chemin\.<\/b> Tendance <b>10\d,\d kg<\/b> \(moyenne 7 j\)/.test(h))throw new Error('tendance : '+(h.match(/Tendance.{0,120}/)||['absente'])[0]);
   if(/>Actuel /.test(h))throw new Error('ancien libelle');
 });
 
@@ -123,9 +123,8 @@ t('*** prise : rythme, trop vite, stagnation ***',()=>{
   const h=bloc(0.3);if(h.indexOf('Ta prise stagne')<0||h.indexOf('~2700')<0||/sèche/.test(h))throw new Error('stagne');
 });
 t('seche inchangee',()=>{prepa('perte');if(bloc(0.3).indexOf('Bon rythme de sèche')<0)throw new Error('seche');});
-t('l\'en-tete et les reglages affichent l\'objectif reel',()=>{
+t('les reglages affichent l\'objectif reel',()=>{
   const src=fs.readFileSync('index.html','utf8');
-  if(!/\$\{_libObjectif\(\)\} · \$\{TARGETS\.kcal\} kcal/.test(src))throw new Error('entete');
   if(!/var but=_libObjectif\(\);/.test(src))throw new Error('reglages');
 });
 (async()=>{for(const [n,f] of tests){try{await f();pass++;console.log('  ok  '+n);}catch(e){fail++;console.log('  KO  '+n+' : '+e.message);}}

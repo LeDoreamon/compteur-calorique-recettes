@@ -14,26 +14,24 @@ function prepa(){
 }
 
 console.log('\n=== VA. Bouton + et volet d\'ajout ===');
-t('*** le + est un bouton flottant, hors de la barre du bas ***',()=>{
+t('*** le + : un seul bouton, au milieu de la barre du bas (refonte 12/2026) ***',()=>{
   X('_bnavPose=false;');X('renderBnav()');
   const h=docEl('bnav').innerHTML;
-  if(/bnav-plus|menu-ajout/.test(h))throw new Error('encore dans la barre');
-  eq((h.match(/class="bnav-b/g)||[]).length,5,'cinq onglets');
+  eq((h.match(/class="bnav-b/g)||[]).length,4,'quatre onglets');
   const src=require('fs').readFileSync('index.html','utf8');
-  if(!/<button id="fab-ajout" onclick="ouvrirMenuAjout\(\)"/.test(src))throw new Error('bouton flottant absent');
-  if(!/#fab-ajout \{ position: fixed;[^}]*right: calc\(16px \+ env\(safe-area-inset-right/.test(src))throw new Error('pas en bas a droite');
+  if(!/<button id="fab-ajout" onclick="ouvrirMenuAjout\(\)"/.test(src))throw new Error('bouton absent');
+  if(!/#fab-ajout \{[^}]*left: 50%/.test(src))throw new Error('pas centre');
   if(!/<svg viewBox="0 0 24 24"[^>]*><path d="M12 5v14M5 12h14"/.test(src))throw new Error('+ non dessine en SVG');
 });
-t('le contenu garde de la place sous le bouton flottant',()=>{
+t('le contenu garde de la place sous le bouton +',()=>{
   const src=require('fs').readFileSync('index.html','utf8');
-  if(!/\.container \{ padding-bottom: calc\(150px/.test(src))throw new Error('marge basse');
+  if(!/^\.container \{[^}]*padding-bottom: calc\(1\d\dpx/m.test(src))throw new Error('marge basse');
 });
-t('*** Accueil -> recette : la page defile jusqu\'a la fiche ***',()=>{
-  const src=require('fs').readFileSync('index.html','utf8');
-  const i=src.indexOf("else if(action==='go-recipe')");
-  if(!/_allerVersRecette\(el\.dataset\.val\)/.test(src.slice(i,i+400)))throw new Error('pas de defilement');
-  const f=src.slice(src.indexOf('function _allerVersRecette'),src.indexOf('function _animateTabs'));
-  if(!/closest\('\.rcard'\)/.test(f)||!/apphead/.test(f)||!/scrollTo/.test(f))throw new Error('calcul incomplet');
+t('*** Jour -> recette : plein ecran, en haut ; le retour rend l\'onglet tel quel ***',()=>{
+  prepa();const id=X('RCP.find(function(r){return r.used&&r.used.length}).id');
+  X("_ouvrirRecette('"+id+"')");eq(X('S.openRec'),id);eq(X('S.mainTab'),'accueil');
+  if(docEl('root').innerHTML.indexOf('id="recette-plein"')<0)throw new Error('pas de plein ecran');
+  X("S.openRec=null;render()");if(docEl('root').innerHTML.indexOf('id="recette-plein"')>=0)throw new Error('reste ouverte');
 });
 t('barre Reste cachee = retiree du rendu, sans flou d\'arriere-plan',()=>{
   const src=require('fs').readFileSync('index.html','utf8');
@@ -41,26 +39,30 @@ t('barre Reste cachee = retiree du rendu, sans flou d\'arriere-plan',()=>{
   if(/backdrop-filter/.test(c))throw new Error('flou present');
   if(!/#barre-reste:not\(\.vis\) \{ display: none; \}/.test(src))throw new Error('pas retiree');
 });
-t('le volet propose les six parcours',()=>{
+t('*** le volet : decrire tout de suite, et les autres parcours ***',()=>{
   prepa();const _gk=X('getApiKey');X("getApiKey=function(){return 'gsk_test'}");try{X('ouvrirMenuAjout()');}finally{sb.getApiKey=_gk;}
   const h=docEl('menu-ajout-corps').innerHTML;
-  ['texte','photo','code','inventaire','activite','pesee'].forEach(a=>{if(h.indexOf("menuAjoutAction('"+a+"')")<0)throw new Error('manque '+a);});
+  if(!/<textarea id="ma-texte"/.test(h)||h.indexOf('_menuAnalyser()')<0)throw new Error('champ de description');
+  if(h.indexOf('ouvrirPreparerPlat()')<0)throw new Error('plat maison');
+  ['manuel','photo','code','inventaire','activite','pesee'].forEach(a=>{if(h.indexOf("menuAjoutAction('"+a+"')")<0)throw new Error('manque '+a);});
   eq(docEl('menu-ajout').style.display,'flex');
 });
-t('jour vise : celui du tracker dans Recettes, aujourd\'hui ailleurs',()=>{
+t('*** jour vise : celui affiche dans Jour, aujourd\'hui ailleurs ***',()=>{
   prepa();X("S.displayDate=shiftDate(S.today,-2);");
-  eq(X('_jourAjout()'),X('S.today'),'accueil');
-  X("S.mainTab='recipes';");eq(X('_jourAjout()'),J(-2),'recettes');
+  eq(X('_jourAjout()'),J(-2),'jour');
+  X("S.mainTab='recipes';");eq(X('_jourAjout()'),X('S.today'),'recettes');
 });
 t('un autre jour que aujourd\'hui est annonce dans le volet',()=>{
-  prepa();X("S.mainTab='recipes';S.displayDate=shiftDate(S.today,-1);");X('ouvrirMenuAjout()');
-  if(docEl('menu-ajout-corps').innerHTML.indexOf('Pour hier')<0)throw new Error('pas d\'annonce');
+  prepa();X("S.displayDate=shiftDate(S.today,-1);");X('ouvrirMenuAjout()');
+  if(!/Ajouter <span[^>]*>hier<\/span>/.test(docEl('menu-ajout-corps').innerHTML))throw new Error('pas d\'annonce');
 });
-t('Pas et activites ouvre la fiche du bon jour ; Pesee mene au Bilan',()=>{
+t('Pas et activites ouvre la fiche du bon jour ; Pesee s\'ouvre sur place, sans changer d\'onglet',()=>{
   prepa();let jour=null;const vrai=sb.openBurnLog;sb.openBurnLog=d=>{jour=d;};
   try{X("menuAjoutAction('activite')");}finally{sb.openBurnLog=vrai;}
   eq(jour,X('S.today'));
-  X("menuAjoutAction('pesee')");eq(X('S.mainTab'),'weight');
+  let ouvert=0;const v2=sb.ouvrirPesee;sb.ouvrirPesee=()=>{ouvert++;};
+  try{X("menuAjoutAction('pesee')");}finally{sb.ouvrirPesee=v2;}
+  eq(ouvert,1);eq(X('S.mainTab'),'accueil');
 });
 t('Code-barres et Inventaire passent par la fenetre d\'ajout existante',()=>{
   prepa();const appels=[];const s={o:sb.openAddMeal,c:sb.openScanner,i:sb.invAddMeal};
@@ -97,18 +99,18 @@ t('*** refaire un repas l\'ajoute au jour vise et deduit le stock ***',()=>{
   eq(X("S.inv.frigo[0].qty"),300,'stock');
   eq(X('S.dayMeals[shiftDate(S.today,-1)].length'),1,'modele intact');
 });
-t('garde nocturne : la question hier/aujourd\'hui s\'affiche dans Recettes',()=>{
+t('garde nocturne : la question hier/aujourd\'hui s\'affiche dans Jour',()=>{
   prepa();X("S.dayMeals[shiftDate(S.today,-1)]=["+JSON.stringify(repas('Tard',400,20))+"];");
   const vrai=sb.heureProfil;sb.heureProfil=()=>2;
   try{X("refaireRepas(shiftDate(S.today,-1),0)");}finally{sb.heureProfil=vrai;}
   /* depuis le 16/11/2026 : range tout de suite dans aujourd'hui, marque « nuit », jamais hors de l'etat */
   eq(X('S.dayMeals[S.today].length'),1);eq(X('S.dayMeals[S.today][0].name'),'Tard');eq(X('S.dayMeals[S.today][0].nuit'),1);
-  eq(X('S.mainTab'),'recipes');
+  eq(X('S.mainTab'),'accueil');
   if(X('renderFreeMealNightModal()').indexOf('Tard')<0)throw new Error('question absente');
 });
-t('un repas libre en attente de nuit bascule aussi sur Recettes',()=>{
+t('un repas libre en attente de nuit bascule aussi sur Jour',()=>{
   const i=src.indexOf('_poserRepasNuit(_meal);');if(i<0)throw new Error('garde nocturne absente');
-  if(!/S\.mainTab='recipes'/.test(src.slice(i,i+80)))throw new Error('onglet non force');
+  if(!/S\.mainTab='accueil'/.test(src.slice(i,i+80)))throw new Error('onglet non force');
 });
 
 console.log('\n=== VC. Appliquer la cible conseillee ===');
@@ -158,26 +160,27 @@ t('cible deja sous TDEE − 550 : ni hausse proposee, ni chiffre plus haut',()=>
 });
 
 console.log('\n=== VD. Barre « Reste » ===');
-t('*** presente dans Recettes seulement ***',()=>{
-  prepa();X("TARGETS={kcal:2300,prot:170,gluc:230,lip:70};S.dayMeals[S.today]=["+JSON.stringify(repas('A',1200,80))+"];");
-  eq(X('_htmlBarreReste()'),'','hors Recettes');
-  X("S.mainTab='recipes';");
-  const h=X('_htmlBarreReste()');
-  if(h.indexOf('1100 kcal')<0||h.indexOf('90 g')<0)throw new Error(h);
-  if(!/data-action="remonter-tracker"/.test(h))throw new Error('pas de retour au tracker');
+t('*** presente dans Jour seulement ***',()=>{
+  prepa();X("S.mainTab='recipes';TARGETS={kcal:2300,prot:170,gluc:230,lip:70};S.dayMeals[S.today]=["+JSON.stringify(repas('A',1200,80))+"];");
+  eq(X('_htmlBarreReste()'),'','hors Jour');
+  X("S.mainTab='accueil';");
+  const h=X('_htmlBarreReste()').replace(/\u202f|\u00a0/g,' ');
+  if(h.indexOf('>1 100</b> kcal restantes')<0||h.indexOf('90 g prot.')<0)throw new Error(h);
+  if(!/data-action="remonter-tracker"/.test(h))throw new Error('pas de retour en haut');
 });
 t('depassement et proteines atteintes',()=>{
-  prepa();X("S.mainTab='recipes';TARGETS={kcal:2300,prot:170,gluc:230,lip:70};S.dayMeals[S.today]=["+JSON.stringify(repas('A',2500,180))+"];");
+  prepa();X("TARGETS={kcal:2300,prot:170,gluc:230,lip:70};S.dayMeals[S.today]=["+JSON.stringify(repas('A',2500,180))+"];");
   const h=X('_htmlBarreReste()');
-  if(h.indexOf('Dépassé de')<0||h.indexOf('200 kcal')<0||h.indexOf('prot. atteintes')<0)throw new Error(h);
+  if(h.indexOf('>200</b> kcal au-dessus')<0||/prot\./.test(h))throw new Error(h);
 });
 t('un autre jour affiche est nomme',()=>{
-  prepa();X("S.mainTab='recipes';S.displayDate=shiftDate(S.today,-1);");
-  if(X('_htmlBarreReste()').indexOf('hier')<0)throw new Error('jour absent');
+  prepa();X("S.displayDate=shiftDate(S.today,-1);");
+  if(X('_htmlBarreReste()').indexOf('Hier')<0)throw new Error('jour absent');
 });
-t('la barre est posee dans l\'en-tete a chaque rendu',()=>{
-  if(!/<div class="apphead">\$\{_htmlBarreReste\(\)\}/.test(src))throw new Error('absente de l\'en-tete');
-  const i=src.indexOf('_animateTabs();\n  _majBarreReste();');if(i<0)throw new Error('pas de mise a jour apres rendu');
+t('la barre est posee a chaque rendu, montree quand l\'etal est sorti de l\'ecran',()=>{
+  if(!/ROOT\.innerHTML=`<div>\$\{_htmlBarreReste\(\)\}/.test(src))throw new Error('absente du rendu');
+  if(!/_majBarreReste\(\);\}catch\(e\)\{_noterErreur\('js','decor/.test(src))throw new Error('pas de mise a jour apres rendu');
+  if(!/hero\.getBoundingClientRect\(\)\.bottom<70/.test(src))throw new Error('seuil');
 });
 
 (async()=>{

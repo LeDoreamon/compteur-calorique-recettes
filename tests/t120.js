@@ -20,7 +20,7 @@ t('*** part de plat notee a 1 h : rangee tout de suite dans aujourd\'hui (stock 
   prepa();ajouterPart();
   eq(X("findItem('pn').qty"),2,'stock');
   eq(X('(S.dayMeals[S.today]||[]).length'),1,'repas absent de la journee :');
-  eq(X('S.dayMeals[S.today][0].nuit'),1);eq(X('S.mainTab'),'recipes');eq(X('S.displayDate'),X('S.today'));
+  eq(X('S.dayMeals[S.today][0].nuit'),1);eq(X('S.mainTab'),'accueil');eq(X('S.displayDate'),X('S.today'));
 });
 t('*** le repas en attente fait partie de l\'etat enregistre : un rechargement ne le perd plus ***',()=>{
   prepa();ajouterPart();

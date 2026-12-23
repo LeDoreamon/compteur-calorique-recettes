@@ -12,14 +12,9 @@ t('*** les quatre moments sont definis ***',()=>{
   eq(M.length,4);
   eq(M.map(m=>m.id).join(','),'breakfast,lunch,dinner,snack','ordre : collation en dernier');
 });
-t('chacun a une couleur distincte',()=>{
-  const c=G('MOMENTS').map(m=>m.couleur);
-  eq(new Set(c).size,4,'couleurs en double');
-  c.forEach(function(x){if(!/^#[0-9A-Fa-f]{6}$/.test(x))throw new Error('couleur invalide : '+x);});
-});
 t('moment() repond pour chaque identifiant, null sinon',()=>{
   ['breakfast','lunch','dinner','snack'].forEach(function(id){
-    if(!G('moment')(id)||!G('moment')(id).couleur)throw new Error(id+' sans couleur');
+    if(!G('moment')(id)||!G('moment')(id).court)throw new Error(id+' sans nom court');
   });
   eq(G('moment')('nimportequoi'),null);eq(G('moment')(null),null);
 });
@@ -29,13 +24,12 @@ t('*** le moment choisi est enregistre avec le repas (obligatoire depuis le 02/1
   if(!/slot:_amSlot\}/.test(src))throw new Error('le moment n\'est pas conserve');
   if(!/function confirmAddMealFinal\(\) \{\n  if\(!moment\(_amSlot\)\)\{_alerte\(MSG_MOMENT_REQUIS\);return;\}/.test(src))throw new Error('repas sans moment accepte');
 });
-t('*** la carte du moment porte sa couleur (02/11/2026 : cartes par repas) ***',()=>{
+t('*** chaque repas est range dans la carte de son moment (02/11/2026) ***',()=>{
   S.inv={frigo:[],placards:[],congelateur:[],epices:[]};S.displayDate=S.today;
   S.dayMeals[S.today]=[{rid:'x',name:'Soupe',mult:1,slot:'dinner',macros:{kcal:300,prot:20,gluc:30,lip:8}}];
   const h=G('renderMacros')();
-  if(!/<div class="carte-moment" data-moment="dinner"[^>]*style="border-left-color:#8B7DD8;"/.test(h))throw new Error('couleur du diner absente');
   const i=h.indexOf('data-moment="dinner"'),j=h.indexOf('>Soupe');
-  if(j<i||j>h.indexOf('data-moment="snack"'))throw new Error('repas hors de sa carte');
+  if(i<0||j<i||j>h.indexOf('data-moment="snack"'))throw new Error('repas hors de sa carte');
 });
 t('un ancien repas sans moment va dans « Sans moment »',()=>{
   S.dayMeals[S.today]=[{rid:'x',name:'Vieux',mult:1,macros:{kcal:300,prot:20,gluc:30,lip:8}}];
@@ -54,8 +48,7 @@ t('*** ouvrir un repas pre-selectionne son moment ***',()=>{
   G('openEditMeal')(S.today,0);
   const h=docEl('em-moments').innerHTML;
   if(!/setEmMoment\('dinner'\)/.test(h))throw new Error('boutons non rendus');
-  const i=h.indexOf("setEmMoment('dinner')");
-  if(!/#8B7DD8/.test(h.slice(i,i+300)))throw new Error('moment non surligne');
+  if(!/data-mo="dinner" aria-pressed="true"/.test(h))throw new Error('moment non surligne');
 });
 t('les quatre boutons sont proposes',()=>{
   const h=docEl('em-moments').innerHTML;
@@ -88,17 +81,11 @@ t('le reste du repas survit au changement de moment',()=>{
 });
 
 console.log('\n=== EY. Icones et aura ===');
-t('*** l\'onglet des repas : assiette et libelle « Repas » (06/10/2026) ***',()=>{
-  if(src.indexOf("['recipes','\\ud83c\\udf7d\\ufe0f','Repas']")<0)throw new Error('icone ou libelle');
-});
-t('*** l\'icone de l\'inventaire est un frigo dessine ***',()=>{
-  if(!/ICONE_FRIGO/.test(src))throw new Error('icone absente');
-  if(!/'inventory',ICONE_FRIGO/.test(src))throw new Error('non reliee a l\'onglet');
-  if(/'inventory','\\ud83e\\uddca'/.test(src))throw new Error('glacon encore utilise');
-});
-t('les deux autres onglets sont inchanges',()=>{
-  if(!/'courses','\\ud83d\\uded2'/.test(src))throw new Error('courses modifie');
-  if(!/'weight','\\ud83d\\udcca'/.test(src))throw new Error('bilan modifie');
+t('*** barre du bas : icones au trait (SVG), jamais d\'emoji (refonte 12/2026) ***',()=>{
+  const b=src.slice(src.indexOf('const _BNAV='),src.indexOf('const _BNAV=')+400);
+  ['Jour','Recettes','Stock','Bilan'].forEach(l=>{if(b.indexOf(l)<0)throw new Error(l);});
+  if(/\\ud83|\\u26|ICONE_/.test(b))throw new Error('emoji');
+  ['jour','recettes','stock','bilan'].forEach(k=>{if(!/<path|<rect/.test(sb._ic(k)))throw new Error('icone '+k);});
 });
 t('*** une aura entoure l\'onglet actif ***',()=>{
   if(!/\.bnav-b\.on::before/.test(src))throw new Error('aura absente');
@@ -133,7 +120,7 @@ t('*** une recette a un seul creneau le pre-remplit ***',()=>{
   const h=docEl('cc-moments').innerHTML;
   const i=h.indexOf("setCcMoment('"+r.slots[0]+"')");
   if(i<0)throw new Error('bouton absent');
-  if(!/background:#/.test(h.slice(i,i+220)))throw new Error('creneau non pre-selectionne');
+  if(!new RegExp('data-mo="'+r.slots[0]+'" aria-pressed="true"').test(h))throw new Error('creneau non pre-selectionne');
 });
 t('les quatre moments sont proposes',()=>{
   const h=docEl('cc-moments').innerHTML;
@@ -145,14 +132,12 @@ t('*** plusieurs creneaux : le prochain moment du jour est retenu ***',()=>{
   if(!r)throw new Error('aucune recette a creneaux multiples');
   G('openConfirmCook')(r.id,1,S.today,false);
   const h=docEl('cc-moments').innerHTML;
-  const i=h.indexOf("setCcMoment('lunch')");
-  if(!/background:#/.test(h.slice(i,i+220)))throw new Error('le dejeuner manquant aurait du etre propose');
+  if(!/data-mo="lunch" aria-pressed="true"/.test(h))throw new Error('le dejeuner manquant aurait du etre propose');
 });
 t('on peut changer le moment propose',()=>{
   G('setCcMoment')('dinner');
   const h=docEl('cc-moments').innerHTML;
-  const i=h.indexOf("setCcMoment('dinner')");
-  if(!/background:#/.test(h.slice(i,i+220)))throw new Error('changement sans effet');
+  if(!/data-mo="dinner" aria-pressed="true"/.test(h))throw new Error('changement sans effet');
 });
 t('recliquer sur le meme moment le garde (02/11/2026)',()=>{
   // On repart d'un etat connu en rouvrant la fenetre
@@ -162,8 +147,7 @@ t('recliquer sur le meme moment le garde (02/11/2026)',()=>{
   const cible=r.slots[0];
   const actif=function(){
     const h=docEl('cc-moments').innerHTML;
-    const i=h.indexOf("setCcMoment('"+cible+"')");
-    return /background:#[0-9A-F]{6}22/i.test(h.slice(i,i+220));
+    return h.indexOf('data-mo="'+cible+'" aria-pressed="true"')>=0;
   };
   if(!actif())throw new Error('le creneau de la recette devrait etre pre-selectionne');
   G('setCcMoment')(cible);
@@ -211,12 +195,11 @@ t('*** les boutons suivent l\'ordre reel de la journee ***',()=>{
   pos.forEach(function(p,i){if(p<0)throw new Error('moment '+i+' absent');});
   for(var i=1;i<pos.length;i++)if(pos[i]<pos[i-1])throw new Error('collation avant diner');
 });
-t('*** chaque bouton porte la couleur de son moment ***',()=>{
+t('*** le meme choix de moment partout : quatre boutons, un seul enfonce (refonte 12/2026) ***',()=>{
   S.dayMeals[S.today]=[];
   sb.openAddMeal('text');
-  const h=docEl('am-slots').innerHTML;
-  const i=h.indexOf("setAmSlot('breakfast')");
-  if(!/#E9A13B/.test(h.slice(i,i+240)))throw new Error('couleur du petit-dejeuner absente');
+  ['am-slots','am-slots-entree'].forEach(id=>{const h=docEl(id).innerHTML;
+    eq((h.match(/data-mo="/g)||[]).length,4,id);eq((h.match(/aria-pressed="true"/g)||[]).length,1,id);});
 });
 t('*** le moment est pre-rempli d\'apres ce qui manque ***',()=>{
   S.dayMeals[S.today]=[];
@@ -276,16 +259,14 @@ t('le moment y est deja pre-rempli',()=>{
   S.dayMeals[S.today]=[];
   sb.openAddMeal('text');
   const h=docEl('am-slots-entree').innerHTML;
-  const i=h.indexOf("setAmSlot('breakfast')");
-  if(!/#E9A13B/.test(h.slice(i,i+240)))throw new Error('non pre-rempli');
+  if(!/data-mo="breakfast" aria-pressed="true"/.test(h))throw new Error('non pre-rempli');
 });
 t('*** changer de moment sur la saisie se voit sur la confirmation ***',()=>{
   S.dayMeals[S.today]=[];
   sb.openAddMeal('text');
   G('setAmSlot')('dinner');
   const b=docEl('am-slots').innerHTML;
-  const i=b.indexOf("setAmSlot('dinner')");
-  if(!/#8B7DD8/.test(b.slice(i,i+240)))throw new Error('non repercute');
+  if(!/data-mo="dinner" aria-pressed="true"/.test(b))throw new Error('non repercute');
 });
 t('*** sans nom saisi, rien n\'est renomme ***',()=>{
   S.dayMeals[S.today]=[];
@@ -330,7 +311,7 @@ t('*** l\'edition vise toujours le bon repas ***',()=>{
   S.inv={frigo:[],placards:[],congelateur:[],epices:[]};
   S.displayDate=S.today;
   S.dayMeals[S.today]=[R('dinner','Soir'),R('breakfast','Matin')];
-  S.mainTab='recipes';sb.render();
+  S.mainTab='accueil';sb.render();
   const h=docEl('root').innerHTML;
   const iP=h.indexOf('>Matin'),iD=h.indexOf('>Soir');
   if(iP<0||iD<0)throw new Error('repas absents du rendu');

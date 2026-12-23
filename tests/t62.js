@@ -33,11 +33,11 @@ t('*** 95 % de la cible comptent partout ***',()=>{
 });
 
 console.log('\n=== XIIC. Point du coach ===');
-t('*** la tuile « Balance » a disparu ; sans TDEE, « Reste » ***',()=>{
+t('*** ni « Balance » ni « Reste » dans le Bilan : le reste du jour est dans Jour (refonte 12/2026) ***',()=>{
   prepa('perte');X("S.dayMeals[S.today]="+repas(800,50)+";S.dayMeals[shiftDate(S.today,-1)]="+repas(2000,150)+";");
   const h=X('renderCoachSummary()');
-  if(/Balance|balance/.test(h))throw new Error('balance');
-  if(h.indexOf('>Reste<')<0||h.indexOf('>1200<')<0)throw new Error('tuile Reste');
+  if(/Balance|balance|>Reste</.test(h))throw new Error('tuile en double');
+  if(h.indexOf('Le point du coach')<0)throw new Error('point du coach');
 });
 t('*** avec un TDEE : deficit moyen estime et perte hebdomadaire ***',()=>{
   prepa('perte');
@@ -80,7 +80,7 @@ t('masque jusqu\'a la semaine suivante, absent le mercredi',()=>{
 });
 t('le bilan est en tete du Bilan et « bilanVu » est synchronise',()=>{
   const src=fs.readFileSync('index.html','utf8');
-  if(!/var html=renderBilanSemaine\(\)\+(renderMargeSemaine\(\)\+)?renderCoachSummary\(\)/.test(src))throw new Error('placement');
+  if(!/html=renderBilanSemaine\(\)\+renderMargeSemaine\(\)\+renderCoachSummary\(\)/.test(src))throw new Error('placement');
   if(src.indexOf('bilanVu:S.bilanVu||null')<0)throw new Error('payload');
 });
 (async()=>{for(const [n,f] of tests){try{await f();pass++;console.log('  ok  '+n);}catch(e){fail++;console.log('  KO  '+n+' : '+e.message);}}

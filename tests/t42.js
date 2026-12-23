@@ -29,40 +29,44 @@ t('une photo posee est retrouvee',()=>{
 });
 
 console.log('\n=== FA. Vignette par defaut ===');
-t('*** une recette sans photo recoit une vignette ***',()=>{
-  const v=G('_vignetteDefaut')({name:'Poulet curry-coco & riz'},22);
-  if(!/linear-gradient/.test(v))throw new Error('pas de fond');
+const VIG=n=>G('_carteRecette')({id:'v',name:n||''},{kcal:1,prot:1});
+t('*** une recette sans photo recoit une assiette dessinee sur un fond uni ***',()=>{
+  const v=VIG('Poulet curry-coco & riz');
+  if(!/class="k-assiette" style="background:#[0-9a-f]{6}/i.test(v)&&!/class="k-assiette" style="background:var\(/.test(v))throw new Error('pas de fond : '+v.slice(0,200));
   if(/undefined|NaN/.test(v))throw new Error(v.slice(0,120));
 });
 t('la vignette est stable pour un meme nom',()=>{
-  const a=G('_vignetteDefaut')({name:'Test'},22);
-  const b=G('_vignetteDefaut')({name:'Test'},22);
+  const a=VIG('Test');
+  const b=VIG('Test');
   eq(a,b,'deux rendus differents pour le meme nom');
 });
 t('deux plats differents donnent deux dessins differents',()=>{
-  const a=G('_vignetteDefaut')({name:'Poulet'},22);
-  const b=G('_vignetteDefaut')({name:'Saumon'},22);
+  const a=VIG('Poulet');
+  const b=VIG('Saumon');
   if(a===b)throw new Error('dessins identiques');
 });
 t('*** la vignette contient une illustration SVG ***',()=>{
-  const v=G('_vignetteDefaut')({name:'Pâtes au thon'},22);
+  const v=VIG('Pâtes au thon');
   if(!/<svg viewBox="0 0 100 100"/.test(v))throw new Error('pas de svg');
 });
 t('un nom inconnu recoit une assiette neutre',()=>{
-  const v=G('_vignetteDefaut')({name:'Truc bidule'},22);
+  const v=VIG('Truc bidule');
   if(!/<svg/.test(v)||/undefined|NaN/.test(v))throw new Error('pas de repli');
 });
 t('un nom vide ne casse rien',()=>{
-  const v=G('_vignetteDefaut')({},22);
+  const v=VIG('');
   if(/undefined|NaN/.test(v))throw new Error(v.slice(0,100));
 });
 
 console.log('\n=== FB. Affichage dans les recettes ===');
-t('*** la carte porte une vignette ***',()=>{
-  if(!/width:52px;height:52px/.test(src))throw new Error('vignette absente de la carte');
+t('*** la carte de la liste porte son assiette, avec l\'etoile du favori ***',()=>{
+  const r=sb.RCP.find(x=>x.id&&x.name);const h=G('_carteListe')(r);
+  if(!/class="k-assiette"/.test(h)||!/<svg|<img/.test(h))throw new Error('vignette absente de la carte');
+  if(!/data-action="toggle-fav"/.test(h))throw new Error('etoile');
 });
-t('*** la recette depliee montre une grande image ***',()=>{
-  if(!/height:\$\{p\?'170px':'128px'\}/.test(src))throw new Error('grande image absente');
+t('*** la recette ouverte montre l\'assiette en grand, sur toute la largeur ***',()=>{
+  const r=sb.RCP.find(x=>x.id&&x.name);const h=G('renderCard')(r);
+  if(!/class="k-haut" style="background:/.test(h)||!/<span class="k-plat"><svg/.test(h))throw new Error('grande image absente');
 });
 t('*** le bouton photo n\'apparait qu\'une fois depliee ***',()=>{
   const iBody=src.indexOf('class="rbody');
@@ -70,16 +74,17 @@ t('*** le bouton photo n\'apparait qu\'une fois depliee ***',()=>{
   if(iBtn<0)throw new Error('bouton absent');
   if(iBtn<iBody)throw new Error('bouton present dans l\'en-tete replie');
 });
-t('le bouton ne replie pas la recette au clic',()=>{
-  const i=src.indexOf('choisirPhotoRecette(');
-  if(!/event\.stopPropagation\(\)/.test(src.slice(i-60,i+40)))
-    throw new Error('le clic remonterait au toggle');
+t('photo et favori se touchent sans refermer la recette',()=>{
+  const r=sb.RCP.find(x=>x.id&&x.name);const h=G('renderCard')(r);
+  if(h.indexOf("onclick=\"choisirPhotoRecette('"+r.id+"')\"")<0)throw new Error('photo');
+  eq((h.match(/data-action="fermer-recette"/g)||[]).length,1);
 });
-t('le retrait n\'est propose que s\'il y a une photo',()=>{
-  const i=src.indexOf('retirerPhotoRecette(');
-  if(i<0)throw new Error('retrait absent');
-  const b=src.slice(i-160,i);
-  if(!/p\?/.test(b))throw new Error('retrait propose sans photo');
+t('le retrait n\'est propose que s\'il y a une photo a soi',()=>{
+  const r=sb.RCP.find(x=>x.id&&x.name&&!x.custom&&!x.ai);
+  if(/retirerPhotoRecette/.test(G('_actionsRecette')(r,'data:x')))throw new Error('retrait propose sans photo a soi');
+  require('vm').runInContext('PHOTOS['+JSON.stringify(G('_cleFB')(r.id))+']="data:image/png;base64,AA"',sb);
+  if(!/retirerPhotoRecette/.test(G('_actionsRecette')(r,'data:x')))throw new Error('retrait absent');
+  require('vm').runInContext('delete PHOTOS['+JSON.stringify(G('_cleFB')(r.id))+']',sb);
 });
 t('le retrait demande confirmation',()=>{
   const i=src.indexOf('function retirerPhotoRecette');

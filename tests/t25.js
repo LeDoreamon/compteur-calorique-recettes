@@ -111,9 +111,13 @@ t('les repas gardent le message habituel',()=>{
   if(!/showCoachToast\(_jour\);/.test(src))throw new Error('appel repas modifie');
   if(/showCoachToast\(_jour,'activite'\)/.test(src))throw new Error('les repas utilisent le message activite');
 });
-t('showCoachToast choisit selon la source',()=>{
-  if(!/source==='activite'\)\?coachActivite\(day\):coachAdvice\(day\)/.test(src))
-    throw new Error('aiguillage absent');
+t('*** apres une activite, la bulle commente l\'activite ; apres un repas, la journee (refonte 12/2026) ***',()=>{
+  jour(1500,90);depense(S.today,9000,[]);
+  sb.showCoachToast(S.today,'activite');
+  if(!/Activité enregistrée/.test(sb._htmlBulle(S.today)))throw new Error('activite');
+  sb.showCoachToast(S.today);
+  if(/Activité enregistrée/.test(sb._htmlBulle(S.today)))throw new Error('repas');
+  eq(S.mainTab,'accueil','retour sur Jour');
 });
 t('la cuisson garde aussi le message repas',()=>{
   if(!/showCoachToast\(_cc&&_cc\.day\?_cc\.day:S\.today\)/.test(src))throw new Error('cuisson modifiee');

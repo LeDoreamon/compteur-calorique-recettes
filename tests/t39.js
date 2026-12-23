@@ -17,7 +17,7 @@ function passerEnPiece(pgValeur){
   G('setItemMacMode')('piece');
   docEl('item-kcal').value=54;docEl('item-prot').value=4.6;
   docEl('item-gluc').value=8.7;docEl('item-lip').value=0.1;
-  const champ=docEl('item-mac-pieceg');
+  const champ=docEl('item-pieceg');
   champ.value=(pgValeur===undefined?125:pgValeur);
   docEl('item-unit').value='g';
   docEl('item-pkg-size').value='';docEl('item-pkg-count').value='';
@@ -27,13 +27,23 @@ function passerEnPiece(pgValeur){
 }
 
 console.log('\n=== EM. Conflit d\'identifiants ===');
-t('*** les deux champs « poids par pièce » ont des identifiants distincts ***',()=>{
+t('*** un seul champ « Poids d\'une unité » (23/12/2026 : le second etait ecrase a l\'enregistrement) ***',()=>{
   eq((src.match(/id="item-pieceg"/g)||[]).length,1,'section Unite');
-  eq((src.match(/id="item-mac-pieceg"/g)||[]).length,1,'mode macros');
+  if(/item-mac-pieceg/.test(src))throw new Error('second champ encore la');
 });
-t('l\'enregistrement lit le champ du mode macros en priorite',()=>{
-  if(!/getElementById\('item-mac-pieceg'\)\|\|document\.getElementById\('item-pieceg'\)/.test(src))
-    throw new Error('ordre de lecture incorrect');
+t('*** le poids d\'une piece saisi est enregistre, et ses valeurs pour 100 g suivent ***',()=>{
+  S.inv={frigo:[{id:'oe',name:'Œufs',qty:6,unit:'pcs',pieceG:55,macPiece:{kcal:72,prot:6,gluc:0,lip:5}}],placards:[],congelateur:[],epices:[]};
+  G('openItemDetail')('frigo','oe');
+  if(!/Une unité = 55 g, soit <strong[^>]*>72 kcal/.test(docEl('item-unit-hint').innerHTML))throw new Error('aide : '+docEl('item-unit-hint').innerHTML);
+  docEl('item-pieceg').value=63;docEl('item-dlc').value='';G('saveItemDetail')();
+  const it=sb.findItem('oe');eq(it.pieceG,63);eq(it.macPiece.kcal,72);eq(it.mac100.kcal,114.3);
+});
+t('*** article en grammes passe « Par pièce » : le champ du poids apparait, vide si inconnu ***',()=>{
+  S.inv={frigo:[{id:'pt',name:'Pot',qty:500,unit:'g',mac100:{kcal:60,prot:5,gluc:5,lip:1}}],placards:[],congelateur:[],epices:[]};
+  G('openItemDetail')('frigo','pt');eq(docEl('item-pieceg-row').style.display,'none');
+  G('setItemMacMode')('piece');eq(docEl('item-pieceg-row').style.display,'flex');eq(docEl('item-pieceg').value,'');eq(docEl('item-unit').value,'pcs');
+  if(!/Poids inconnu/.test(docEl('item-unit-hint').innerHTML))throw new Error('aide');
+  G('setItemMacMode')('100');
 });
 t('*** le selecteur d\'unite n\'ecrase plus le mode piece ***',()=>{
   if(!/!\(_itemMacMode==='piece'&&\(_uEl\.value==='g'\|\|_uEl\.value==='ml'\)\)/.test(src))

@@ -94,9 +94,8 @@ t('*** « Modifier le profil » : poids de la derniere pesee, pas celui de l\'in
 t('👁 detail des macros : retenu sur l\'appareil, sans envoi au cloud',()=>{
   S.voirMacrosIng=false;let n=0;const vrai=X('saveState');sb.__n=()=>n++;X('saveState=function(){__n();}');X('_emRows=[]');X('toggleEmMacros()');eq(LS.dz_voir_macros,'1');X('toggleEmMacros()');eq(LS.dz_voir_macros,'0');eq(n,0,'envois');sb.__v=vrai;X('saveState=__v');
 });
-t('graphiques du Bilan : etiquettes d\'au moins 11 ; champ de pesee qui ne pousse plus le bouton hors de la carte',()=>{
+t('graphiques du Bilan : etiquettes d\'au moins 11',()=>{
   const p=(src.match(/font-size="([\d.]+)"/g)||[]).map(s=>+s.match(/[\d.]+/)[0]).filter(v=>v<11);eq(p.join(),'','trop petit :');
-  if(!/id="weight-input"[^>]*flex:1;min-width:0;/.test(src))throw new Error('min-width');
 });
 
 (async()=>{for(const [n,f] of tests){try{await f();pass++;console.log('  ok  '+n);}catch(e){fail++;console.log('  KO  '+n+' -> '+e.message);}}

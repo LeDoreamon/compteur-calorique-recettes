@@ -286,9 +286,11 @@ await t('le lien Mot de passe oublie figure a la connexion',()=>{
 });
 
 console.log('\n=== GQ. Interface des reglages ===');
-await t('*** l\'infobulle du bouton dit Parametres ***',()=>{
-  if(/title="Clé API/.test(src))throw new Error('ancienne infobulle');
-  if(!/title="Paramètres\$\{/.test(src))throw new Error('infobulle absente');
+await t('*** le bouton des reglages (avatar) est nomme, et signale une cle d\'IA manquante ***',()=>{
+  const v=sb.getApiKey;sb.getApiKey=()=>'';let a,b;
+  try{a=G('_htmlAvatar')();sb.getApiKey=()=>'gsk_x';b=G('_htmlAvatar')();}finally{sb.getApiKey=v;}
+  if(!/aria-label="Réglages : clé d’IA à configurer"/.test(a)||!/<i><\/i>/.test(a))throw new Error(a);
+  if(!/aria-label="Réglages"/.test(b)||/<i><\/i>/.test(b))throw new Error(b);
 });
 await t('*** le bouton Modifier le profil est dans le bloc profil ***',()=>{
   const i=src.indexOf("var p=document.getElementById('set-profile');");

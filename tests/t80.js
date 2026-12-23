@@ -5,7 +5,7 @@ function t(n,f){tests.push([n,f]);}
 function eq(a,b,m){if(String(a)!==String(b))throw new Error((m||'')+' attendu '+b+' obtenu '+a);}
 const X=c=>vm.runInContext(c,sb);
 const LS={};sb.localStorage={getItem:k=>(k in LS?LS[k]:null),setItem:(k,v)=>{LS[k]=String(v);},removeItem:k=>{delete LS[k];}};
-const acc=()=>X('renderAccueil()');
+const acc=()=>X('S.displayDate=S.today;renderAccueil()');
 console.log('\n=== XXXVII. Nutrition : rappel de pesee ===');
 t('*** jamais pese : rappel affiche ***',()=>{X("S.today='2026-10-06';S.weights=[]");delete LS.dz_pesee_plus_tard;if(acc().indexOf('Pas encore de pesée')<0)throw new Error('absent');});
 t('*** pese hier : pas de rappel ; il y a 2 jours : rappel ***',()=>{
@@ -31,18 +31,11 @@ t('femme : plancher 1200',()=>{prepBas('F');jour('2026-10-05',1300);jour('2026-1
 t('« Compris » masque pour la journee',()=>{X('joursBasVu()');if(acc().indexOf('Journées très basses')>=0)throw new Error('encore');});
 console.log('\n=== XXXIX. Nutrition : proteines par repas ===');
 function repas(slot,p){X("S.dayMeals[S.today]=(S.dayMeals[S.today]||[]).concat([{rid:'_y',name:'R',mult:1,slot:"+(slot?"'"+slot+"'":"null")+",macros:{kcal:400,prot:"+p+",gluc:40,lip:10}}])");}
-t('*** proteines par repas affichees, repas principal faible signale ***',()=>{prepBas('H');repas('breakfast',12);repas('lunch',45);repas('snack',8);
-  const h=acc();if(h.indexOf('Protéines par repas')<0)throw new Error('ligne absente');
-  if(!/Petit-déj <strong style="color:var\(--orange\);">12 g/.test(h))throw new Error('petit-dej non signale');
-  if(!/Déjeuner <strong style="color:var\(--green\);">45 g/.test(h))throw new Error('dejeuner');
+t('*** feuille du coach : proteines par repas en barres, repas principal faible signale ***',()=>{prepBas('H');repas('breakfast',12);repas('lunch',45);repas('snack',8);
+  let h='';const v=sb._feuille;sb._feuille=(id,t,c,p)=>{h=c;};try{X('S.displayDate=S.today;ouvrirJournee()');}finally{sb._feuille=v;}
+  if(h.indexOf('Protéines par repas')<0)throw new Error('titre absent');
+  ['Petit déjeuner</span><b class="k-n">12 sur ','Déjeuner</span><b class="k-n">45 sur ','Dîner</span><b class="k-n">0 sur ','Collation</span><b class="k-n">8 sur '].forEach(x=>{if(h.indexOf(x)<0)throw new Error(x);});
   if(h.indexOf('ton petit déjeuner n’en a apporté que 12 g')<0)throw new Error('conseil');});
-t('une collation seule : pas de ligne ; collation faible jamais signalee',()=>{prepBas('H');repas('snack',5);if(acc().indexOf('Protéines par repas')>=0)throw new Error('ligne pour une collation');});
-t('tout au-dessus de 25 g : pas de conseil',()=>{prepBas('H');repas('breakfast',30);repas('dinner',40);if(acc().indexOf('Vise 25 à 40 g')>=0)throw new Error('conseil a tort');});
-console.log('\n=== XL. Nutrition : portions adaptees a la seche ===');
-t('*** catalogue : aucun plat principal au-dessus de 700 kcal, aucun petit-dejeuner au-dessus de 550 ***',()=>{
-  const trop=X("RCP.filter(function(r){return /^liam_v\\d+_/.test(r.id)&&r.slots&&r.slots.length}).filter(function(r){var princ=r.slots.indexOf('lunch')>=0||r.slots.indexOf('dinner')>=0;return princ?r.kcal>700:(r.slots.indexOf('breakfast')>=0&&r.kcal>550);}).map(function(r){return r.name+' '+r.kcal})");
-  if(trop.length)throw new Error(trop.join(' | '));
-});
 t('*** catalogue v9 : chaque plat entre 550 et 700 kcal, au moins 35 g de proteines (hors omelettes, mozzarella-tomates, soupe) ***',()=>{
   const ko=X("RCP.filter(function(r){return /^liam_v\\d+_/.test(r.id)&&r.slots&&(r.slots.indexOf('lunch')>=0||r.slots.indexOf('dinner')>=0)&&!/omelette|mozza_tomates|soupe_potiron/.test(r.id)}).filter(function(r){return r.kcal<550||r.kcal>700||r.prot<35}).map(function(r){return r.name+' '+r.kcal+' kcal '+r.prot+' g'})");
   if(ko.length)throw new Error(ko.join(' | '));

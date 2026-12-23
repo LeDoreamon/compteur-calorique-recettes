@@ -74,18 +74,19 @@ t('journee vraiment vide : rien a afficher',()=>{
 });
 
 console.log('\n=== FV. Explication a l\'ecran ===');
+const feuille=()=>{let h='';const v=sb._feuille;sb._feuille=(id,t,c,p)=>{h=t+c+(p||'');};try{sb.ouvrirJournee();}finally{sb._feuille=v;}return h;};
 t('*** l\'accueil precise ce qui est compte ***',()=>{
   delete S.pasBase;
   S.inv={frigo:[],placards:[],congelateur:[],epices:[]};
   S.dayMeals[S.today]=[{rid:'x',name:'R',mult:1,macros:{kcal:2000,prot:60,gluc:100,lip:30}}];
   G('__setBurn')({[S.today]:{steps:12400,activities:[]}});
-  const h=G('renderAccueil')();
+  const h=(S.displayDate=S.today,feuille());
   if(!/au-dessus de ta routine/.test(h))throw new Error('explication absente');
   if(!/12\s?400 pas/.test(h.replace(/\u202f|\u00a0/g,' ')))throw new Error('total des pas absent');
 });
 t('une journee sous la routine le dit',()=>{
   G('__setBurn')({[S.today]:{steps:5000,activities:[{kcal:200,n:'Muscu'}]}});
-  const h=G('renderAccueil')();
+  const h=feuille();
   if(!/déjà comptée dans ta cible/.test(h))throw new Error('mention absente');
 });
 t('aucune mention si le seuil est a zero',()=>{
@@ -158,8 +159,10 @@ t('aucune donnee du tout : toujours rien',()=>{
   eq(sb.getBurn(S.today),null);
 });
 t('*** le bilan affiche le brut, pas le net ***',()=>{
-  if(!/\(on\?\(bb\.brut\|\|bb\.total\):'\\u2014'\)/.test(src))
-    throw new Error('les pastilles affichent encore le net');
+  G('__setBurn')({[S.today]:{steps:5000,activities:[{kcal:200,n:'Muscu'}]}});
+  const b=G('getBurn')(S.today),h=G('renderBurnBlock')();
+  if(!(b.brut>b.total))throw new Error('cas mal pose');
+  if(h.indexOf('>'+b.brut+'</b>')<0)throw new Error('les pastilles affichent encore le net');
 });
 t('la moyenne porte sur la depense reelle',()=>{
   if(!/tot\+=\(b\.brut\|\|b\.total\)/.test(src))throw new Error('moyenne sur le net');
@@ -169,21 +172,21 @@ t('le detail precise la part au-dessus de la routine',()=>{
 });
 
 console.log('\n=== FY. Marge sur tous les jours ===');
-t('*** la synthese ne depend plus du jour courant ***',()=>{
-  if(/const rem=isToday&&meals\.length>0/.test(src))
-    throw new Error('encore limitee a aujourd\'hui');
-  if(!/const rem=meals\.length>0/.test(src))throw new Error('condition inattendue');
+t('*** marge et barres valent pour le jour affiche, pas seulement aujourd\'hui ***',()=>{
+  const h1=G('shiftDate')(S.today,-1);S.displayDate=h1;
+  S.dayMeals[h1]=[{rid:'x',name:'R',mult:1,macros:{kcal:1500,prot:77,gluc:100,lip:30}}];
+  const h=G('renderAccueil')();S.displayDate=S.today;
+  if(h.indexOf('<b class="k-n">77</b> sur')<0||h.indexOf('class="marge-jour"')<0)throw new Error('jour affiche ignore');
 });
 t('*** la marge lit le jour affiche ***',()=>{
   if(/_htmlMarge\(S\.today/.test(src))throw new Error('lit toujours aujourd\'hui');
-  if(!/_htmlMarge\(dd,/.test(src))throw new Error('jour affiche non utilise');
+  if(!/_htmlMarge\(dd\)/.test(src))throw new Error('jour affiche non utilise');
 });
-t('le vocabulaire s\'adapte au jour passe',()=>{
-  if(!/\$\{isToday\?'Reste':'Écart'\}/.test(src))throw new Error('libelle fige');
+t('*** le gros chiffre de l\'etal : restantes, sous la cible, au-dessus ou a prevoir selon le jour ***',()=>{
+  const f=src.slice(src.indexOf('function _monterEtal'),src.indexOf('function _monterEtal')+2600);
+  ['kcal à prévoir','kcal au-dessus','kcal restantes','kcal sous la cible'].forEach(x=>{if(f.indexOf(x)<0)throw new Error(x);});
 });
 t('un jour passe montre l\'ecart a la cible',()=>{
-  const i=src.indexOf("${isToday?'Reste':'Écart'}");
-  const b=src.slice(i,i+340);
-  if(!/m\.kcal-TARGETS\.kcal/.test(b))throw new Error('ecart non calcule');
+  if(!/r=Math\.round\(TARGETS\.kcal-m\.kcal\),bt=document\.getElementById\('etal-reste'\)/.test(src))throw new Error('ecart non calcule');
 });
 console.log('\n---- total '+pass+' ok, '+fail+' KO ----');
