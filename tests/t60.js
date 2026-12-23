@@ -48,15 +48,18 @@ t('journee : total et drapeau partiel',()=>{
 });
 
 console.log('\n=== XC. Affichage ===');
-t('*** barre Fibres : jamais rouge au-dela du repere, « ≥ » si partiel ***',()=>{
-  const h=X("macroBar('Fibres',42,30,'g','--fib','fib',{bonAuDela:true})");if(/--red/.test(h))throw new Error('rouge');
-  if(X("macroBar('Fibres',12,30,'g','--fib','fib',{bonAuDela:true,partiel:true})").indexOf('≥ 12/30')<0)throw new Error('pas de ≥');
-  if(X("macroBar('Fibres',0,30,'g','--fib','fib',{inconnu:true})").indexOf('>?/30')<0)throw new Error('pas de ?');
+t('*** barre Fibres : jamais signalee au-dela du repere, « ≥ » si partiel, « ? » si inconnu ***',()=>{
+  const fib=()=>X('_htmlBarresJour(S.today)').match(/data-val="fib">Fibres<b class="k-n"([^>]*)>([^<]*)</);
+  prepa();X("S.dayMeals[S.today]=[{macros:{kcal:400,prot:1,gluc:1,lip:1,fib:42}}];");
+  let m=fib();if(m[1])throw new Error('signalee : '+m[1]);eq(m[2],'42 / 30 g');
+  X("S.dayMeals[S.today]=[{macros:{kcal:400,prot:1,gluc:1,lip:1,fib:12}},{name:'Zorgl',macros:{kcal:400,prot:1,gluc:1,lip:1}}];");
+  m=fib();eq(m[2],'≥ 12 / 30 g');
+  X("S.dayMeals[S.today]=[{name:'Zorgl',macros:{kcal:400,prot:1,gluc:1,lip:1}}];");
+  m=fib();eq(m[2],'? / 30 g');
 });
-t('*** la barre est dans le tracker et sur l\'accueil ***',()=>{
+t('*** la barre est dans Jour, avec son explication au toucher ***',()=>{
   prepa();X("S.dayMeals[S.today]=[{macros:{kcal:400,prot:1,gluc:1,lip:1,fib:6}}];");
-  if(X('renderMacros()').indexOf('data-val="fib"')<0)throw new Error('tracker');
-  if(X('renderAccueil()').indexOf('data-val="fib"')<0)throw new Error('accueil');
+  if(X('renderAccueil()').indexOf('data-action="macro-info" data-val="fib"')<0)throw new Error('Jour');
 });
 t('l\'explication liste les repas sans valeur',()=>{
   prepa();X("S.dayMeals[S.today]=[{name:'Bol',macros:{kcal:400,prot:1,gluc:1,lip:1,fib:6}},{name:'Mystere',ings:[{id:'zz',qty:10}]}];");
@@ -64,7 +67,7 @@ t('l\'explication liste les repas sans valeur',()=>{
   if(h.indexOf('Fibres inconnues pour : Mystere')<0||h.indexOf('30 g par jour')<0)throw new Error(h.slice(0,300));
 });
 t('fiche recette : pastille fibres quand elles sont connues',()=>{
-  prepa();if(X("renderCard({id:'rtest',name:'T',slots:['lunch'],kcal:1,prot:1,gluc:1,lip:1,used:[{id:'av',qty:80}],steps:[]})").indexOf('8g fib.')<0)throw new Error('pastille absente');
+  prepa();if(X("renderCard({id:'rtest',name:'T',slots:['lunch'],kcal:1,prot:1,gluc:1,lip:1,used:[{id:'av',qty:80}],steps:[]})").indexOf('8 g</b>fibres')<0)throw new Error('pastille absente');
 });
 
 console.log('\n=== XD. Saisie ===');

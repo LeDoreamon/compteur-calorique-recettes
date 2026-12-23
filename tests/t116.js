@@ -40,7 +40,7 @@ t('*** le menu + ne montre plus le repas epuise ; les places liberees vont aux s
   prepa(0);X("for(var i=0;i<7;i++)S.dayMeals[shiftDate(S.today,-1)].push({name:'Plat '+i,slot:'lunch',macros:{kcal:300+20*i,prot:20,gluc:10,lip:5}})");
   eq(X('_repasHabituels(6)').length,6);
   X('ouvrirMenuAjout()');const h=docEl('menu-ajout-corps').innerHTML;
-  if(h.indexOf('Refaire un repas habituel')<0)throw new Error('liste absente');
+  if(!/Comme d.habitude<\/h2>/.test(h))throw new Error('liste absente');
   if(h.indexOf('Yaourts 0% fruits')>=0)throw new Error('repas epuise encore propose');
 });
 

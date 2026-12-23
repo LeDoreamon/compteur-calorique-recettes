@@ -36,17 +36,16 @@ t('*** soir au-dessus : pas de reproche ***',()=>{
 t('soir incomplet : invite a completer',()=>{prepa(21);X("S.dayMeals[S.today]="+repas(500,30)+";");eq(cj().titre,'Journée pas encore complète');});
 
 console.log('\n=== XIIIB. La carte sur l\'accueil ===');
-t('*** la carte remplace « Prochain repas » et porte les chiffres ***',()=>{
+const feuille=()=>{let h='';const v=sb._feuille;sb._feuille=(id,t,c,p)=>{h=t+c+(p||'');};try{X('S.displayDate=S.today;ouvrirJournee()');}finally{sb._feuille=v;}return h;};
+t('*** la feuille du coach porte les chiffres de la journee ***',()=>{
   prepa(16);X("S.dayMeals[S.today]="+repas(1200,40)+";");
-  const h=X('renderAccueil()');
-  if(h.indexOf('Ta journée')<0)throw new Error('carte absente');
-  if(h.indexOf('>Prochain repas</div>')>=0)throw new Error('ancienne carte encore la');
-  if(h.indexOf('800<span')<0||h.indexOf('110<span')<0)throw new Error('reste kcal/prot');
-  if(!/data-action="open-burn"/.test(h))throw new Error('bouton activite');
+  const h=feuille().replace(/\u202f|\u00a0/g,' ');
+  ['<b>2 000</b>cible','<b>1 200</b><u>mangées</u>','<b>800</b>restantes','Protéines par repas'].forEach(x=>{if(h.indexOf(x)<0)throw new Error(x+' absent');});
+  if(!/openBurnLog\(/.test(h))throw new Error('bouton activite');
 });
 t('activite : detail et ce qu\'elle devient (seche)',()=>{
   prepa(16);X("S.dayMeals[S.today]="+repas(1200,40)+";__setBurn({[S.today]:{steps:0,activities:[{name:'Muscu',min:60,kcal:300}]}});");
-  const h=X('renderAccueil()');if(h.indexOf('Muscu')<0||h.indexOf('Pour l\'instant, belle marge')<0)throw new Error('activite');
+  const h=feuille();if(h.indexOf('Muscu')<0||h.indexOf('Pour l\'instant, belle marge')<0)throw new Error('activite');
 });
 (async()=>{for(const [n,f] of tests){try{await f();pass++;console.log('  ok  '+n);}catch(e){fail++;console.log('  KO  '+n+' : '+e.message);}}
 sb.heureProfil=vraiH;console.log('---- '+pass+' ok, '+fail+' KO');})();

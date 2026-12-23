@@ -46,30 +46,32 @@ t('will-change et backface sont poses',()=>{
   if(!/will-change: transform/.test(bnav))throw new Error('will-change absent');
   if(!/backface-visibility: hidden/.test(bnav))throw new Error('backface absent');
 });
-t('la barre garde son flou et sa position',()=>{
-  if(!/backdrop-filter: blur\(18px\)/.test(bnav))throw new Error('flou perdu');
+t('la barre reste fixee en bas, sur un fond opaque (refonte 12/2026)',()=>{
   if(!/position: fixed/.test(bnav))throw new Error('position perdue');
   if(!/bottom: 0/.test(bnav))throw new Error('ancrage perdu');
+  if(!/background: var\(--bg\)/.test(bnav))throw new Error('fond');
 });
 t('la marge basse pour la barre home est conservee',()=>{
   if(!/env\(safe-area-inset-bottom/.test(bnav))throw new Error('safe-area basse perdue');
 });
-t('le contenu garde sa reserve sous la barre',()=>{
-  if(!/\.container \{ padding-bottom: calc\((96|150)px \+ env\(safe-area-inset-bottom/.test(src))
-    throw new Error('reserve du container perdue');
+t('le contenu garde sa reserve sous la barre et son bouton +',()=>{
+  const m=src.match(/^\.container \{[^}]*padding-bottom: calc\((\d+)px \+ env\(safe-area-inset-bottom/m);
+  if(!m||+m[1]<100)throw new Error('reserve du container perdue : '+(m&&m[1]));
 });
 
 console.log('\n=== BT. Non-regression des autres zones sures ===');
 t('viewport-fit=cover toujours declare',()=>{
   if(!/viewport-fit=cover/.test(src))throw new Error('absent');
 });
-t('l\'en-tete collant garde sa marge haute',()=>{
-  if(!/padding: calc\(12px \+ env\(safe-area-inset-top, 0px\)\)/.test(src))
-    throw new Error('en-tete collant modifie');
+t('les titres de page et le plein ecran d\'une recette respectent l\'encoche (refonte 12/2026)',()=>{
+  if(!/\.k-page \{[^}]*padding: calc\(6px \+ env\(safe-area-inset-top, 0px\)\)/.test(src))throw new Error('titre de page');
+  if(!/#etal-hero \{[^}]*padding-top: env\(safe-area-inset-top, 0px\)/.test(src))throw new Error('etal');
+  if(!/\.k-haut \{[^}]*padding-top: env\(safe-area-inset-top, 0px\)/.test(src))throw new Error('recette');
+  if(!/#barre-reste \{[^}]*calc\(9px \+ env\(safe-area-inset-top, 0px\)\)/.test(src))throw new Error('barre collante');
 });
-t('le toast du coach reste au-dessus de la barre',()=>{
-  if(!/bottom: calc\(96px \+ env\(safe-area-inset-bottom/.test(src))
-    throw new Error('toast modifie');
+t('messages et « Annuler » restent au-dessus de la barre',()=>{
+  ['#coach-toast','#k-annuler'].forEach(s=>{const m=src.match(new RegExp('^'+s+' \\{[^}]*bottom: calc\\((\\d+)px \\+ env\\(safe-area-inset-bottom','m'));
+    if(!m||+m[1]<96)throw new Error(s+' : '+(m&&m[1]));});
 });
 t('overscroll-behavior-y conserve sur le body',()=>{
   if(!/overscroll-behavior-y: contain/.test(src))throw new Error('perdu');
@@ -78,7 +80,7 @@ console.log('\n---- '+pass+' ok, '+fail+' KO ----');
 
 console.log('\n=== BU. Cadre de visee du scanner ===');
 t('*** le scanner est exclu de l\'animation des modales ***',()=>{
-  if(!/div\[id\$="-overlay"\]:not\(#scan-overlay\) > div \{ animation: modalIn/.test(src))
+  if(!/div\[id\$="-overlay"\]:not\(#scan-overlay\) > div \{[^}]*animation: kMonte/.test(src))
     throw new Error('exclusion absente : le transform du cadre serait ecrase');
 });
 t('l\'exclusion vaut aussi en mouvement reduit',()=>{
@@ -92,18 +94,17 @@ t('le cadre garde son centrage inline',()=>{
   const s=src.slice(i,i+2400);
   if(!/transform:translate\(-50%,-50%\)/.test(s))throw new Error('centrage perdu');
 });
-t('les vraies modales gardent leur animation',()=>{
-  if(!/animation: modalIn \.68s/.test(src))throw new Error('animation supprimee');
-  ['invpick-overlay','set-overlay','addmeal-overlay','cc-overlay'].forEach(function(id){
-    if(!src.includes('id="'+id+'"'))throw new Error(id+' introuvable');
-  });
+t('les vraies modales gardent leur animation (elles montent du bas)',()=>{
+  if(!/@keyframes kMonte/.test(src))throw new Error('animation supprimee');
 });
 t('pas de flou d\'arriere-plan sur le flux camera',()=>{
   if(!/#scan-overlay \{ -webkit-backdrop-filter: none; backdrop-filter: none; \}/.test(src))
     throw new Error('flou non neutralise');
 });
-t('un seul overlay porte l\'exception',()=>{
-  const n=(src.match(/:not\(#scan-overlay\)/g)||[]).length;
-  if(n!==2)throw new Error(n+' exclusions au lieu de 2');
+t('le scanner est le seul exclu des regles communes aux fenetres',()=>{
+  const css=src.slice(src.indexOf('<style>'),src.indexOf('</style>'));
+  const ex=css.match(/div\[id\$="-overlay"\]:not\((#[\w-]+)\)/g)||[];
+  if(!ex.length)throw new Error('regle commune absente');
+  if(ex.some(x=>x.indexOf('#scan-overlay')<0))throw new Error('autre exclusion');
 });
 console.log('\n---- total '+pass+' ok, '+fail+' KO ----');

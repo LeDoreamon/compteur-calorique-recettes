@@ -43,13 +43,11 @@ t('*** deux photos + une precision : une seule analyse, tout est envoye ***',asy
 t('une seule photo sans precision : consigne simple',()=>{
   eq(X("_consignePhotos(1,'')"),'Analyse ce repas.');
 });
-t('*** ecran d\'analyse : loupe animee, IA nommee, passage a l\'IA de secours dit a l\'ecran ***',async()=>{
-  if(!/<span class="loupe" aria-hidden="true">🔍<\/span>/.test(src))throw new Error('loupe');
-  if(!/\.loupe \{[^}]*animation: loupeCherche [\d.]+s ease-in-out infinite/.test(src)||!/@keyframes loupeCherche\{/.test(src))throw new Error('animation');
-  const pas=(src.match(/@keyframes loupeCherche\{(.*?)\}\}/)||['',''])[1].match(/translate\((-?\d+)px,(-?\d+)px\)/g)||[];
-  if(pas.length<5)throw new Error('trajet trop pauvre');
-  pas.forEach(p=>{const m=p.match(/(-?\d+)px,(-?\d+)px/);if(Math.abs(+m[1])>8||Math.abs(+m[2])>8)throw new Error('sort de son petit carre : '+p);});
-  if(!/prefers-reduced-motion: reduce\) \{ \.loupe \{ animation: none; \} \}/.test(src))throw new Error('mouvement reduit');
+t('*** ecran d\'analyse : Kakin a la loupe (refonte 12/2026), IA nommee, passage a l\'IA de secours dit a l\'ecran ***',async()=>{
+  if(!/<canvas id="analyse-kakin" width="64" height="64" aria-hidden="true"><\/canvas>/.test(src))throw new Error('Kakin absent');
+  const joues=[];const v=sb._kakinLancer;sb._kakinLancer=(h,va,id)=>{joues.push(h+' '+id);};
+  try{X('_ecranAnalyse(true)');}finally{sb._kakinLancer=v;}
+  if(joues.indexOf('loupe analyse-kakin')<0)throw new Error('loupe : '+joues.join());
   LS.anthropic_key='gsk_x';LS.gemini_key=GK;const vus=[];
   sb.fetch=async(u)=>{vus.push(docEl('addmeal-analyzing-txt').textContent);return /generativelanguage/.test(u)?rep({error:{code:429,status:'RESOURCE_EXHAUSTED',message:'quota'}}):rep(OKQ);};
   ouvrir();await X('analyserPhotos()');
@@ -83,7 +81,7 @@ t('*** repas garde : sur l\'appareil, visible dans Repas, rien de compte dans la
   eq(docEl('addmeal-overlay').style.display,'none');eq(Object.keys(S.dayMeals).length,0,'repas compte :');
   const h=X('_htmlAAnalyser()');
   if(h.indexOf('Repas à analyser')<0||h.indexOf('Déjeuner aujourd')<0||h.indexOf('2 photos')<0||h.indexOf("reprendreBrouillon('"+b[0].id+"')")<0)throw new Error(h.replace(/<[^>]+>/g,' '));
-  if(src.indexOf('${_htmlAAnalyser()}<div id="daypane"')<0)throw new Error('absent de l\'onglet Repas');
+  X('S.displayDate=S.today');if(X('renderAccueil()').indexOf("reprendreBrouillon('"+b[0].id+"')")<0)throw new Error('absent de l\'onglet Jour');
 });
 t('*** « Analyser » plus tard : photos, precision, jour et moment repris ; enregistre, le repas en attente disparait ***',async()=>{
   const id=JSON.parse(LS[CLE()])[0].id;const corps=[];sb.fetch=async(u,o)=>{corps.push(JSON.parse(o.body));return rep(OKG);};

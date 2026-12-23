@@ -123,17 +123,18 @@ t('*** elle lit le jour affiche, pas forcement aujourd\'hui ***',()=>{
 });
 
 console.log('\n=== DN. Integration ===');
-t('*** le i figure sur les trois barres et sur les calories ***',()=>{
-  eq((src.match(/data-action="macro-info"/g)||[]).length,2,'1 dans macroBar + 1 sur les calories');
-  ['prot','gluc','lip'].forEach(function(k){
-    if(src.indexOf("m."+k+",TARGETS."+k)<0)throw new Error('barre '+k+' introuvable');
+t('*** toucher une barre (proteines, glucides, lipides, fibres) ou les calories explique le chiffre ***',()=>{
+  journee();const h=G('_htmlBarresJour')(S.today);
+  ['prot','gluc','lip','fib'].forEach(function(k){
+    if(h.indexOf('data-action="macro-info" data-val="'+k+'"')<0)throw new Error('barre '+k+' introuvable');
   });
-  if(!/data-val="kcal"/.test(src))throw new Error('i des calories absent');
+  G('ouvrirJournee')();
+  if(!/ouvrirInfoMacro\(\\'kcal\\'\)/.test(src))throw new Error('explication des calories absente');
 });
-t('les trois barres passent bien leur cle',()=>{
-  ["'prot'","'gluc'","'lip'"].forEach(function(k){
-    if(!new RegExp("--[a-z0-9]+',"+k.replace(/'/g,"'")).test(src))throw new Error('cle '+k+' non transmise');
-  });
+t('la barre entiere se touche, pas un petit « i »',()=>{
+  const h=G('_htmlBarresJour')(S.today);
+  if(!/<button class="k-prot" data-action="macro-info"/.test(h))throw new Error('proteines');
+  if(/ⓘ|>i</.test(h))throw new Error('petit i encore la');
 });
 t('le clic est cable',()=>{
   if(!/action==='macro-info'\)\{ouvrirInfoMacro\(el\.dataset\.val\)/.test(src))
@@ -144,11 +145,6 @@ t('*** le modal vit hors de #root ***',()=>{
   const iR=src.indexOf('<div id="root"');
   if(iM<0)throw new Error('modal absent');
   if(iM>iR)throw new Error('modal dans le contenu re-rendu');
-});
-t('la zone de tap reste petite',()=>{
-  const i=src.indexOf('data-action="macro-info"');
-  const b=src.slice(i-260,i+260);
-  if(!/font-size:10px/.test(b))throw new Error('bouton trop grand');
 });
 t('fermeture par clic sur le fond',()=>{
   if(!/if\(_clicSurFond\(event,this\)\)fermerInfoMacro\(\)/.test(src))throw new Error('fermeture par le fond absente');

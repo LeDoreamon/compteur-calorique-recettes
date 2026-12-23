@@ -48,10 +48,10 @@ t('*** jamais aux courses ni au diagnostic, meme fini ***',()=>{
   X("findItem('"+p.id+"').qty=8");
 });
 t('*** affiche a part (Plats maison), pas dans la liste du frigo ***',()=>{
-  X("S.openCat={frigo:true}");
+  X("S.invTab='frigo'");
   if(X('renderInvCats()').indexOf('Cheesecake')>=0)throw new Error('dans le frigo');
   const h=X('renderPlatsMaison()');if(h.indexOf('Cheesecake')<0||h.indexOf('8 parts')<0)throw new Error('absent de Plats maison');
-  if(h.indexOf('rgba(233,161,59')<0)throw new Error('pas de couleur distincte');
+  if(h.indexOf('<h2>Plats maison</h2>')<0)throw new Error('pas de titre');
   eq(X('qtyLabel(findItem("'+plat().id+'"))'),'8 parts');
 });
 t('*** fini : masque 3 jours puis retire, une part rendue le fait revenir ***',()=>{

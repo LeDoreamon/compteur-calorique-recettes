@@ -137,9 +137,10 @@ t('le bloc Description/Photo a disparu',()=>{
   // il doit rester exactement 1 occurrence : celle du modal (bouton Photo interne)
   if(n>1)throw new Error(n+" occurrences de openAddMeal('photo') restantes");
 });
-t('le gros bouton d\'entree est conserve',()=>{
+t('le + de la barre et « Ajouter le … » d\'une carte vide menent au meme volet (refonte 12/2026)',()=>{
   const fs=require('fs');const html=fs.readFileSync('index.html','utf8');
-  if(!html.includes('Ajouter un repas libre'))throw new Error('bouton principal perdu');
+  if(!/<button id="fab-ajout" onclick="ouvrirMenuAjout\(\)"/.test(html))throw new Error('bouton principal perdu');
+  if(!/data-action="ajout-moment"/.test(html))throw new Error('ajout depuis une carte perdu');
 });
 
 console.log('\n---- '+pass+' ok, '+fail+' KO ----');

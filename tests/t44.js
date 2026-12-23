@@ -88,25 +88,20 @@ t('*** la table ne reference que des recettes existantes ***',()=>{
 });
 
 console.log('\n=== FL. Badge de synchro sur l\'accueil ===');
-t('*** le badge figure sur la page d\'accueil ***',()=>{
+t('*** le badge de synchro figure au pied de l\'onglet Jour ***',()=>{
   S.inv={frigo:[],placards:[],congelateur:[],epices:[]};S.dayMeals[S.today]=[];
   const h=G('renderAccueil')();
-  if(!/id="sync-badge-accueil"/.test(h))throw new Error('badge absent');
+  if(!/id="sync-badge"/.test(h))throw new Error('badge absent');
 });
 t('*** il est place sous les macros ***',()=>{
   const h=G('renderAccueil')();
   const iMac=h.indexOf('Lipides');
-  const iB=h.indexOf('sync-badge-accueil');
+  const iB=h.indexOf('id="sync-badge"');
   if(iB<iMac)throw new Error('badge au-dessus des macros');
 });
-t('*** les deux badges se mettent a jour ensemble ***',()=>{
-  if(!/function _majBadgesSync/.test(src))throw new Error('fonction absente');
-  const i=src.indexOf('function _majBadgesSync');
-  const b=src.slice(i,i+320);
-  if(!/'sync-badge','sync-badge-accueil'/.test(b))throw new Error('un seul badge traite');
-});
-t('plus aucune mise a jour isolee ne subsiste',()=>{
-  if(/getElementById\('sync-badge'\)/.test(src))
-    throw new Error('un point de mise a jour ignore le badge de l\'accueil');
+t('*** un seul badge, un seul point de mise a jour (refonte 12/2026) ***',()=>{
+  docEl('sync-badge').innerHTML='';G('_majBadgesSync')();
+  if(!docEl('sync-badge').innerHTML)throw new Error('badge fige');
+  eq((src.match(/getElementById\('sync-badge'\)/g)||[]).length,1);
 });
 console.log('\n---- '+pass+' ok, '+fail+' KO ----');

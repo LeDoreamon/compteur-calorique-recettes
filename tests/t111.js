@@ -40,7 +40,7 @@ t('*** œufs : la marge de 14 jours de l\'inventaire compte aussi ici ***',()=>{
   prepa();eq(pastille('oeufs').txt,'DLC 9j','date du carton -5 j + 14 j');
 });
 t('plat maison : sa date aussi',()=>{
-  prepa();eq(pastille('chili').txt,'DLC 2j ⚠');if(ligne('chili').indexOf('🍳 Chili maison')<0)throw new Error('nom du plat');
+  prepa();eq(pastille('chili').txt,'DLC 2j ⚠');if(ligne('chili').indexOf('>Chili maison<')<0)throw new Error('nom du plat');
 });
 t('*** recherche dans tout l\'inventaire : pastilles gardees ***',()=>{
   prepa();docEl('invpick-search').value='g';X('renderInvPick()');eq(pastille('gno').txt,'DLC 3j ⚠');

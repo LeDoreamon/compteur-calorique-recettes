@@ -15,35 +15,43 @@ function prepa(){
   X("S.dayMeals={};S.dayMeals[S.today]=[{name:'Bol poulet riz',macros:{kcal:500,prot:40,gluc:50,lip:10}}];");
   questions=[];
 }
-t('*** refuser la confirmation garde le repas ***',()=>{
-  prepa();reponse=false;clic(X('S.today'),0);
-  eq(X('S.dayMeals[S.today].length'),1);
-  eq(questions.length,1,'nombre de questions');
+const annonce=()=>sb.document.getElementById('k-annuler').innerHTML;
+t('*** supprimer un repas : tout de suite, sans question, avec « Annuler » (refonte 12/2026) ***',()=>{
+  prepa();clic(X('S.today'),0);
+  eq(X('S.dayMeals[S.today].length'),0);eq(questions.length,0,'nombre de questions');
+  X('annulerDernier()');eq(X('S.dayMeals[S.today].length'),1,'annule');eq(X('S.dayMeals[S.today][0].name'),'Bol poulet riz');
+});
+t('*** annuler reprend exactement le stock rendu ***',()=>{
+  prepa();X("S.dayMeals[S.today]=[{name:'Poulet',ings:[{id:'p',n:'Poulet',qty:150,unit:'g',mac:{kcal:1,prot:1,gluc:1,lip:1}}],macros:{kcal:100,prot:20,gluc:0,lip:1}}];");
+  clic(X('S.today'),0);eq(X('S.inv.frigo[0].qty'),350,'rendu');
+  X('annulerDernier()');eq(X('S.inv.frigo[0].qty'),200,'repris');eq(X('S.dayMeals[S.today].length'),1);
+  X('annulerDernier()');eq(X('S.dayMeals[S.today].length'),1,'une seule fois');
 });
 t('accepter supprime le repas',()=>{
   prepa();reponse=true;clic(X('S.today'),0);
   eq(X('S.dayMeals[S.today].length'),0);
 });
-t('le message nomme le repas et le jour',()=>{
-  prepa();reponse=false;clic(X('S.today'),0);
-  if(questions[0].indexOf('« Bol poulet riz »')<0)throw new Error(questions[0]);
-  if(questions[0].indexOf("d'aujourd'hui")<0)throw new Error(questions[0]);
+t('le message nomme le repas',()=>{
+  prepa();clic(X('S.today'),0);
+  if(annonce().indexOf('Bol poulet riz : retiré, stock rendu')<0)throw new Error(annonce());
+  if(!/onclick="annulerDernier\(\)">Annuler</.test(annonce()))throw new Error('bouton');
 });
-t('un repas d\'hier est annonce comme tel',()=>{
+t('un repas d\'hier revient a sa place',()=>{
   const hier=X('shiftDate(S.today,-1)');
-  X("S.dayMeals['"+hier+"']=[{name:'Omelette',macros:{kcal:300,prot:20,gluc:2,lip:20}}];");
-  questions=[];reponse=false;clic(hier,0);
-  if(questions[0].indexOf("d'hier")<0)throw new Error(questions[0]);
+  X("S.dayMeals['"+hier+"']=[{name:'Omelette',macros:{kcal:300,prot:20,gluc:2,lip:20}},{name:'Soupe',macros:{kcal:100,prot:2,gluc:2,lip:2}}];");
+  clic(hier,0);eq(X("S.dayMeals['"+hier+"'].length"),1);
+  X('annulerDernier()');eq(X("S.dayMeals['"+hier+"'].map(function(m){return m.name}).join()"),'Omelette,Soupe');
 });
 t('un index perime ne pose pas de question',()=>{
   prepa();clic(X('S.today'),5);
   eq(questions.length,0);
 });
-t('la croix offre une zone de tap de 40 px',()=>{
+t('le retrait se decouvre en glissant le repas vers la gauche, zone de tap de 60 px au moins',()=>{
   prepa();
   const h=X('renderMacros()');
-  const m=h.match(/data-action="delete-meal"[^>]*style="([^"]*)"/);
-  if(!m||m[1].indexOf('width:40px')<0||m[1].indexOf('height:40px')<0)throw new Error('style : '+(m&&m[1]));
+  if(!/class="k-glisse /.test(h)||!/data-action="copier-demain"/.test(h)||!/data-action="delete-meal"/.test(h))throw new Error('actions');
+  const css=fs.readFileSync('index.html','utf8').match(/\.k-act \{[^}]*\}/);
+  const w=css&&css[0].match(/width: (\d+)px/);if(!w||+w[1]<60)throw new Error('style : '+css);
 });
 
 console.log('\n=== IIIB. Service worker : reseau, delai, cache ===');

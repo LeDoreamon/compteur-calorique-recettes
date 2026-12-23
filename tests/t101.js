@@ -14,7 +14,7 @@ const prepa=()=>{
 console.log('\n=== LXXI. Plats maison : retirer un plat ===');
 t('*** un ✕ rouge sur chaque plat, en mode Modifier ou non (04/12/2026 : avant, seulement en mode Modifier) ***',()=>{
   [true,false].forEach(m=>{prepa();X('S.editMode='+m);const h=X('renderPlatsMaison()');
-    if(!/event\.stopPropagation\(\);supprimerPlat\('frigo','pl_nuggets'\)/.test(h))throw new Error('bouton absent, mode Modifier='+m);
+    if(!/style="color:var\(--red\);" onclick="supprimerPlat\('frigo','pl_nuggets'\)"/.test(h))throw new Error('bouton absent, mode Modifier='+m);
     if(h.indexOf('Supprimer ce plat')<0)throw new Error('libelle accessible');});
 });
 t('*** retirer : le plat quitte la carte, les ingredients restent deduits, il passe dans « Recemment supprimes » ***',()=>{

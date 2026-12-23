@@ -70,15 +70,18 @@ t('*** il est place avant la liste des categories ***',()=>{
   if(iBtn<0||iList<0)throw new Error('reperes introuvables');
   if(iBtn>iList)throw new Error('le bouton est sous la liste');
 });
-t('il disparait hors mode edition',()=>{
-  S.editMode=false;
-  if(/Ajouter un article/.test(G('renderInv')()))throw new Error('affiche a tort');
+t('*** « Ajouter un article » en haut du Stock, en mode Modifier ou non (demande de Liam, 23/12/2026) ***',()=>{
+  S.inv={frigo:[{id:'a',name:'Lait',qty:1,unit:'l'}],placards:[],congelateur:[],epices:[]};
+  [true,false].forEach(function(m){
+    S.editMode=m;const h=G('renderInv')();
+    const i=h.indexOf('Ajouter un article'),j=h.indexOf('inv-onglets');
+    if(i<0||j<0||i>j)throw new Error('mode Modifier='+m+' : '+i+' '+j);
+  });
   S.editMode=true;
 });
-t('le bouton du bas est conserve',()=>{
-  S.editMode=true;
-  const h=G('renderInvCats')();
-  if(!/openAddItem\('frigo'\)/.test(h))throw new Error('bouton du bas perdu');
+t('un seul bouton d\'ajout, qui vise l\'onglet ouvert',()=>{
+  const h=G('renderInv')();
+  eq((h.match(/openAddItem\(/g)||[]).length,1);
 });
 
 console.log('\n=== DX. Choix de la destination ===');
@@ -95,7 +98,7 @@ t('les quatre categories restent proposees',()=>{
 t('*** ouvrir depuis une categorie la selectionne visuellement ***',()=>{
   G('openAddItem')('placards');
   eq(docEl('aicat-placards').style.borderColor,'var(--blue)','bouton non surligne');
-  eq(docEl('aicat-frigo').style.borderColor,'rgba(246,237,227,.12)','autre bouton surligne a tort');
+  eq(docEl('aicat-frigo').style.borderColor,'color-mix(in srgb,var(--text) 12%,transparent)','autre bouton surligne a tort');
 });
 t('la destination interne suit le bouton',()=>{
   G('openAddItem')('epices');

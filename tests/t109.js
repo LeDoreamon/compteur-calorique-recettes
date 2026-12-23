@@ -41,20 +41,21 @@ t('*** recette perso (crochets) : meme couleur ; passage entre crochets hors de 
 });
 t('*** « Ce qu\'il faut » : pastilles a la couleur du rangement ***',()=>{
   prepa();sb.__r=R;const h=X('renderIngredients(__r)');
-  ['<span class="ing-puce ing-placards">80g · Riz basmati</span>','<span class="ing-puce ing-frigo">150g · Aiguillettes de poulet</span>',
-   '<span class="ing-puce ing-congelateur">50g · Framboises surgelées</span>','<span class="ing-puce ing-epices">1g · Poivre</span>'].forEach(x=>{if(h.indexOf(x)<0)throw new Error(x+' : '+h.slice(0,600));});
+  [['placards','Riz basmati','80 g'],['frigo','Aiguillettes de poulet','150 g'],['congelateur','Framboises surgelées','50 g'],['epices','Poivre','1 g']].forEach(x=>{
+    if(!new RegExp('<div class="k-ing ing-puce ing-'+x[0]+'"><i></i><span>'+x[1]+'<small>[^<]*</small></span><b>'+x[2]+'</b>').test(h))throw new Error(x+' : '+h.slice(0,600));});
+  if(h.indexOf('<small>reste 1000 g</small>')<0&&h.indexOf('<small>reste 1 000 g</small>')<0)throw new Error('ce qu\'il en reste : '+h.slice(0,400));
 });
-t('*** manquant (rouge ⚠) et interchangeable (🔄) gardent leur style ***',()=>{
+t('*** manquant : dit en rouge, avec ce qu\'il reste ; interchangeable : « au choix » ***',()=>{
   prepa();S.inv.frigo[0].qty=100;S.inv.frigo[1].name='Oeufs';
   sb.__r=Object.assign({},R,{used:[{id:'poulet_t',qty:150},{id:'riz_t',qty:80,flex:true},{id:'absent_t',n:'Truffe',qty:5}]});const h=X('renderIngredients(__r)');
-  if(!/color:var\(--red\)[^>]*>150g · Aiguillettes de poulet ⚠/.test(h))throw new Error('stock insuffisant');
-  if(!/color:var\(--orange\)[^>]*>🔄 80g · Riz basmati/.test(h))throw new Error('interchangeable');
-  if(!/>5 · Truffe ⚠/.test(h))throw new Error('absent');
-  if(/ing-puce/.test(h))throw new Error('couleur de rangement sur une pastille rouge ou orange');
+  if(!/class="k-ing ing-puce ing-frigo manque"><i><\/i><span>Aiguillettes de poulet<small>reste 100 g<\/small>/.test(h))throw new Error('stock insuffisant');
+  if(!/class="k-ing ing-puce ing-placards"><i><\/i><span>Riz basmati<small>au choix · /.test(h))throw new Error('interchangeable');
+  if(!/class="k-ing ing-puce manque"><i><\/i><span>Truffe<small>pas dans ton stock<\/small>/.test(h))throw new Error('absent');
+  if(!/\.k-ing\.manque small, \.k-ing\.manque > b \{ color: var\(--red\); \}/.test(src))throw new Error('rouge');
 });
 t('pastille : article recree sous le meme nom retrouve par son nom, comme les etapes et « cuisinable »',()=>{
   prepa();S.inv.placards[0].id='riz_nouveau';sb.__r={id:'x',used:[{id:'riz_t',n:'Riz basmati',qty:80}],steps:[]};
-  const h=X('renderIngredients(__r)');if(h.indexOf('<span class="ing-puce ing-placards">80g · Riz basmati</span>')<0)throw new Error('signale manquant a tort : '+h);
+  const h=X('renderIngredients(__r)');if(!/class="k-ing ing-puce ing-placards"><i><\/i><span>Riz basmati/.test(h))throw new Error('signale manquant a tort : '+h);
 });
 t('*** legende : seulement les rangements presents, dans l\'ordre de l\'inventaire ***',()=>{
   prepa();sb.__r=R;let h=X('renderIngredients(__r)');
@@ -64,15 +65,18 @@ t('*** legende : seulement les rangements presents, dans l\'ordre de l\'inventai
   sb.__r={id:'y',used:[{id:'riz_t',qty:80},{id:'soja_t',qty:15}],steps:[]};h=X('renderIngredients(__r)');eq(lib(h),'Placards');
   sb.__r={id:'z',used:[{id:'absent_t',n:'Truffe',qty:5}],steps:[]};h=X('renderIngredients(__r)');if(/ing-legende/.test(h))throw new Error('legende sans rangement');
 });
-t('*** couleurs lisibles : texte sur son fond teinte >= 4,5:1, et quatre teintes distinctes ***',()=>{
+t('*** couleurs lisibles : texte sur son fond teinte >= 4,5:1 dans les deux themes, et quatre teintes distinctes ***',()=>{
   const rgb=x=>[1,3,5].map(i=>parseInt(x.slice(i,i+2),16));
   const L=c=>{const f=v=>{v/=255;return v<=0.03928?v/12.92:Math.pow((v+0.055)/1.055,2.4);};return 0.2126*f(c[0])+0.7152*f(c[1])+0.0722*f(c[2]);};
-  const bg2=rgb('#17110D'),vus=[];
-  ['frigo','congelateur','placards','epices'].forEach(c=>{
-    const m=src.match(new RegExp('\\.ing-'+c+' \\{ background: rgba\\((\\d+),(\\d+),(\\d+),([.\\d]+)\\); color: (#[0-9A-Fa-f]{6}); \\}'));if(!m)throw new Error('style '+c);
-    const a=+m[4],fond=[+m[1],+m[2],+m[3]].map((v,i)=>v*a+bg2[i]*(1-a)),tx=rgb(m[5]);
-    const r=(Math.max(L(tx),L(fond))+0.05)/(Math.min(L(tx),L(fond))+0.05);if(r<4.5)throw new Error(c+' : '+r.toFixed(2));
-    if(vus.indexOf(m[5].toUpperCase())>=0)throw new Error('couleur en double');vus.push(m[5].toUpperCase());
+  const css=src.slice(src.indexOf('<style>'),src.indexOf('</style>')),clair=css.slice(css.indexOf(':root[data-theme="clair"]'));
+  [['sombre',css],['clair',clair]].forEach(([nom,bloc])=>{
+    const v=n=>(bloc.match(new RegExp('--'+n+': (#[0-9a-f]{6})','i'))||[])[1],vus=[];
+    ['frigo','congelateur','placards','epices'].forEach(c=>{
+      const m=src.match(new RegExp('\\.ing-hl\\.ing-'+c+' \\{ background: color-mix\\(in srgb, ?var\\(--([a-z]+)\\) (\\d+)%, ?transparent\\); color: var\\(--([a-z]+)\\); \\}'));if(!m)throw new Error('style '+c);
+      ['bg','bg2'].forEach(f=>{const bg=rgb(v(f)),a=+m[2]/100,fond=rgb(v(m[1])).map((x,i)=>x*a+bg[i]*(1-a)),tx=rgb(v(m[3]));
+        const r=(Math.max(L(tx),L(fond))+0.05)/(Math.min(L(tx),L(fond))+0.05);if(r<4.5)throw new Error(nom+' '+c+' sur --'+f+' : '+r.toFixed(2));});
+      if(vus.indexOf(v(m[3]))>=0)throw new Error('couleur en double');vus.push(v(m[3]));
+    });
   });
 });
 t('editeur de recette perso : les ingredients a inserer gardent la couleur de leur rangement',()=>{

@@ -48,7 +48,7 @@ t('*** la recherche couvre tout l\'inventaire, groupee par categorie, sans ongle
   prepa();S.invSearch='i';const h=X('renderInvCats()');
   if(/data-action="inv-tab"/.test(h))throw new Error('onglets pendant la recherche');
   ['Riz basmati','Biscuits','Petits pois'].forEach(n=>{if(h.indexOf(n)<0)throw new Error(n+' absent');});
-  if(!/Recherche dans tout l.inventaire/.test(h))throw new Error('mention');
+  if(!/Recherche dans tout le stock/.test(h))throw new Error('mention');
   S.invSearch='zzz';if(!/Aucun article ne correspond/.test(X('renderInvCats()')))throw new Error('aucun resultat');
 });
 t('onglet sans rien en stock : message clair',()=>{
@@ -56,15 +56,15 @@ t('onglet sans rien en stock : message clair',()=>{
 });
 t('*** dates limites : affichees a 14 jours ou moins (et depassees), masquees au-dela ***',()=>{
   prepa();let v=vis(X('renderInvCats()'));
-  if(!/Blanc de poulet .*DLC 3j/.test(v))throw new Error('3 j');if(!/Crème .*DLC 10j/.test(v))throw new Error('10 j');
-  if(/DLC \d\dj/.test(v.replace(/DLC 10j/,'')))throw new Error('date lointaine affichee (skyr : 30 j + 14 j de tolerance)');
-  X("S.invTab='placards'");if(!/DLC Expiré/.test(vis(X('renderInvCats()'))))throw new Error('depassee masquee');
+  if(!/Blanc de poulet 600 ?g 3\sj/.test(v))throw new Error('3 j : '+v.slice(0,300));if(!/Crème 200 ?g 10\sj/.test(v))throw new Error('10 j');
+  if(/\d\d\sj /.test(v.replace(/10\sj/,'')))throw new Error('date lointaine affichee (skyr : 30 j + 14 j de tolerance)');
+  X("S.invTab='placards'");if(!/Expiré/.test(vis(X('renderInvCats()'))))throw new Error('depassee masquee');
 });
 
 console.log('\n=== LXXVI. Mode Modifier compact ===');
 t('*** une ligne par article : nom, quantite, date en pastille (jj/mm) qui ouvre une petite fenetre, ✕ ***',()=>{
   prepa();X('S.editMode=true');const h=X('renderInvCats()');
-  const l=(h.match(/<div class="irow ied"[^]*?openItemDetail\('frigo','poulet'\)[^]*?✕<\/button><\/span>/)||[''])[0];
+  const l=(h.match(/<div class="irow ied"[^]*?openItemDetail\('frigo','poulet'\)[^]*?retirerArticle\('frigo','poulet'\)[^]*?<\/button><\/span>/)||[''])[0];
   if(!l)throw new Error('ligne compacte absente');
   const d=J(3);if(!new RegExp("onclick=\"choisirDateArticle\\('frigo','poulet'\\)\"[^>]*>"+d.slice(8,10)+'/'+d.slice(5,7)+'</button>').test(l))throw new Error('pastille de date : '+l);
   if(/type="date"/.test(l))throw new Error('champ date en direct : iOS le remplit au simple toucher');
@@ -73,7 +73,7 @@ t('*** une ligne par article : nom, quantite, date en pastille (jj/mm) qui ouvre
 });
 t('sans date : pastille 📅 ; un paquet garde −1 / +1',()=>{
   prepa();X('S.editMode=true');X("S.invTab='placards'");const h=X('renderInvCats()');
-  if(!/openItemDetail\('placards','riz'\)[^]*?stepInvPkg\('placards','riz',1\)[^]*?choisirDateArticle\('placards','riz'\)[^>]*>📅<\/button>/.test(h))throw new Error(h.slice(0,400));
+  if(!/openItemDetail\('placards','riz'\)[^]*?stepInvPkg\('placards','riz',1\)[^]*?choisirDateArticle\('placards','riz'\)[^>]*><svg/.test(h))throw new Error(h.slice(0,400));
 });
 t('*** changer une date en mode Modifier l\'enregistre (avant : rien n\'etait sauve) ***',()=>{
   prepa();let n=0;const vrai=X('saveState');sb.__s=()=>{n++;};X('saveState=__s');
@@ -97,21 +97,20 @@ t('*** les dates les plus proches, toutes categories, 14 jours ou moins ; ni sto
   prepa();const l=X('_aConsommerVite()').map(o=>o.it.id).join(',');
   eq(l,'biscuit,poulet,creme','depassee, 3 j, 10 j (pas le skyr, ni le jambon a 0, ni les lasagnes)');
   const h=X('renderConsommerVite()');
-  if(!/⏳ À consommer vite/.test(h)||h.indexOf("openItemDetail('placards','biscuit')")<0)throw new Error('bandeau');
-  if(!/onclick="toggleInvDlcSort\(\)">Tout voir par date ›/.test(h))throw new Error('lien vers le tri par DLC');
+  if(!/<h2>À finir vite<\/h2>/.test(h)||h.indexOf("openItemDetail('placards','biscuit')")<0)throw new Error('bandeau');
+  if(!/onclick="toggleInvDlcSort\(\)">Tout voir par date</.test(h))throw new Error('lien vers le tri par DLC');
 });
-t('au plus 5 lignes, « +N autres » sinon ; rien a signaler = pas de bandeau ; masque en mode Modifier',()=>{
+t('au plus 5 cartes ; « Tout voir par date » pour le reste ; rien a signaler = pas de bandeau ; masque en mode Modifier',()=>{
   prepa();for(let i=0;i<5;i++)S.inv.frigo.push({id:'x'+i,name:'Jambon '+i,qty:1,unit:'pcs',dlc:J(4+i)});
-  const h=X('renderConsommerVite()');eq((h.match(/class="iv-l"/g)||[]).length,5);if(!/\+3 autres · Tout voir par date/.test(h))throw new Error('autres');
+  const h=X('renderConsommerVite()');eq((h.match(/class="k-vite iv-l"/g)||[]).length,5);if(!/toggleInvDlcSort\(\)/.test(h))throw new Error('autres');
   X('S.editMode=true');eq(X('renderConsommerVite()'),'','mode Modifier');X('S.editMode=false');
   prepa();S.inv.frigo=[];S.inv.placards=[];eq(X('renderConsommerVite()'),'');
 });
-t('*** l\'ecran : tri par DLC garde tel quel en haut, puis recherche + Modifier sur une ligne, bandeau, onglets ***',()=>{
+t('*** l\'ecran : recherche + Modifier, tri par date, « Ajouter un article », puis « À finir vite », plats, onglets (refonte 12/2026) ***',()=>{
   prepa();const h=X('renderInv()');
-  const i=s=>h.indexOf(s);
-  if(!(i('Trier par DLC')>=0&&i('Trier par DLC')<i('class="inv-outils"')&&i('class="inv-outils"')<i('À consommer vite')&&i('À consommer vite')<i('class="inv-onglets"')))throw new Error('ordre');
-  if(!/class="inv-outils"><div style="position:relative;flex:1;min-width:0;"><input id="inv-search"[^]*?toggleEditMode\(\)[^>]*>✏️ Modifier</.test(h))throw new Error('ligne recherche + Modifier');
-  X('S.invDlcSort=true');const d=X('renderInv()');if(d.indexOf('Trier par DLC')<0||/inv-onglets/.test(d))throw new Error('vue triee par DLC (toutes categories) inchangee');
+  const o=['class="inv-outils"','toggleEditMode()','Trier par date limite','Ajouter un article</button>','<h2>À finir vite</h2>','<h2>Plats maison</h2>','class="inv-onglets"'].map(s=>h.indexOf(s));
+  if(o.some(i=>i<0)||o.some((v,k)=>k&&v<o[k-1]))throw new Error('ordre '+o.join());
+  X('S.invDlcSort=true');const d=X('renderInv()');if(d.indexOf('Trier par date limite')<0||/inv-onglets/.test(d))throw new Error('vue triee par date (tous les rangements)');
 });
 t('quantites a la francaise',()=>{
   eq(X("qtyLabel({qty:410,unit:'g',pkg:{size:500}})"),'410 g · 0,8 × 500 g');eq(X("qtyLabel({qty:1.5,unit:'kg'})"),'1,5 kg');

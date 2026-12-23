@@ -28,7 +28,7 @@ t('*** valider : panier -> achete (masque, garde son rayon) + A ranger, sauf �
   if(vue().indexOf('Rien d’autre à acheter')<0)throw new Error('message liste vide');
 });
 t('*** racheter : decocher un achete le remet sur la liste ***',()=>{
-  if(vue().indexOf('Afficher les achetés')<0)throw new Error('bouton afficher');X('basculerAchetes()');const h=vue();if(h.indexOf('acheté le 30/09')<0||h.indexOf('Masquer les achetés')<0)throw new Error('date achat / bouton');
+  if(vue().indexOf('Afficher l’acheté')<0&&!/Afficher les \d+ achetés/.test(vue()))throw new Error('bouton afficher');X('basculerAchetes()');const h=vue();if(h.indexOf('acheté le 30/09')<0||!/Masquer (l’acheté|les \d+ achetés)/.test(h))throw new Error('date achat / bouton');
   X("toggleShopItem('a')");eq(it('a').achete,undefined);eq(it('a').checked,false);
   X('basculerAchetes()');if(vue().indexOf('Lait')<0)throw new Error('pas revenu');
 });
@@ -43,7 +43,7 @@ t('suggestion de stock bas : un article achete n\'empeche pas la suggestion ni n
 });
 t('*** effacer les achetes (apres confirmation) ***',()=>{
   prepa();X("toggleShopItem('a');toggleShopItem('c');validateCourses();S.coursesVoirAchetes=true");
-  if(vue().indexOf('Effacer les 2 articles achetés')<0)throw new Error('bouton');
+  if(!/onclick="effacerAchetes\(\)">Ef/.test(vue()))throw new Error('bouton');
   X('effacerAchetes()');eq(X('S.shop.list.map(function(i){return i.id}).join()'),'b');
 });
 t('*** migration : les anciens « Deja achetes » rejoignent leur rayon, masques ***',()=>{

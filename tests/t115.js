@@ -18,14 +18,14 @@ const prep=(favs)=>{X(`S.inv={frigo:[],congelateur:[],placards:[{id:'riz_t',name
     used:[{id:'riz_t',qty:80}],steps:['Cuire 80 g de riz basmati.','Servir.'],extras:[]};S.aiRecipes.push(r);for(var j=RCP.length-1;j>=0;j--)if(RCP[j].id===id)RCP.splice(j,1);RCP.push(r);});`);};
 
 console.log('\n=== LXXXVIII. Garder une recette IA, mode cuisine, photos des recettes supprimees ===');
-t('*** recette ouverte : « Mode cuisine » partout, « Garder dans Mes recettes » sur les recettes de l\'IA seulement ***',()=>{
+t('*** recette ouverte : « Mode cuisine » des qu\'il y a des etapes, « Garder dans Mes recettes » sur les recettes de l\'IA seulement ***',()=>{
   prep();
-  const ia=X("_actionsRecette(findRecipe('ia1'))");
+  const ia=X("renderCard(findRecipe('ia1'))");
   if(ia.indexOf("ouvrirModeCuisine('ia1')")<0||ia.indexOf("garderRecetteIA('ia1')")<0)throw new Error(ia);
-  const cat=X("_actionsRecette(RCP.find(r=>!r.ai&&!r.custom&&(r.steps||[]).length))");
-  if(cat.indexOf('Mode cuisine')<0||cat.indexOf('Garder dans')>=0)throw new Error('catalogue : '+cat);
-  eq(X("_actionsRecette({id:'x',steps:[]})"),'','sans etape ni IA');
-  if(src.indexOf('${_actionsRecette(r)}${renderCardBottom(r)}')<0)throw new Error('absent de la carte');
+  const cat=X("renderCard(RCP.find(r=>!r.ai&&!r.custom&&(r.steps||[]).length))");
+  if(cat.indexOf('>Mode cuisine</button>')<0||cat.indexOf('Garder dans')>=0)throw new Error('catalogue : '+cat);
+  if(X("renderCard({id:'x',name:'X',used:[],steps:[]})").indexOf('Mode cuisine')>=0)throw new Error('sans etape');
+  eq(X("_actionsRecette({id:'x',steps:[]})"),'','ni IA, ni perso, ni photo : aucune action');
 });
 t('*** « Garder dans Mes recettes » : cette recette seule passe en recette perso, les autres restent ***',()=>{
   prep(['ia1']);X("garderRecetteIA('ia1')");

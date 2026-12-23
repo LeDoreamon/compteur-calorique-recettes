@@ -106,7 +106,7 @@ t('mot de passe d\'un autre compte : rien n\'est supprime',async()=>{
   if(appels.some(a=>a.m==='DELETE'||/accounts:delete/.test(a.u)))throw new Error('suppression lancee');
 });
 t('Reglages : bouton discret sous la deconnexion, mot de passe masque a la seconde etape',async()=>{
-  const i=src.indexOf('⏻ Se déconnecter</button>'),j=src.indexOf('onclick="closeSettings();demanderSuppressionCompte()"'),k=src.indexOf('>Supprimer mon compte</button>');
+  const i=src.indexOf('Se déconnecter</button>'),j=src.indexOf('onclick="closeSettings();demanderSuppressionCompte()"'),k=src.indexOf('>Supprimer mon compte</button>');
   if(i<0||j<i||j-i>40||k<j||k-j>400)throw new Error('bouton absent ou mal place');
   const f=src.slice(src.indexOf('function _ouvrirSuppressionCompte'),src.indexOf('function _msgSuppression('));
   if(!/mdp\.type='password'/.test(f))throw new Error('champ mot de passe non masque');

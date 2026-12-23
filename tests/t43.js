@@ -119,20 +119,20 @@ t('*** la page s\'affiche sans erreur ***',()=>{
 });
 t('le bloc macros du jour est present',()=>{
   const h=G('renderAccueil')();
-  ['Objectif du jour','Protéines','Glucides','Lipides'].forEach(function(x){
+  ['id="acc-objectif"','Protéines','Glucides','Lipides','Fibres'].forEach(function(x){
     if(h.indexOf(x)<0)throw new Error(x+' absent');
   });
 });
 t('*** les macros affichees sont celles du jour seul ***',()=>{
   stock();repas('breakfast',460,35);
   const h=G('renderAccueil')();
-  if(h.indexOf('35/'+sb.TARGETS.prot)<0)throw new Error('proteines du jour absentes');
+  if(h.indexOf('<b class="k-n">35</b> sur '+sb.TARGETS.prot+' g')<0)throw new Error('proteines du jour absentes');
 });
-t('le prochain repas est annonce',()=>{
+t('*** les recettes proposees sont celles du prochain repas ***',()=>{
   stock();
   const h=G('renderAccueil')();
-  if(!/Prochain repas/.test(h))throw new Error('bloc absent');
-  if(!/Petit déjeuner/.test(h))throw new Error('moment absent');
+  if(!/<h2>Pour le petit déjeuner<\/h2>/.test(h))throw new Error('bloc absent');
+  if(!/data-action="go-recipe"/.test(h))throw new Error('aucune recette');
 });
 t('les suggestions sont cliquables',()=>{
   stock();
@@ -141,12 +141,13 @@ t('les suggestions sont cliquables',()=>{
 });
 t('*** l\'activite du jour est proposee ***',()=>{
   const h=G('renderAccueil')();
-  if(!/data-action="open-burn"/.test(h))throw new Error('bouton absent');
+  if(h.indexOf('data-action="log-burn" data-day="'+S.today+'"')<0)throw new Error('bouton absent');
 });
+const feuille=()=>{let h='';const v=sb._feuille;sb._feuille=(id,t,c,p)=>{h=t+c+(p||'');};try{sb.ouvrirJournee();}finally{sb._feuille=v;}return h;};
 t('la depense s\'affiche une fois enregistree',()=>{
   stock();
   G('__setBurn')({[S.today]:{steps:12000,activities:[{kcal:300,n:'Muscu'}]}});
-  const h=G('renderAccueil')();
+  const h=feuille();
   if(!/Activité du jour/.test(h))throw new Error('section absente');
   if(!/12\s?000 pas/.test(h.replace(/\u202f|\u00a0/g,' ')))throw new Error('pas non affiches');
   if(!/Muscu/.test(h))throw new Error('activite non listee');
@@ -158,11 +159,10 @@ t('aucune ligne de depense si rien n\'est enregistre',()=>{
 });
 
 console.log('\n=== FH. Integration ===');
-t('*** l\'accueil est le premier onglet ***',()=>{
-  if(!/\['accueil','\\ud83c\\udfe0','Accueil'\]/.test(src))throw new Error('onglet absent');
+t('*** Jour est le premier onglet ***',()=>{
   const i=src.indexOf("const _BNAV=[");
-  const b=src.slice(i,i+120);
-  if(b.indexOf('accueil')>b.indexOf('recipes'))throw new Error('accueil n\'est pas en premier');
+  const b=src.slice(i,i+400);
+  if(i<0||b.indexOf("'accueil'")<0||b.indexOf("'accueil'")>b.indexOf("'recipes'"))throw new Error('Jour n\'est pas en premier');
 });
 t('on arrive sur l\'accueil au choix du profil',()=>{
   if(!/S\.mainTab='accueil'/.test(src))throw new Error('arrivee ailleurs');
@@ -176,12 +176,13 @@ t('*** l\'icone de l\'inventaire est un frigo dessine ***',()=>{
   if(!/fill="#8FA8B8"/.test(src))throw new Error('frigo non colore');
   if(/'inventory','\\ud83e\\uddca'/.test(src))throw new Error('glacon encore utilise');
 });
-t('ouvrir une suggestion mene a la recette',()=>{
-  if(!/action==='go-recipe'/.test(src))throw new Error('action absente');
-  const i=src.indexOf("action==='go-recipe'");
-  const b=src.slice(i,i+260);
-  if(!/S\.mainTab='recipes'/.test(b))throw new Error('ne change pas d\'onglet');
-  if(!/S\.openRec=/.test(b))throw new Error('ne deplie pas la recette');
+t('*** ouvrir une suggestion ouvre la recette en plein ecran, sans quitter Jour ***',()=>{
+  const id=sb.RCP.find(r=>r.id&&r.name&&r.used).id;S.mainTab='accueil';
+  sb._onActionClick({target:{closest:()=>({dataset:{action:'go-recipe',val:id},querySelector(){return null;}})}});
+  eq(S.openRec,id);eq(S.mainTab,'accueil');
+  if(docEl('root').innerHTML.indexOf('id="recette-plein"')<0)throw new Error('recette non affichee');
+  sb._onActionClick({target:{closest:()=>({dataset:{action:'fermer-recette'},querySelector(){return null;}})}});
+  eq(S.openRec,null);
 });
 console.log('\n---- '+pass+' ok, '+fail+' KO ----');
 
@@ -249,20 +250,20 @@ function poseJour(kcal,steps,acts){
 }
 t('*** les pas sont affiches avec leur apport ***',()=>{
   poseJour(2226,12400,[]);
-  const h=G('renderAccueil')();
+  const h=feuille();
   if(!/12\s?400 pas/.test(h.replace(/\u202f|\u00a0/g,' ')))throw new Error('pas absents');
   if(!/Activité du jour/.test(h))throw new Error('section absente');
 });
 t('*** chaque activite est listee par son nom ***',()=>{
   poseJour(2226,8000,[{kcal:300,n:'Muscu'},{kcal:180,n:'Vélo'}]);
-  const h=G('renderAccueil')();
+  const h=feuille();
   if(!/Muscu/.test(h))throw new Error('Muscu absente');
   if(!/Vélo/.test(h))throw new Error('Vélo absente');
   if(!/300 kcal/.test(h))throw new Error('calories de l\'activite absentes');
 });
 t('une activite sans nom reste lisible',()=>{
   poseJour(2000,0,[{kcal:250}]);
-  const h=G('renderAccueil')();
+  const h=feuille();
   if(/undefined/.test(h))throw new Error('nom manquant mal gere');
   if(!/Activité<\/span>/.test(h))throw new Error('libelle de repli absent');
 });
@@ -305,12 +306,18 @@ t('*** un depassement est annonce comme tel, avec son montant ***',()=>{
 t('*** le tracker n\'affiche plus de « Balance » ***',()=>{
   if(/Balance : /.test(src))throw new Error('l\'ancienne balance subsiste');
 });
-t('*** tracker : la marge du jour affiche, en bas du bloc, quel que soit l\'objectif ***',()=>{
-  if(!/le copie seul vers cette date\.<\/div>`:''\}\n\s*\$\{_htmlMarge\(dd,/.test(src))throw new Error('encadre absent sous « Copier vers »');
+t('*** la marge du jour affiche est sous les barres, une seule fois, quel que soit l\'objectif ***',()=>{
+  poseJour(1200,12000,[]);
+  ['perte','maintien','prise'].forEach(o=>{S.profil={objectif:o};
+    const h=G('renderAccueil')();
+    eq((h.match(/class="marge-jour"/g)||[]).length,1,o);
+    if(h.indexOf('class="marge-jour"')<h.indexOf('id="acc-objectif"'))throw new Error('au-dessus des barres');});
+  S.profil=null;
   if(/_ligneDeficitJour/.test(src))throw new Error('ancienne ligne de seche encore la');
 });
-t('la marge du tracker, de l\'accueil, du message et de la barre passent par le meme calcul',()=>{
-  ['_htmlMarge(dd,','_htmlMarge(jour,','var g=_margeJour(day);','var g=_margeJour(dd);'].forEach(function(s){if(src.indexOf(s)<0)throw new Error(s+' absent');});
+t('la marge de Jour, de la feuille du coach, du message et de la barre passent par le meme calcul',()=>{
+  ["+_htmlMarge(dd)\n",'var g=_margeJour(jour);','var g=_margeJour(day);','g=_margeJour(dd);'].forEach(function(s){if(src.indexOf(s)<0)throw new Error(s+' absent');});
+  eq((src.match(/\+_htmlMarge\(dd\)/g)||[]).length,2,'Jour et feuille');
   S.profil=null;
 });
 t('rien ne s\'affiche sans depense',()=>{

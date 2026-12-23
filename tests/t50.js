@@ -101,9 +101,9 @@ t('*** une photo passe toujours devant l\'illustration ***',()=>{
   if(h.indexOf('data:image/jpeg;base64,AAA')<0)throw new Error('photo absente');
   if(h.indexOf('<svg viewBox="0 0 100 100"')>=0)throw new Error('illustration en plus de la photo');
 });
-t('grande image depliee sans photo : 128 px',()=>{
+t('assiette en grand : meme emplacement avec ou sans photo',()=>{
   const src=fs.readFileSync('index.html','utf8');
-  if(src.indexOf("height:${p?'170px':'128px'}")<0)throw new Error('hauteur');
+  if(!/\.k-haut \{[^}]*height: calc\(258px \+ env\(safe-area-inset-top, 0px\)\)/.test(src))throw new Error('hauteur');
 });
 t('pas de collision avec les helpers existants',()=>{
   const src=fs.readFileSync('index.html','utf8');

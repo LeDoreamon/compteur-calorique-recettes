@@ -39,8 +39,7 @@ t('*** date du profil : un seul formateur par fuseau, et le bon jour apres chang
 });
 t('*** clics delegues : chaque data-action a son traitement, aucun traitement orphelin ***',()=>{
   const utilises=new Set((html.match(/data-action="[a-z-]+"/g)||[]).map(s=>s.slice(13,-1)));
-  /* boutons generes par navBtn('prev-day'…) */
-  (html.match(/navBtn\('([a-z-]+)'/g)||[]).forEach(s=>utilises.add(s.slice(8,-1)));
+  if(/data-action="'\+\(action\|\|'go-recipe'\)/.test(html))utilises.add('go-recipe');   /* _carteRecette : action par defaut */
   const f=html.slice(html.indexOf('function _onActionClick('),html.indexOf('ROOT.addEventListener(\'click\',_onActionClick)'));
   const traites=new Set((f.match(/action==='([a-z-]+)'/g)||[]).map(s=>s.slice(10,-1)));
   const sans=[...utilises].filter(a=>!traites.has(a)),morts=[...traites].filter(a=>!utilises.has(a));

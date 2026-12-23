@@ -58,9 +58,9 @@ t('le lien vers le tracker n\'apparait que dans sa plage',()=>{
   prepa();const d=X('shiftDate(S.today,-20)');X("_calMois='"+d.slice(0,7)+"';_calSel='"+d+"';");
   if(X('renderCalendrier()').indexOf('cal-tracker')>=0)throw new Error('lien hors plage');
 });
-t('Voir dans le tracker ouvre Recettes sur ce jour',()=>{
+t('Voir ce jour ouvre l\'onglet Jour a la bonne date',()=>{
   prepa();const d=X('shiftDate(S.today,-2)');clic('cal-tracker',d);
-  eq(X('S.mainTab'),'recipes');eq(X('S.displayDate'),d);
+  eq(X('S.mainTab'),'accueil');eq(X('S.displayDate'),d);
 });
 t('bilan du mois : jours dans la cible sur jours saisis complets',()=>{
   prepa();X("_calMois='2026-08';S.dayMeals['2026-08-01']="+repas(2000)+";S.dayMeals['2026-08-02']="+repas(2500)+";S.dayMeals['2026-08-03']="+repas(500)+";");
