@@ -117,6 +117,7 @@ async function contexte(b,auth,heure,clair){
   const nuitEtClair=async()=>{const p2=await ouvrir(23),p3=await ouvrir(13,true),t=`S.mainTab='accueil';render();${haut}`;
    await prendre(p2,'60-kakin-nuit',t,{attente:6500});
    await prendre(p2,'61-kakin-reveille',`toucherKakin();`,{attente:1300});
+   await prendre(p2,'61b-kakin-ferme',`toucherKakin();toucherKakin();`,{attente:3500});
    await prendre(p3,'62-theme-clair',t,{attente:1800});};
   await Promise.all([connexion(),jourEtRecettes(),stockEtBilan(),nuitEtClair()]);
   if(logs.length)console.log(logs.slice(0,8).join('\n'));

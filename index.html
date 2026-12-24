@@ -287,6 +287,9 @@ button { font-family: var(--font); font-size: 14px; cursor: pointer; transition:
 #etal-cri.on { opacity: 1; transform: none; }
 #etal-cri.on ~ #etal-reste { opacity: 0; }
 .etal-ferme .pan, .etal-ferme #etal-reste { opacity: 0; }
+/* le grand rideau (troisieme clic de la nuit) passe devant les pans, le chiffre et Kakin : il les cache et prend les clics */
+#etal-rideau { position: absolute; z-index: 3; inset: 0; width: 100%; height: 100%; display: none; image-rendering: pixelated; image-rendering: crisp-edges; image-rendering: pixelated; }
+#etal-rideau.on { display: block; }
 #barre-reste { display: flex; align-items: center; gap: 10px; cursor: pointer; position: fixed; z-index: 60; left: 0; right: 0; top: 0; padding: calc(9px + env(safe-area-inset-top, 0px)) 18px 9px; border: 0; border-bottom: 1px solid var(--border); border-radius: 0; box-shadow: none; background: var(--bg); font-size: 14px; font-weight: 700; color: var(--text); }
 @media (display-mode: standalone) { .k-page { padding-top: calc(12px + env(safe-area-inset-top, 0px)); } #etal-hero { padding-top: calc(8px + env(safe-area-inset-top, 0px)); } }
 /* page Jour */
@@ -634,7 +637,7 @@ div[id$="-overlay"] button:not([class*="k-"]):not(.inv-onglet):not(.mdp-oeil) { 
     <a id="set-guide" href="guide.pdf" target="_blank" rel="noopener" style="display:block;box-sizing:border-box;width:100%;margin-top:10px;padding:10px;background:transparent;border:0.5px solid var(--border);border-radius:8px;color:var(--text2);font-size:13px;text-align:center;text-decoration:none;">Guide d'utilisation (PDF)</a>
     <button onclick="closeSettings();deconnexion()" style="width:100%;margin-top:10px;padding:10px;background:transparent;border:0.5px solid color-mix(in srgb,var(--red) 40%,transparent);border-radius:8px;color:var(--red);font-size:13px;cursor:pointer;">Se déconnecter</button>
     <button onclick="closeSettings();demanderSuppressionCompte()" style="display:block;margin:14px auto 0;background:none;border:0;padding:6px 10px;color:var(--red);font-size:12px;cursor:pointer;font-family:inherit;text-decoration:underline;">Supprimer mon compte</button>
-    <div style="font-size:11px;color:var(--text3);text-align:center;margin-top:12px;">Dorayaki · build 2026-12-24 17h44 · <button onclick="montrerNouveautes()" style="background:none;border:0;padding:0;color:var(--blue);font-size:11px;cursor:pointer;font-family:inherit;text-decoration:underline;">Quoi de neuf ?</button></div>
+    <div style="font-size:11px;color:var(--text3);text-align:center;margin-top:12px;">Dorayaki · build 2026-12-24 22h24 · <button onclick="montrerNouveautes()" style="background:none;border:0;padding:0;color:var(--blue);font-size:11px;cursor:pointer;font-family:inherit;text-decoration:underline;">Quoi de neuf ?</button></div>
   </div>
 </div>
 
@@ -912,12 +915,15 @@ div[id$="-overlay"] button:not([class*="k-"]):not(.inv-onglet):not(.mdp-oeil) { 
     <button onclick="lookupBarcode(document.getElementById('scan-code').value)" style="padding:11px 17px;background:var(--or);border:none;border-radius:9px;color:var(--sur-or);font-size:14px;font-weight:700;cursor:pointer;">OK</button>
   </div>
 </div>
-<script src="catalogue.js?v=2026-12-24-1744"></script>
+<script src="catalogue.js?v=2026-12-24-2224"></script>
 <script>
 // Nouveautes : a chaque build, une entree en tete (BUILD_ID = sw.js CACHE sans
 // « macros- »). Montrees une fois par appareil, a la premiere ouverture qui suit.
-const BUILD_ID='2026-12-24-1744';
+const BUILD_ID='2026-12-24-2224';
 const NOUVEAUTES=[
+  {b:'2026-12-24-2224',points:[
+    'La nuit, si tu embêtes Kakin une troisième fois, il ferme boutique : il éteint tout, baisse le rideau, et l’étal rouvre doucement quelques secondes après.'
+  ]},
   {b:'2026-12-24-1744',points:[
     'Dépense du jour : ce que tu as noté et ce qui sert à ajouter une activité sont maintenant bien séparés, avec des boutons plus lisibles.',
     'iPhone : les champs de date ne débordent plus à droite de l’écran.'
@@ -4780,7 +4786,27 @@ function _kakinScene(ctx,h,t,v){
   return img;
   }finally{_pxW=PX_L;_pxH=PX_H;}
 }
-/* La nuit, il dort. Chaque clic l'agace un peu plus : 1 un oeil s'ouvre, 2 il se redresse, 3 il explose puis disparait sous la couette */
+/* Troisieme clic de la nuit (24/12/2026, idee de Liam) : il explose, tire le cordon une fois (les lumieres s'eteignent), une
+   deuxieme (le grand rideau tombe), l'etal reste ferme FERME_PAUSE secondes, puis le rideau remonte doucement et tout se rallume.
+   e = secondes depuis le clic ; clos = pans, chiffre et Kakin ne repondent plus. */
+const FERME_TIRE=1.6,FERME_TOMBE=2.2,FERME_BAS=2.85,FERME_PAUSE=3,FERME_MONTE=2.2,FERME_FIN=9.2;
+function _fermeture(e,calme){
+  var r=0,h0=FERME_BAS+FERME_PAUSE,h1=h0+FERME_MONTE,u;
+  if(e>=FERME_TOMBE&&e<FERME_BAS){u=(e-FERME_TOMBE)/(FERME_BAS-FERME_TOMBE);r=u<0.62?Math.pow(u/0.62,2):1-0.07*Math.sin((u-0.62)/0.38*Math.PI);}   /* il tombe, puis un petit rebond */
+  else if(e>=FERME_BAS&&e<h0)r=1;
+  else if(e>=h0&&e<h1)r=1-_lisse((e-h0)/FERME_MONTE);
+  if(calme)r=r>0.5?1:0;   /* mouvement reduit : ferme, puis ouvert, sans defilement */
+  return {rideau:r,clos:e>=FERME_TOMBE&&e<h1,fini:e>=FERME_FIN,
+    feux:[e<FERME_TIRE||e>=h1+0.1,e<FERME_TIRE+0.12||e>=h1+0.4,e<FERME_TIRE+0.24||e>=h1+0.7]};   /* lanterne gauche, lanterne droite, guirlande et salle */
+}
+/* cordon : hauteur de la poignee dans le dessin de Kakin (null = pas encore descendu, ou remonte) */
+const CORDON_X=51;
+function _cordon(e){
+  if(e<0.95||e>3)return null;
+  var y=e<1.2?-14+33*_lisse((e-0.95)/0.25):19,tir=function(t0){var u=(e-t0+0.1)/0.1;return u<0?0:(u<1?u:Math.max(0,1-(e-t0)/0.22));};
+  return y+7*Math.max(tir(FERME_TIRE),tir(FERME_TOMBE))-(e>2.6?33*_lisse((e-2.6)/0.4):0);
+}
+/* La nuit, il dort. Chaque clic l'agace un peu plus : 1 un oeil s'ouvre, 2 il se redresse, 3 il explose et ferme la boutique */
 function _kakinReveil(ctx,niv,t){
   _pxW=KAKIN_L;_pxH=KAKIN_H;
   try{
@@ -4789,11 +4815,15 @@ function _kakinReveil(ctx,niv,t){
   if(niv===1){o.yeux=t<0.25?'ferme':'clin';o.sourcils='colere';o.regard=t>1.5?[-1,0]:[1,0];o.souffle=t>0.5?((t-0.5)*0.8)%1.4:-1;}
   else if(niv===2){var u=_lisse(t/0.25);dyn=Math.round(5-7*u);couv=Math.round(44+4*u);o.yeux='mi';o.colere=true;o.bouche='serre';o.dx=t<0.5?(Math.sin(t*40)>0?1:-1):0;o.souffle=t>1?((t-1)*0.9)%1.4:-1;}
   else{
-    if(t<1.3){var v=_lisse(t/0.18);dyn=Math.round(5-11*v);couv=Math.round(44+6*v);o.yeux='effort';o.colere=true;o.bouche='grand';o.dx=Math.sin(t*46)>0?1:-1;
-      for(var k=0;k<5;k++){var a=-2.6+k*0.52,r=27+((t*26+k*3)%8);_pxTrait(E,cx+Math.cos(a)*r,cy-6+Math.sin(a)*r,cx+Math.cos(a)*(r+4),cy-6+Math.sin(a)*(r+4),0.5,'#ff7a66');}}
-    else{var w=_lisse((t-1.3)/0.35);dyn=Math.round(-6+9*w);couv=Math.round(50-21*w);m=w<0.5;o.yeux='ferme';o.dx=t<3.2?(Math.sin(t*30)>0?1:0):0;}
+    if(t<FERME_TOMBE+0.2){var v=_lisse(t/0.18),crie=t<1.25;dyn=Math.round(5-11*v);couv=Math.round(44+6*v);o.yeux=crie?'effort':'mi';o.colere=true;o.bouche=crie?'grand':'serre';o.dx=crie?(Math.sin(t*46)>0?1:-1):0;
+      if(crie)for(var k=0;k<5;k++){var a=-2.6+k*0.52,r=27+((t*26+k*3)%8);_pxTrait(E,cx+Math.cos(a)*r,cy-6+Math.sin(a)*r,cx+Math.cos(a)*(r+4),cy-6+Math.sin(a)*(r+4),0.5,'#ff7a66');}}
+    else{var w=_lisse((t-FERME_TOMBE-0.2)/0.3);dyn=Math.round(-6+9*w);couv=Math.round(50-21*w);m=w<0.5;o.yeux='ferme';}
   }
-  o.dy=dyn;o.mg=[cx+(o.dx||0)-11,couv+1];o.md=[cx+(o.dx||0)+11,couv+1];
+  var ec=11+4.5*Math.max(0,Math.min(1,(5-dyn)/11));   /* dresse, ses epaules sont plus haut : mains plus ecartees, sinon bras trop court */
+  o.dy=dyn;o.mg=[cx+(o.dx||0)-ec,couv+1];o.md=[cx+(o.dx||0)+ec,couv+1];
+  if(niv===3&&t>1.15&&t<FERME_TOMBE+0.2){   /* la main attrape la poignee du cordon et la suit */
+    var cy2=_cordon(t),pr=_lisse((t-1.15)/0.2);o.md=[o.md[0]+(CORDON_X-o.md[0])*pr,o.md[1]+(cy2-o.md[1])*pr];o.coudeD='dehors';
+  }
   _pxLitFond(P,0);_pxLitDevant(X,couv);
   var info=_pxPerso(C,E,t,o);if(m){_pxMain(X,info.mg[0],info.mg[1]);_pxMain(X,info.md[0],info.md[1]);}
   var img=ctx.createImageData(KAKIN_L,KAKIN_H),dd=img.data;
@@ -4872,7 +4902,8 @@ function _majChapeauKakin(){try{var m=_decorMaintenant();KAKIN_CHAPEAU=m.noel?'n
 const ETAL_MAX=216;
 function _largeurEtal(W){return W<=ETAL_MAX+24?{l:W,x:0}:{l:ETAL_MAX,x:Math.floor((W-ETAL_MAX)/2)};}
 var Etal=(function(){
-  var E={lv:[0,0,0,0],vise:[0,0,0,0],et:['','','',''],ouv:[1,1,1,1],t1:0,vent:0,humeur:'fourchette',v:null,t0:0,plats:[],pt:[],rev:0,revT:0,niv:0,dernClic:0,noir:0,raf:0,m:null,cle:''};
+  var E={lv:[0,0,0,0],vise:[0,0,0,0],et:['','','',''],ouv:[1,1,1,1],t1:0,vent:0,humeur:'fourchette',v:null,t0:0,plats:[],pt:[],rev:0,revT:0,niv:0,dernClic:0,F:null,toc:-9,raf:0,m:null,cle:''};
+  var rc=null,rx=null,toile=null,ecriteau=null;   /* le grand rideau, son tissu et son ecriteau */
   var cv=null,ctx=null,fond=null,kc=null,kx=null,W=195,H=182,y0=58,yC=164,L=195,X0=0,dern=0,verif=0;   /* L, X0 : largeur et bord gauche de l'etal (_largeurEtal) */
   var calme=false;try{calme=window.matchMedia('(prefers-reduced-motion: reduce)').matches;}catch(e){}
   function bayer(x,y){return (_BAYER[(y&3)*4+(x&3)]+0.5)/16;}
@@ -4882,7 +4913,7 @@ var Etal=(function(){
     var h=document.getElementById('etal-hero');cv=document.getElementById('etal-decor');
     if(!h||!cv||!cv.getContext||!h.clientWidth){cv=null;return false;}
     W=Math.ceil(h.clientWidth/2);H=Math.ceil(h.clientHeight/2);cv.width=W;cv.height=H;ctx=cv.getContext('2d');if(!ctx){cv=null;return false;}
-    y0=H-123;yC=H-11;var g=_largeurEtal(W);L=g.l;X0=g.x;document.documentElement.style.setProperty('--x0',X0*2+'px');
+    y0=H-123;yC=H-11;rc=document.getElementById('etal-rideau');rx=rc&&rc.getContext?rc.getContext('2d'):null;if(rx){rc.width=W;rc.height=H-y0;}toile=null;var g=_largeurEtal(W);L=g.l;X0=g.x;document.documentElement.style.setProperty('--x0',X0*2+'px');
     if(!kc){kc=document.createElement('canvas');kc.width=KAKIN_L;kc.height=KAKIN_H;kx=kc.getContext('2d');}
     var p=(L-48)/4;[].forEach.call(document.querySelectorAll('.pan'),function(b,i){b.style.left=(X0+24+i*p)*2+'px';b.style.width=(p-1)*2+'px';});
     if(!E.pt.length)for(var i=0;i<72;i++)E.pt.push([Math.random(),Math.random(),0.5+Math.random(),Math.random()*6]);
@@ -4949,13 +4980,18 @@ var Etal=(function(){
       if(hiver)R(x,y,g?2:1,g?2:1,Z.p[jourC?0:1]);else{var o=Math.sin(t*3+f[3])>0;R(x,y,o?3:2,o?2:3,Z.p[g?0:1]);if(o)R(x+2,y+1,1,1,Z.p[1]);}});
     else if(!jourC)E.pt.slice(0,12).forEach(function(f){var a=Math.sin(t*1.4+f[3]*3);if(a>0.1)R(Math.round(f[0]*W+7*Math.sin(t*0.5+f[3])),Math.round(y0-26+f[1]*18+3*Math.sin(t*0.7+f[3]*2)),a>0.7?2:1,1,'#e9ff8a');});   /* lucioles */
     try{
-      if(E.rev){var e=t-E.revT;if(e>[0,2.6,3.2,5.2][E.rev]){if(E.rev===3)E.niv=0;E.rev=0;E.noir=0;E.t0=t-7;}
-        else{_kakinReveil(kx,E.rev,calme?0.8:e);E.noir=E.rev===3&&e>1.5?1:0;}}
+      E.F=null;
+      if(E.rev){var e=t-E.revT;if(E.rev===3)E.F=_fermeture(e,calme);
+        if(E.rev===3?E.F.fini:e>[0,2.6,3.2][E.rev]){if(E.rev===3)E.niv=0;E.t0=E.rev===3?t-7-e+FERME_BAS:t-7;E.rev=0;E.F=null;}
+        else if(E.rev===3&&e>=FERME_BAS)_kakinScene(kx,'nuit',calme?6.2:7+e-FERME_BAS);   /* derriere le rideau, il s'est rendormi */
+        else _kakinReveil(kx,E.rev,calme?0.8:e);}
       if(!E.rev)_kakinScene(kx,E.humeur,calme?(E.humeur==='nuit'?6.2:1.2):Math.max(0,t-E.t0),E.v);
     }catch(er){}
-    c.save();c.translate(X0,0);var W0=W;W=L;   /* l'etal, dans son propre repere */
+    var W0=W,feux=E.F?E.F.feux:[true,true,true];
+    c.save();c.translate(X0,0);W=L;   /* l'etal, dans son propre repere */
     E.plats.slice(0,6).forEach(function(k,i){var x=W-20-i*15,y=yC-6;R(x,y,12,1,'#fdf3e4');R(x+1,y-1,10,1,k);R(x+3,y-2,6,1,k);R(x+1,y+1,10,2,'#e4d6bc');R(x+2,y+3,8,2,'#c9b99c');R(x+4,y+5,4,1,'#a89a82');});
-    c.drawImage(kc,9,yC-60);
+    var cache=!!E.F&&E.F.rideau===1;   /* rideau baisse : Kakin n'est pas dessine, rien ne depasse sous la frange */
+    if(!cache)c.drawImage(kc,9,yC-60);
     R(7,y0+9,W-14,2,'#c48d52');R(7,y0+11,W-14,1,'#4a2e16');
     var pw=(W-48)/4,HN=52;
     for(i=0;i<4;i++){
@@ -4971,22 +5007,63 @@ var Etal=(function(){
         if(y>=6&&y<16&&o>0.9){var s=ETAL_SYMB[i][(y-6)>>1],mg=(w-14)>>1;for(x=0;x<7;x++)if(s[x]==='#')R(X+mg+x*2,Y,2,1,'#ffffff');}
       }
     }
-    if(m.noel){   /* guirlande */
-      var fy=function(x){return y0+4+Math.round(5*Math.sin((x%32)/32*Math.PI));};
-      for(x=0;x<W;x++)R(x,fy(x),1,1,'#1d4a2a');
-      for(i=0,x=4;x<W;x+=8,i++){var gy=fy(x)+1,on=calme||Math.floor(t*1.6+i*0.5)%2,k=ETAL_GUIR[i%4];
-        if(on&&!jourC){R(x-2,gy,5,3,_alpha(k,0.3));R(x-1,gy-1,3,5,_alpha(k,0.3));}R(x-1,gy,3,3,on?k:'#5a2a34');if(on)R(x-1,gy,1,1,'#ffffff');}
-    }
+    var fil=E.rev===3&&!calme?_cordon(t-E.revT):null;   /* le cordon, au ras du 2e pan */
+    if(fil!==null){var fb=yC-60+Math.round(fil)-3;R(9+CORDON_X,y0+12,1,fb-y0-12,'#f3dcb4');R(10+CORDON_X,y0+12,1,fb-y0-12,'#5e3b1d');}
+    if(m.noel)guirlande(c,t,jourC,feux[2]);
     if(Z.p)for(i=0;i<7;i++){var f=E.pt[i],yy=((t*(hiver?0.07:0.05)*(0.8+f[2]*0.4)+f[1])%1)*(yC-y0)+y0,xx=Math.round(((f[0]+i*0.13)%1)*W+9*Math.sin(t*0.7+f[3]));
       if(hiver)R(xx,Math.round(yy),1,1,'#ffffff');else R(xx,Math.round(yy),2,Math.sin(t*3+i)>0?1:2,Z.p[i&1]);}
-    [15,W-16].forEach(function(lx){   /* lanternes */
-      var b=calme?0:Math.round(Math.sin(t*1.2+lx)*0.8),n=!jourC&&!E.noir;R(lx,y0+9,1,5,'#2b0f1a');
+    [15,W-16].forEach(function(lx,k){   /* lanternes */
+      var b=calme?0:Math.round(Math.sin(t*1.2+lx)*0.8),n=!jourC&&feux[k];R(lx,y0+9,1,5,'#2b0f1a');
       for(var y=0;y<17;y++){var r=Math.round(6.3*Math.sqrt(Math.max(0,1-Math.pow((y-8)/9.4,2))));
-        for(var x=-r;x<=r;x++){var f=Math.abs(x)/7;R(lx+b+x,y0+14+y,1,1,E.noir?(y%4===3?'#3f1420':'#5a1f2a'):(y%4===3?'#a8261f':(f<0.35?(n?'#ffd98a':'#f4664b'):(f<0.7?(n?'#ff9a55':'#e4503c'):'#c93a2c'))));}}
+        for(var x=-r;x<=r;x++){var f=Math.abs(x)/7;R(lx+b+x,y0+14+y,1,1,!feux[k]?(y%4===3?'#3f1420':'#5a1f2a'):(y%4===3?'#a8261f':(f<0.35?(n?'#ffd98a':'#f4664b'):(f<0.7?(n?'#ff9a55':'#e4503c'):'#c93a2c'))));}}
       R(lx+b-3,y0+13,7,1,'#2b0f1a');R(lx+b-3,y0+31,7,1,'#2b0f1a');R(lx+b,y0+32,1,4,'#f5ae3d');
     });
-    if(E.noir){c.fillStyle='#0a0412aa';c.fillRect(0,y0+4,W,yC-y0-4);c.drawImage(kc,9,yC-60);}
-    c.restore();W=W0;
+    if(!feux[1]){c.fillStyle='#0a0412aa';c.fillRect(0,y0+8,W,yC-y0-8);if(!cache)c.drawImage(kc,9,yC-60);}
+    c.restore();
+    try{grandRideau(t,m,jourC);}finally{W=W0;}
+  }
+  function guirlande(c,t,jourC,allumee){
+    var R=function(x,y,w,h,k){c.fillStyle=k;c.fillRect(x,y,w,h);},fy=function(x){return y0+4+Math.round(5*Math.sin((x%32)/32*Math.PI));},x,i;
+    for(x=0;x<W;x++)R(x,fy(x),1,1,'#1d4a2a');
+    for(i=0,x=4;x<W;x+=8,i++){var gy=fy(x)+1,on=allumee&&(calme||Math.floor(t*1.6+i*0.5)%2),k=ETAL_GUIR[i%4];
+      if(on&&!jourC){R(x-2,gy,5,3,_alpha(k,0.3));R(x-1,gy-1,3,5,_alpha(k,0.3));}R(x-1,gy,3,3,on?k:'#5a2a34');if(on)R(x-1,gy,1,1,'#ffffff');}
+  }
+  /* le grand rideau de la fermeture : tissu azuki a plis, ourlet dore, ecriteau « FERMÉ » ; dessine une fois, puis descendu et remonte */
+  function tisser(){
+    var w=L-14,ht=109,T=['#33101c','#4a1626','#68202f','#83303f'],c,x,y,R=function(x,y,w,h,k){c.fillStyle=k;c.fillRect(x,y,w,h);};
+    toile=document.createElement('canvas');toile.width=w;toile.height=ht;c=toile.getContext('2d');
+    for(x=0;x<w;x++){var pli=0.5+0.5*Math.sin(x*Math.PI*2/13+0.7*Math.sin(x*0.07));
+      for(y=0;y<ht-7;y++){var v=Math.max(0,Math.min(2.99,pli*2.5+0.5*y/ht)),i=v|0;R(x,y,1,1,T[v-i>bayer(x,y)?i+1:i]);}
+      R(x,ht-7,1,1,'#33101c');R(x,ht-6,1,1,'#ffd98a');R(x,ht-5,1,2,pli>0.4?'#e0a03c':'#b97a2a');R(x,ht-3,1,x%2?3:2,x%2?'#c98a30':'#8d5c31');}
+    ecriteau=document.createElement('canvas');ecriteau.width=62;ecriteau.height=36;c=ecriteau.getContext('2d');
+    for(x=0;x<22;x++){R(30-x,1+Math.round(x*0.5),1,1,'#d9b98a');R(31+x,1+Math.round(x*0.5),1,1,'#d9b98a');}R(30,0,2,2,'#ffd98a');
+    R(1,11,60,25,'#3a2110');R(0,12,62,23,'#3a2110');R(1,12,60,23,'#b67c42');R(1,12,60,1,'#e8bd85');R(1,33,60,2,'#8d5c31');
+    for(x=2;x<60;x++)for(y=14;y<33;y++)if(_bruit(x>>3,y)>0.72)R(x,y,1,1,'#a36c37');
+    x=8;[[7,[[0,0,2,11],[2,0,5,2],[2,4,4,2]]],[7,[[0,0,2,11],[2,0,5,2],[2,4,4,2],[2,9,5,2]]],[8,[[0,0,2,11],[2,0,4,2],[6,1,2,4],[2,5,4,2],[4,7,2,2],[5,8,2,2],[6,9,2,2]]],
+     [9,[[0,0,2,11],[7,0,2,11],[2,1,1,3],[3,2,1,3],[4,3,1,3],[5,2,1,3],[6,1,1,3]]],[7,[[0,0,2,11],[2,0,5,2],[2,4,4,2],[2,9,5,2],[4,-4,2,1],[3,-3,2,1]]]].forEach(function(l){
+      l[1].forEach(function(q){R(x+q[0],19+q[1],q[2],q[3],'#2e0f1b');});x+=l[0]+2;});
+  }
+  function grandRideau(t,m,jourC){
+    var F=E.F,ferme=!!F&&F.clos;if(!rx)return;
+    if(rc.className!==(ferme?'on':''))rc.className=ferme?'on':'';
+    if(!ferme)return;
+    if(!toile)tisser();
+    var e=t-E.revT,c=rx,R=function(x,y,w,h,k){c.fillStyle=k;c.fillRect(x,y,w,h);},ht=toile.height,x,k;
+    c.clearRect(0,0,rc.width,rc.height);c.save();c.translate(X0,-y0);
+    var bas=y0+8+(yC+5-y0-8)*F.rideau,remue=calme?0:(F.rideau<1?1.5:0.5)+1.6*Math.exp(-3*Math.abs(e-FERME_BAS))+Math.exp(-3*(t-E.toc));
+    c.save();c.beginPath();c.rect(7,y0+8,W-14,yC+5-y0-8);c.clip();
+    for(k=0,x=0;x<toile.width;x+=13,k++){var pw=Math.min(13,toile.width-x),dy=-Math.round((0.5+0.5*Math.sin(t*2.6+k*0.9))*remue);c.drawImage(toile,x,0,pw,ht,7+x,Math.round(bas)-ht+dy,pw,ht);}
+    c.fillStyle='#0a041238';c.fillRect(7,y0+8,W-14,Math.max(0,Math.round(bas)-y0-8));
+    R(7,y0+8,W-14,2,'#0a041288');R(7,y0+10,W-14,2,'#0a041244');   /* ombre du toit */
+    /* l'ecriteau se balance quand le rideau touche le comptoir, ou quand on toque */
+    var a=calme?0:0.02*Math.sin(t*1.7)+0.17*Math.exp(-1.3*Math.max(0,e-FERME_BAS+0.25))*Math.sin((e-FERME_BAS+0.25)*7)+0.15*Math.exp(-1.6*(t-E.toc))*Math.sin((t-E.toc)*9),ex=(W>>1)-31,ey=Math.round(bas)-85;
+    for(x=0;x<62;x++)c.drawImage(ecriteau,x,0,1,36,ex+x,ey+Math.round(a*(x-31)),1,36);
+    c.restore();
+    if(!calme&&e>FERME_BAS-0.25&&e<FERME_BAS+0.35){var u=(e-FERME_BAS+0.25)/0.6;for(k=0;k<14;k++)R(Math.round(10+k*(W-24)/13+(k%2?1:-1)*u*5),Math.round(yC+4-u*(3+4*_bruit(k,2))),u<0.5?2:1,1,_alpha('#e8d4c8',0.7*(1-u)));}   /* poussiere */
+    if(!calme&&F.rideau===1)for(k=0;k<3;k++){var z=((e-FERME_BAS)*0.45+k/3)%1,zx=Math.round(30+z*24+2*Math.sin(z*7)),zy=Math.round(yC-24-z*30),n=z<0.3?4:(z<0.65?5:7),q=_alpha('#e6e9fb',z>0.75?(1-z)*4:1);   /* il ronfle derriere */
+      R(zx,zy,n,1,q);for(x=1;x<n-1;x++)R(zx+n-1-x,zy+x,1,1,q);R(zx,zy+n-1,n,1,q);}
+    if(m.noel)guirlande(c,t,jourC,F.feux[2]);
+    c.restore();
   }
   function boucle(now){
     E.raf=0;if(!cv||!cv.isConnected)return;   /* onglet quitte : la boucle s'arrete, monter() la relance */
@@ -5004,7 +5081,7 @@ var Etal=(function(){
     if(_kakinDort())h='nuit';
     if(h==='nuit'){if(E.humeur!=='nuit'){E.humeur='nuit';E.v=null;E.t0=maintenant();}return;}
     if(HUMEURS_KAKIN.indexOf(h)<0)h='pouce';
-    E.rev=0;E.noir=0;E.humeur=h;E.v=v||null;E.t0=maintenant();
+    E.rev=0;E.F=null;E.humeur=h;E.v=v||null;E.t0=maintenant();
   }
   return {etat:E,humeur:humeur,
     /* apres chaque rendu de l'onglet Jour : niveaux, couleurs et bols du jour affiche */
@@ -5019,6 +5096,9 @@ var Etal=(function(){
     ajuster:function(){if(cv&&cv.isConnected&&mesurer())dessiner(performance.now());},
     ouvrir:function(){E.t1=performance.now();E.ouv=[0,0,0,0];E.lv=[0,0,0,0];},
     vent:function(x){E.vent=x;},
+    /* boutique fermee : plus aucun bouton de l'etal ne repond, au clic comme au clavier */
+    clos:function(){return E.rev===3&&_fermeture(maintenant()-E.revT,calme).clos;},
+    toquer:function(){E.toc=maintenant();},
     /* clic la nuit : trois degres d'agacement (idee de Liam), oublies apres 14 s sans clic */
     agacer:function(){
       var n=maintenant();if(E.rev===3||(!E.rev&&!E.niv&&n-E.t0<5.6))return '';
@@ -8815,7 +8895,8 @@ function _htmlEtal(dd){
     +'<div id="etal">'+MOMENTS.map(function(mo){var x=pm[mo.id];
       return '<button class="pan'+(x.n?'':' vide')+'" onclick="toucherPan(\''+mo.id+'\')" aria-label="'+mo.nom+' : '+Math.round(x.k)+' kcal sur '+x.partK+'"><b>'+(x.n?_nb(x.k):'+')+'</b>'+mo.court+'</button>';}).join('')
     +'<button id="etal-kakin" onclick="toucherKakin()" aria-label="Kakin"></button><div id="etal-cri" role="status"></div>'
-    +'<button id="etal-reste" onclick="ouvrirJournee()" aria-label="Détail de la journée"><b></b><span></span></button></div></section>';
+    +'<button id="etal-reste" onclick="if(!Etal.clos())ouvrirJournee()" aria-label="Détail de la journée"><b></b><span></span></button>'
+    +'<canvas id="etal-rideau" onclick="Etal.toquer()" aria-hidden="true"></canvas></div></section>';
 }
 /* par moment : kcal et proteines notees, nombre de repas, part de la cible, etat (_etatMoment) */
 function _kcalParMoment(dd){
@@ -8877,18 +8958,20 @@ try{_appliquerTheme();window.matchMedia('(prefers-color-scheme: light)').addEven
 function _mouvementReduit(){try{return window.matchMedia('(prefers-reduced-motion: reduce)').matches;}catch(e){return false;}}
 const _KAKIN_JOUE=[['saut','Hop !'],['biceps','Protéines !'],['pouce','Tout roule.'],['funambule','Équilibre\u2026'],['gargouille','J\u2019ai un creux.'],['fourchette','On mange quoi ?']];
 var _kakinJoue=0;
-function _kakinCrie(t){
+function _kakinCrie(t,ms){
   var c=document.getElementById('etal-cri');if(!c||!t)return;
-  c.textContent=t;c.className='on';if(_criTid)clearTimeout(_criTid);_criTid=setTimeout(function(){c.className='';},2300);
+  c.textContent=t;c.className='on';if(_criTid)clearTimeout(_criTid);_criTid=setTimeout(function(){c.className='';},ms||2300);
 }
 function toucherKakin(){
+  if(Etal.clos())return;
   Etal.vent(0.8);
-  if(_kakinDort()){_kakinCrie(Etal.agacer());return;}
+  if(_kakinDort()){var dit=Etal.agacer();_kakinCrie(dit,Etal.etat.rev===3?FERME_BAS*1000+300:0);return;}   /* fermeture : la bulle reste jusqu'a ce que le rideau la recouvre */
   var a=_KAKIN_JOUE[_kakinJoue++%_KAKIN_JOUE.length];Etal.humeur(a[0]);_kakinCrie(a[1]);
   if(_kakinTid)clearTimeout(_kakinTid);
   _kakinTid=setTimeout(function(){var c=_coachDuJour(S.displayDate||S.today);Etal.humeur(c.humeur||'pouce',c.variante);},6500);
 }
 function toucherPan(id){
+  if(Etal.clos())return;   /* boutique fermee : le rideau est baisse */
   var dd=S.displayDate||S.today;Etal.vent(1.2);
   if(!(S.dayMeals[dd]||[]).some(function(m){return m&&m.slot===id;})){ouvrirMenuAjout(id);return;}
   var e=document.querySelector('.carte-moment[data-moment="'+id+'"]');

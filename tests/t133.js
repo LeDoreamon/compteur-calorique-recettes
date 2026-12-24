@@ -54,6 +54,33 @@ t('*** il dort de 22 h a 5 h : le clic l\'agace, trois niveaux, puis rien tant q
     eq(X('Etal.agacer()'),'','4e clic');
   }finally{sb.heureProfil=vh;sb.performance=vp;}
 });
+t('*** troisieme clic : lumieres eteintes, rideau baisse 3 s, puis il remonte doucement (demande de Liam) ***',()=>{
+  const F=e=>X('_fermeture('+e+')'),bas=X('FERME_BAS'),haut=bas+3+X('FERME_MONTE');eq(X('FERME_PAUSE'),3);
+  eq(F(1).feux.join()+F(1).rideau+F(1).clos,'true,true,true0false','avant');
+  eq(F(2).feux.join()+F(2).rideau+F(2).clos,'false,false,false0false','premier coup de cordon : les lumieres d\'abord');
+  for(let e=bas;e<bas+3;e+=0.05){const f=F(e);if(f.rideau!==1||!f.clos||f.feux.some(Boolean))throw new Error('ferme a '+e);}
+  let av=1;for(let e=bas+3;e<haut;e+=0.05){const f=F(e);if(f.rideau>av||!f.clos)throw new Error('remontee a '+e);if(av-f.rideau>0.06)throw new Error('trop vite a '+e);av=f.rideau;}
+  eq(F(haut+0.01).clos,false,'rouvert');eq(F(haut+0.8).feux.join(),'true,true,true','rallume');eq(F(haut+0.8).fini||F(X('FERME_FIN')).fini,true);
+  for(let e=0;e<10;e+=0.05){const r=X('_fermeture('+e+',true)').rideau;if(r!==0&&r!==1)throw new Error('mouvement reduit : '+r);}
+});
+t('*** boutique fermee : pans, chiffre et Kakin ne repondent plus, ni au doigt ni au clavier, puis tout revient ***',()=>{
+  const vh=sb.heureProfil,vp=sb.performance,vm0=X('ouvrirMenuAjout');let mt=5000,n=0;sb.performance={now:()=>mt*1000};sb.__m=()=>{n++;};
+  try{prepa();sb.heureProfil=()=>23;X("ouvrirMenuAjout=__m;Etal.etat.rev=0;Etal.etat.niv=0;Etal.humeur('nuit')");mt+=20;
+    X('toucherKakin()');mt+=1;X('toucherKakin()');mt+=1;eq(X('Etal.clos()'),false);X('toucherKakin()');eq(X('Etal.etat.rev'),3);const t0=mt;
+    mt=t0+1;X("toucherPan('dinner')");eq(n,1,'avant la fermeture');
+    [2.5,4,5.7,7.5].forEach(e=>{mt=t0+e;eq(X('Etal.clos()'),true,e+' s');X("toucherPan('dinner')");X('toucherKakin()');X('Etal.toquer()');});eq(n,1,'ferme');
+    mt=t0+8.2;eq(X('Etal.clos()'),false);X("toucherPan('dinner')");eq(n,2,'rouvert');
+  }finally{sb.__v=vm0;X('ouvrirMenuAjout=__v;Etal.etat.rev=0;Etal.etat.niv=0');sb.heureProfil=vh;sb.performance=vp;}
+  const h=X('_htmlEtal(S.today)');if(!/id="etal-reste" onclick="if\(!Etal\.clos\(\)\)ouvrirJournee\(\)"/.test(h)||!/<canvas id="etal-rideau"/.test(h))throw new Error('chiffre ou rideau');
+  if(!/#etal-rideau \{[^}]*z-index: 3;[^}]*display: none/.test(css))throw new Error('le rideau passe devant');
+});
+t('il tire vraiment le cordon : la main suit la poignee, sans bras etire, puis il se cache',()=>{
+  const c={createImageData:(w,h)=>({data:new Uint8ClampedArray(w*h*4)}),putImageData(){}};sb.__c=c;X('_pxStats.horsPortee=0');
+  for(let e=0;e<X('FERME_BAS');e+=0.05){sb.__e=e;X('_kakinReveil(__c,3,__e)');
+    if(e>1.4&&e<X('FERME_TOMBE')){const o=X('_pxDernierPerso');if(Math.abs(o.md[0]-X('CORDON_X'))>0.5||Math.abs(o.md[1]-X('_cordon(__e)'))>0.5)throw new Error('main loin du cordon a '+e);}}
+  eq(X('_pxStats.horsPortee'),0,'bras etire :');
+  if(!(X('_cordon(FERME_TIRE)')>X('_cordon(FERME_TIRE-0.15)')+4)||!(X('_cordon(FERME_TOMBE)')>X('_cordon(FERME_TOMBE-0.15)')+4))throw new Error('deux coups de cordon');
+});
 t('il ne se couche que la nuit : une journee passee vue l\'apres-midi le montre debout (retour de Liam)',()=>{
   const vh=sb.heureProfil;
   try{prepa();S.dayMeals[J(-1)]=[{rid:'x',name:'R',slot:'lunch',macros:{kcal:2250,prot:120,gluc:200,lip:60}}];
