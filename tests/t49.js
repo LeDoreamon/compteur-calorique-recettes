@@ -89,7 +89,7 @@ t('sans seance choisie, rien n\'est ajoute',()=>{
   eq(G('__burnActs')().length,0);
 });
 t('le cardio reste a saisir a la main, section separee',()=>{
-  const i=src.indexOf('id="burn-programme"');const j=src.indexOf('>Activités</div>');
+  const i=src.indexOf('id="burn-programme"');const j=src.indexOf('>Ajouter une activité</div>');
   if(i<0||j<0||i>j)throw new Error('ordre des sections');
 });
 
