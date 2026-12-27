@@ -23,10 +23,11 @@ function repas(slot,kcal,prot){
     macros:{kcal:kcal,prot:prot,gluc:40,lip:15}});
 }
 
+const aHeure=(h,f)=>{const v=sb.heureProfil;sb.heureProfil=()=>h;try{return f();}finally{sb.heureProfil=v;}};   /* le bac a sable est fige a midi : apres 11 h, le petit-dej n'est plus propose */
 console.log('\n=== FD. Ordre des repas ===');
 t('*** journee vierge : on commence par le petit-dejeuner ***',()=>{
   stock();
-  eq(G('prochainMoment')(S.today).id,'breakfast');
+  eq(aHeure(9,()=>G('prochainMoment')(S.today)).id,'breakfast');
 });
 t('*** petit-dejeuner pris : on passe au dejeuner ***',()=>{
   stock();repas('breakfast',460,35);
@@ -40,9 +41,22 @@ t('*** la collation ne vient qu\'en dernier ***',()=>{
   stock();repas('breakfast',400,30);repas('lunch',700,60);repas('dinner',700,60);
   eq(G('prochainMoment')(S.today).id,'snack');
 });
-t('un petit-dejeuner oublie revient en premier',()=>{
+t('un petit-dejeuner pas encore pris revient en premier, tant que c\'est l\'heure',()=>{
   stock();repas('lunch',700,60);repas('dinner',700,60);
-  eq(G('prochainMoment')(S.today).id,'breakfast');
+  eq(aHeure(9,()=>G('prochainMoment')(S.today)).id,'breakfast');
+  eq(aHeure(11,()=>G('prochainMoment')(S.today)).id,'snack','apres 11 h');
+});
+t('*** un repas saute n\'est plus propose une fois son heure passee (accord de Liam : « Petit-dej » a 19 h) ***',()=>{
+  const p=h=>aHeure(h,()=>{const m=G('prochainMoment')(S.today);return m?m.id:null;});
+  stock();[[4,'breakfast'],[10,'breakfast'],[11,'lunch'],[15,'lunch'],[16,'dinner'],[19,'dinner'],[23,'dinner']].forEach(([h,m])=>eq(p(h),m,'rien de note, '+h+' h'));
+  stock();repas('lunch',700,60);eq(p(19),'dinner','petit-dej saute');
+  stock();repas('breakfast',400,30);eq(p(19),'dinner','dejeuner saute');
+  stock();repas('dinner',700,60);eq(p(21),'snack','diner pris');
+  stock();repas('dinner',700,60);repas('snack',100,10);eq(p(21),null,'plus rien a venir');
+  aHeure(21,()=>{const s=G('suggestionsAccueil')(S.today,3);eq(s.moment,null);eq(s.recettes.length,0,'aucune idee de petit-dej le soir');});
+});
+t('un autre jour, aucun moment n\'est passe : completer hier ou preparer demain',()=>{
+  [-1,1].forEach(n=>{const j=sb.shiftDate(S.today,n);S.dayMeals[j]=[];eq(aHeure(20,()=>G('prochainMoment')(j)).id,'breakfast');delete S.dayMeals[j];});
 });
 t('les quatre moments couverts : plus rien a proposer',()=>{
   stock();['breakfast','lunch','dinner','snack'].forEach(function(s){repas(s,400,30);});
@@ -51,7 +65,7 @@ t('les quatre moments couverts : plus rien a proposer',()=>{
 t('un repas sans moment ne compte pour aucun',()=>{
   stock();
   S.dayMeals[S.today].push({rid:'x',name:'Sans moment',mult:1,macros:{kcal:500,prot:30,gluc:40,lip:15}});
-  eq(G('prochainMoment')(S.today).id,'breakfast');
+  eq(aHeure(9,()=>G('prochainMoment')(S.today)).id,'breakfast');
 });
 
 console.log('\n=== FE. Ce qu\'il reste ===');
@@ -73,11 +87,10 @@ t('*** un depassement ne donne jamais de reste negatif ***',()=>{
 
 console.log('\n=== FF. Suggestions ===');
 t('*** les recettes proposees correspondent au moment ***',()=>{
-  stock();
-  const s=G('suggestionsAccueil')(S.today,3);
-  if(!s.recettes.length)throw new Error('aucune suggestion');
-  s.recettes.forEach(function(x){
-    if(x.r.slots.indexOf('breakfast')<0)throw new Error(x.r.name+' n\'est pas un petit-dejeuner');
+  [[9,'breakfast'],[13,'lunch'],[19,'dinner']].forEach(function(c){
+    stock();const s=aHeure(c[0],function(){return G('suggestionsAccueil')(S.today,3);});
+    eq(s.moment.id,c[1],c[0]+' h');if(!s.recettes.length)throw new Error('aucune suggestion a '+c[0]+' h');
+    s.recettes.forEach(function(x){if(x.r.slots.indexOf(c[1])<0)throw new Error(x.r.name+' n\'est pas pour '+c[1]);});
   });
 });
 t('*** apres le petit-dejeuner, ce sont des plats ***',()=>{
@@ -130,8 +143,9 @@ t('*** les macros affichees sont celles du jour seul ***',()=>{
 });
 t('*** les recettes proposees sont celles du prochain repas ***',()=>{
   stock();
-  const h=G('renderAccueil')();
+  const h=aHeure(9,()=>G('renderAccueil')());
   if(!/<h2>Pour le petit déjeuner<\/h2>/.test(h))throw new Error('bloc absent');
+  stock();if(!/<h2>Pour le dîner<\/h2>/.test(aHeure(19,()=>G('renderAccueil')())))throw new Error('19 h : le diner');
   if(!/data-action="go-recipe"/.test(h))throw new Error('aucune recette');
 });
 t('les suggestions sont cliquables',()=>{

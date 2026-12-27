@@ -171,7 +171,7 @@ t('*** mon compte (Liam) : 25/35/32/8 une seule fois, jamais par-dessus un regla
 
 console.log('\n=== LXXXI. Chaque repas a un moment ===');
 t('*** moment propose : le premier qui manque ; les quatre pris : selon l\'heure aujourd\'hui, collation un autre jour ***',()=>{
-  prepa();eq(X('_momentDefaut(S.today)'),'breakfast');
+  prepa();const vh=sb.heureProfil;sb.heureProfil=()=>9;eq(X('_momentDefaut(S.today)'),'breakfast');sb.heureProfil=()=>19;eq(X('_momentDefaut(S.today)'),'dinner','19 h, rien de note');sb.heureProfil=vh;
   S.dayMeals[X('S.today')]=[R('breakfast','a',300,20),R('dinner','b',300,20)];eq(X('_momentDefaut(S.today)'),'lunch');
   const tout=['breakfast','lunch','dinner','snack'].map(s=>R(s,s,300,20));S.dayMeals[X('S.today')]=tout;S.dayMeals[J(-1)]=tout;
   X('var __h=heureProfil;');

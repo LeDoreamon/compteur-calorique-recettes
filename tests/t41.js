@@ -122,6 +122,14 @@ t('*** une recette a un seul creneau le pre-remplit ***',()=>{
   if(i<0)throw new Error('bouton absent');
   if(!new RegExp('data-mo="'+r.slots[0]+'" aria-pressed="true"').test(h))throw new Error('creneau non pre-selectionne');
 });
+t('*** recette a plusieurs moments : jamais un moment dont l\'heure est passee s\'il en reste un autre ***',()=>{
+  const RC=(sb.RCP||[]);const r={id:'multi_t',name:'Multi',profile:'liam',slots:['lunch','dinner'],used:[],steps:[],kcal:400,prot:30,gluc:30,lip:10};RC.push(r);
+  const choisi=()=>(docEl('cc-moments').innerHTML.match(/data-mo="([a-z]+)" aria-pressed="true"/)||[])[1],v=sb.heureProfil;
+  const M=s=>({rid:s,name:s,mult:1,slot:s,macros:{kcal:300,prot:20,gluc:30,lip:8}});
+  try{[[13,[],'lunch'],[19,[],'dinner'],[21,['dinner'],'dinner'],[13,['lunch'],'dinner']].forEach(([h,pris,m])=>{S.dayMeals[S.today]=pris.map(M);sb.heureProfil=()=>h;G('openConfirmCook')('multi_t',1,S.today,false);eq(choisi(),m,h+' h, deja '+(pris.join()||'rien'));});
+    r.slots=['breakfast'];S.dayMeals[S.today]=[];sb.heureProfil=()=>19;G('openConfirmCook')('multi_t',1,S.today,false);eq(choisi(),'breakfast','un seul moment : on le garde');
+  }finally{sb.heureProfil=v;RC.pop();S.dayMeals[S.today]=[];}
+});
 t('les quatre moments sont proposes',()=>{
   const h=docEl('cc-moments').innerHTML;
   eq((h.match(/setCcMoment\(/g)||[]).length,4);
@@ -201,10 +209,10 @@ t('*** le meme choix de moment partout : quatre boutons, un seul enfonce (refont
   ['am-slots','am-slots-entree'].forEach(id=>{const h=docEl(id).innerHTML;
     eq((h.match(/data-mo="/g)||[]).length,4,id);eq((h.match(/aria-pressed="true"/g)||[]).length,1,id);});
 });
-t('*** le moment est pre-rempli d\'apres ce qui manque ***',()=>{
+const aHeure=(h,f)=>{const v=sb.heureProfil;sb.heureProfil=()=>h;try{return f();}finally{sb.heureProfil=v;}};   /* le bac a sable est fige a midi : apres 11 h, le petit-dej n'est plus propose */
+t('*** le moment est pre-rempli d\'apres ce qui manque, et l\'heure ***',()=>{
   S.dayMeals[S.today]=[];
-  sb.openAddMeal('text');
-  eq(G('__amSlot')(),'breakfast','journee vierge : petit-dejeuner attendu');
+  [[9,'breakfast'],[12,'lunch'],[19,'dinner']].forEach(([h,m])=>{aHeure(h,()=>sb.openAddMeal('text'));eq(G('__amSlot')(),m,'journee vierge a '+h+' h');});
 });
 t('il suit l\'ordre quand des repas sont deja loggés',()=>{
   S.dayMeals[S.today]=[{rid:'a',name:'Pdj',mult:1,slot:'breakfast',macros:{kcal:400,prot:30,gluc:40,lip:10}}];
@@ -257,7 +265,7 @@ t('*** les deux ecrans montrent le meme etat ***',()=>{
 });
 t('le moment y est deja pre-rempli',()=>{
   S.dayMeals[S.today]=[];
-  sb.openAddMeal('text');
+  aHeure(9,()=>sb.openAddMeal('text'));
   const h=docEl('am-slots-entree').innerHTML;
   if(!/data-mo="breakfast" aria-pressed="true"/.test(h))throw new Error('non pre-rempli');
 });
