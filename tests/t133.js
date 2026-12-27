@@ -172,6 +172,32 @@ t('*** grand ecran : l\'etal garde sa taille au centre, le telephone ne change p
   ['#etal-kakin','#etal-reste','#etal-cri','.k-bulle::before'].forEach(s=>{const i=css.indexOf('var(--x0, 0px)',css.indexOf(s+' {'));if(i<0||i-css.indexOf(s+' {')>400)throw new Error(s+' ne suit pas l\'etal');});
   if(src.indexOf("addEventListener('resize'")<0||typeof X('Etal.ajuster')!=='function')throw new Error('fenetre redimensionnee');
 });
+t('*** chaque moment a sa couleur, dans toutes les fenetres : lisible dans les deux themes, ni vert ni orange (demande de Liam) ***',()=>{
+  const hx=x=>[1,3,5].map(i=>parseInt(x.slice(i,i+2),16)),mix=(a,b,p)=>'#'+hx(a).map((v,i)=>Math.round(v*p+hx(b)[i]*(1-p)).toString(16).padStart(2,'0')).join('');
+  const tok=(n,b)=>(b.match(new RegExp('--'+n+': (#[0-9a-f]{6})','i'))||[])[1];
+  const c=['breakfast','lunch','dinner','snack'].map(m=>(css.match(new RegExp('button\\[data-mo="'+m+'"\\] \\{ --c: var\\(--([a-z0-9]+)\\)'))||[])[1]);
+  if(c.some(x=>!x)||new Set(c).size!==4||c.some(x=>['green','orange','cuivre','red','lime'].includes(x)))throw new Error(c.join());
+  const p=+(css.match(/\[data-mo\]\[aria-pressed="true"\] \{ background: color-mix\(in srgb, var\(--c\) (\d+)%, var\(--bg\)\)/)||[])[1]/100;if(!(p>0.2))throw new Error('teinte '+p);
+  [css,clair].forEach((b,k)=>{const v=n=>tok(n,b)||tok(n,css);const f=c.map(n=>mix(v(n),v('bg'),p));if(new Set(f).size!==4)throw new Error('fonds identiques');
+    f.forEach((x,i)=>{const r=ct(v('text'),x);if(r<4.5)throw new Error((k?'clair ':'sombre ')+c[i]+' '+r.toFixed(2));});});
+  const h=X("_btnMoments('f','dinner')");eq((h.match(/data-mo="/g)||[]).length,4);eq((h.match(/aria-pressed="true"/g)||[]).length,1);
+});
+t('volet du + : une teinte par case, icone de la meme couleur',()=>{
+  prepa();X("ouvrirMenuAjout('lunch')");const h=docEl('menu-ajout-corps').innerHTML,o=h.slice(h.indexOf('k-outils'),h.indexOf('k-petits'));
+  const c=[...o.matchAll(/style="--c:var\(--([a-z0-9]+)\)" onclick="menuAjoutAction/g)].map(x=>x[1]);eq(c.length,4);eq(new Set(c).size,4);X('fermerMenuAjout()');
+  if(!/\.k-outils button \{[^}]*color-mix\(in srgb, var\(--c, var\(--text\)\) 17%/.test(css)||!/\.k-outils \.k-ic \{ color: var\(--c/.test(css))throw new Error('css');
+});
+t('*** repas note a la main : son assiette ou son petit dessin, plus jamais la meme casserole beige ***',()=>{
+  const v=n=>{sb.__m={rid:'_free_1',name:n};return X('_vignetteRepas(__m)');},d=n=>{sb.__n=n;return X('_dessinRepas(__n)');};
+  [['Gourdes de compotes','gourde'],['Compote','compote'],['2 Twix','barre'],['Tranche de pain complet','tartine'],['1 cookie pistache + un club','cookie'],['2 donuts artisanaux','donut'],['Milkshake Bueno','gobelet'],['Part de tiramisu','gateau'],['2 dorayaki chocolat','dorayaki'],['Raclette','fromage'],['Activia bifidus','yaourt'],['Repas',null]].forEach(([n,k])=>{eq(d(n),k,n);
+    const h=v(n);if(h.indexOf(X("_PETITS_DESSINS['"+(k||'couverts')+"'][1]"))<0)throw new Error(n+' : mauvais dessin');});
+  const vus=['Compote','2 Twix','Raclette','Repas'].map(v);eq(new Set(vus).size,4);
+  ['Pâtes carbonara','2 œufs + 100 g de pain complet','Oeufs, bacon & fromage râpé','Country Crisp Chocolat & lait'].forEach(n=>{const h=v(n);if(h.indexOf('mx-auto')>=0||Object.keys(X('_PETITS_DESSINS')).some(k=>{sb.__k=k;return h.indexOf(X('_PETITS_DESSINS[__k][1]'))>=0;}))throw new Error(n+' : attendu une assiette ou un bol');});
+  if(v('Double burger et frites').indexOf(X('_PETITS_DESSINS.burger[1]'))<0)throw new Error('burger et frites');
+  sb.__m={name:'Repas',ings:[{name:'Riz basmati'},{name:'Poulet'}]};if(X('_vignetteRepas(__m)')===v('Repas'))throw new Error('les ingredients comptent aussi');
+  if(/<script|onerror/.test(v('<img src=x onerror=alert(1)>')))throw new Error('nom insere');X('_vignetteRepas(null)');
+});
+t('« œufs » et « oeufs » sont le meme aliment',()=>{eq(X("_normNom('Œufs')"),'oeufs');eq(X("_normNom('Bœuf haché')"),'boeuf hache');});
 t('police embarquee : trois fichiers legers, licence jointe, disponibles hors ligne',()=>{
   ['500','700','800'].forEach(p=>{const f='polices/mplus-'+p+'.woff2',b=fs.readFileSync(f);eq(b.slice(0,4).toString(),'wOF2',f);if(b.length>40000)throw new Error(f+' : '+b.length);
     if(css.indexOf(f)<0)throw new Error('@font-face '+p);if(sw.indexOf(f)<0)throw new Error('absente du cache hors ligne : '+f);});
