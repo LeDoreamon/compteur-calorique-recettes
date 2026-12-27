@@ -641,7 +641,7 @@ div[id$="-overlay"] button:not([class*="k-"]):not(.inv-onglet):not(.mdp-oeil) { 
     <a id="set-guide" href="guide.pdf" target="_blank" rel="noopener" style="display:block;box-sizing:border-box;width:100%;margin-top:10px;padding:10px;background:transparent;border:0.5px solid var(--border);border-radius:8px;color:var(--text2);font-size:13px;text-align:center;text-decoration:none;">Guide d'utilisation (PDF)</a>
     <button onclick="closeSettings();deconnexion()" style="width:100%;margin-top:10px;padding:10px;background:transparent;border:0.5px solid color-mix(in srgb,var(--red) 40%,transparent);border-radius:8px;color:var(--red);font-size:13px;cursor:pointer;">Se déconnecter</button>
     <button onclick="closeSettings();demanderSuppressionCompte()" style="display:block;margin:14px auto 0;background:none;border:0;padding:6px 10px;color:var(--red);font-size:12px;cursor:pointer;font-family:inherit;text-decoration:underline;">Supprimer mon compte</button>
-    <div style="font-size:11px;color:var(--text3);text-align:center;margin-top:12px;">Dorayaki · build 2026-12-27 11h22 · <button onclick="montrerNouveautes()" style="background:none;border:0;padding:0;color:var(--blue);font-size:11px;cursor:pointer;font-family:inherit;text-decoration:underline;">Quoi de neuf ?</button></div>
+    <div style="font-size:11px;color:var(--text3);text-align:center;margin-top:12px;">Dorayaki · build 2026-12-27 23h00 · <button onclick="montrerNouveautes()" style="background:none;border:0;padding:0;color:var(--blue);font-size:11px;cursor:pointer;font-family:inherit;text-decoration:underline;">Quoi de neuf ?</button></div>
   </div>
 </div>
 
@@ -919,12 +919,15 @@ div[id$="-overlay"] button:not([class*="k-"]):not(.inv-onglet):not(.mdp-oeil) { 
     <button onclick="lookupBarcode(document.getElementById('scan-code').value)" style="padding:11px 17px;background:var(--or);border:none;border-radius:9px;color:var(--sur-or);font-size:14px;font-weight:700;cursor:pointer;">OK</button>
   </div>
 </div>
-<script src="catalogue.js?v=2026-12-27-1122"></script>
+<script src="catalogue.js?v=2026-12-27-2300"></script>
 <script>
 // Nouveautes : a chaque build, une entree en tete (BUILD_ID = sw.js CACHE sans
 // « macros- »). Montrees une fois par appareil, a la premiere ouverture qui suit.
-const BUILD_ID='2026-12-27-1122';
+const BUILD_ID='2026-12-27-2300';
 const NOUVEAUTES=[
+  {b:'2026-12-27-2300',points:[
+    'Le bouton + et les idées de recettes ne proposent plus un repas dont l’heure est passée : fini le « Petit-déj » à 19 h si tu l’as sauté. Tu peux toujours le choisir à la main.'
+  ]},
   {b:'2026-12-27-1122',points:[
     'Fenêtre « Ajouter » plus colorée : une teinte par case, et une couleur pour chaque moment de la journée.',
     'Les repas notés à la main ont enfin leur dessin (compote, barre chocolatée, cookie, burger, assiette de pâtes…), dans « Ajouter » comme dans « Au menu ».'
@@ -1858,7 +1861,7 @@ function openConfirmCook(rid,mult,day,subst){
     if(!s.length)return _momentDefaut(day||S.today);
     if(s.length===1)return s[0];
     var p=prochainMoment(day||S.today);
-    return (p&&s.indexOf(p.id)>=0)?p.id:s[0];   // le prochain moment s'il colle
+    return (p&&s.indexOf(p.id)>=0)?p.id:(s.filter(function(x){return !_momentPasse(x,day);})[0]||s[0]);   // le prochain moment s'il colle, sinon un moment de la recette dont l'heure n'est pas passee
   })();
   renderCcMoments();
   renderCCIngs();const _ex=document.getElementById('cc-extras');if(_ex)_ex.innerHTML='';document.getElementById('cc-overlay').style.display='flex';
@@ -10848,8 +10851,8 @@ function _partMoment(id){return (_repartition()[id]||0)/100;}
 var _AU_MOMENT={breakfast:'au petit déjeuner',lunch:'au déjeuner',dinner:'au dîner',snack:'à la collation'};
 var _LE_MOMENT={breakfast:'le petit déjeuner',lunch:'le déjeuner',dinner:'le dîner',snack:'la collation'};
 // Tout repas a un moment (02/11/2026, demande de Liam : « obliger l'utilisateur à ranger chacun
-// de ses repas »). Propose : le premier moment qui manque dans la journee ; les quatre pris,
-// selon l'heure pour aujourd'hui, sinon une collation.
+// de ses repas »). Propose : le premier moment qui manque dans la journee et dont l'heure n'est pas
+// passee ; sinon selon l'heure pour aujourd'hui, ou une collation.
 function _momentDefaut(jour){
   var p=prochainMoment(jour||S.today);if(p)return p.id;
   if((jour||S.today)===S.today){
@@ -12524,12 +12527,17 @@ function momentsPris(jour){
   (S.dayMeals[jour]||[]).forEach(function(m){if(m&&m.slot)pris[m.slot]=true;});
   return pris;
 }
+// Aujourd'hui, un repas saute n'est plus propose une fois son heure passee (27/12/2026, accord de Liam : « Petit-dej »
+// revenait encore a 19 h) : petit-dej jusqu'a 11 h, dejeuner jusqu'a 16 h ; diner et collation jamais. Il reste
+// choisissable a la main. Un autre jour (oubli a completer, lendemain a preparer) : aucun moment n'est « passe ».
+const MOMENT_FIN={breakfast:11,lunch:16};
+function _momentPasse(id,jour){return (jour||S.today)===S.today&&MOMENT_FIN[id]!==undefined&&heureProfil()>=MOMENT_FIN[id];}
 function prochainMoment(jour){
   var pris=momentsPris(jour);
   for(var i=0;i<MOMENTS.length;i++){
-    if(!pris[MOMENTS[i].id])return MOMENTS[i];
+    if(!pris[MOMENTS[i].id]&&!_momentPasse(MOMENTS[i].id,jour))return MOMENTS[i];
   }
-  return null;   // les quatre sont couverts
+  return null;   // plus rien a venir
 }
 // Ce qu'il reste a couvrir aujourd'hui
 function resteDuJour(jour){
