@@ -357,6 +357,9 @@ button { font-family: var(--font); font-size: 14px; cursor: pointer; transition:
 .k-seg { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; padding: 4px; border-radius: 23px; background: var(--bg2); margin-bottom: 12px; }
 .k-seg button { min-height: 40px; padding: 4px 6px; border: 0; border-radius: 19px; background: none; color: var(--text2); font-size: 13.5px; font-weight: 700; text-align: center; transition: color .2s, background .25s; }
 .k-seg button[aria-pressed="true"], .k-seg button.on { background: var(--bg); color: var(--text); box-shadow: 0 1px 4px rgba(46, 15, 27, .2); }
+/* moment choisi : une couleur chacun, dans toutes les fenetres (27/12/2026, demande de Liam) ; ni vert ni orange, qui disent « dans la cible » et « au-dessus » */
+.k-seg button[data-mo="breakfast"] { --c: var(--gold); } .k-seg button[data-mo="lunch"] { --c: var(--blue); } .k-seg button[data-mo="dinner"] { --c: var(--fib); } .k-seg button[data-mo="snack"] { --c: var(--accent2); }
+.k-seg button[data-mo][aria-pressed="true"] { background: color-mix(in srgb, var(--c) 30%, var(--bg)); box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--c) 65%, transparent); }
 /* barre du bas : quatre onglets, le + au centre */
 .bnav { position: fixed; left: 0; right: 0; bottom: 0; z-index: 180; padding: 6px 4px calc(10px + env(safe-area-inset-bottom, 12px)); transform: translateZ(0); -webkit-transform: translateZ(0); will-change: transform; backface-visibility: hidden; -webkit-backface-visibility: hidden; isolation: isolate; padding-left: calc(4px + env(safe-area-inset-left, 0px)); padding-right: calc(4px + env(safe-area-inset-right, 0px)); display: grid; grid-template-columns: 1fr 1fr 76px 1fr 1fr; align-items: end; background: var(--bg); -webkit-backdrop-filter: none; backdrop-filter: none; border-top: 1px solid var(--border); }
 .bnav-b { flex: 1; background: none; border: none; display: flex; flex-direction: column; align-items: center; border-radius: 12px; transition: color .22s ease; position: relative; z-index: 0; gap: 2px; font-size: 11.5px; font-weight: 700; color: var(--text2); padding: 6px 2px 4px; }
@@ -566,10 +569,11 @@ input, select, textarea { font-family: inherit; }
 .k-saisie { display: block; width: 100%; min-height: 84px; padding: 13px 15px; border: 1px solid transparent; border-radius: 19px; background: var(--bg2); color: var(--text); font-size: 16px; line-height: 1.4; resize: none; outline: 0; }
 .k-saisie:focus { border-color: var(--accent2) !important; box-shadow: none; }
 .k-outils { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin-top: 10px; }
-.k-outils button { display: grid; place-items: center; align-content: center; gap: 5px; min-height: 68px; padding: 6px 2px; border: 0; border-radius: 18px; background: var(--bg2); color: var(--text); font-size: 12px; font-weight: 700; text-align: center; }
+.k-outils button { display: grid; place-items: center; align-content: center; gap: 5px; min-height: 68px; padding: 6px 2px; border: 0; border-radius: 18px; background: color-mix(in srgb, var(--c, var(--text)) 17%, var(--bg)); color: var(--text); font-size: 12px; font-weight: 700; text-align: center; }
+.k-outils .k-ic { color: var(--c, var(--text)); }
 .k-petits { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 9px; margin-top: 14px; }
 .k-petits button { display: flex; align-items: center; justify-content: center; gap: 7px; min-height: 48px; padding: 4px; border: 0; border-radius: 18px; background: none; box-shadow: inset 0 0 0 2px var(--border); color: var(--text); font-size: 12.5px; font-weight: 700; }
-.k-petits .k-ic { width: 18px; height: 18px; color: var(--accent2); }
+.k-petits .k-ic { width: 18px; height: 18px; color: var(--c, var(--accent2)); }
 #menu-ajout .k-l { min-height: 56px; }
 #menu-ajout .k-vign { width: 42px; height: 42px; }
 /* boutons des fenetres : arrondis et gras partout */
@@ -637,7 +641,7 @@ div[id$="-overlay"] button:not([class*="k-"]):not(.inv-onglet):not(.mdp-oeil) { 
     <a id="set-guide" href="guide.pdf" target="_blank" rel="noopener" style="display:block;box-sizing:border-box;width:100%;margin-top:10px;padding:10px;background:transparent;border:0.5px solid var(--border);border-radius:8px;color:var(--text2);font-size:13px;text-align:center;text-decoration:none;">Guide d'utilisation (PDF)</a>
     <button onclick="closeSettings();deconnexion()" style="width:100%;margin-top:10px;padding:10px;background:transparent;border:0.5px solid color-mix(in srgb,var(--red) 40%,transparent);border-radius:8px;color:var(--red);font-size:13px;cursor:pointer;">Se déconnecter</button>
     <button onclick="closeSettings();demanderSuppressionCompte()" style="display:block;margin:14px auto 0;background:none;border:0;padding:6px 10px;color:var(--red);font-size:12px;cursor:pointer;font-family:inherit;text-decoration:underline;">Supprimer mon compte</button>
-    <div style="font-size:11px;color:var(--text3);text-align:center;margin-top:12px;">Dorayaki · build 2026-12-24 22h24 · <button onclick="montrerNouveautes()" style="background:none;border:0;padding:0;color:var(--blue);font-size:11px;cursor:pointer;font-family:inherit;text-decoration:underline;">Quoi de neuf ?</button></div>
+    <div style="font-size:11px;color:var(--text3);text-align:center;margin-top:12px;">Dorayaki · build 2026-12-27 11h22 · <button onclick="montrerNouveautes()" style="background:none;border:0;padding:0;color:var(--blue);font-size:11px;cursor:pointer;font-family:inherit;text-decoration:underline;">Quoi de neuf ?</button></div>
   </div>
 </div>
 
@@ -915,12 +919,16 @@ div[id$="-overlay"] button:not([class*="k-"]):not(.inv-onglet):not(.mdp-oeil) { 
     <button onclick="lookupBarcode(document.getElementById('scan-code').value)" style="padding:11px 17px;background:var(--or);border:none;border-radius:9px;color:var(--sur-or);font-size:14px;font-weight:700;cursor:pointer;">OK</button>
   </div>
 </div>
-<script src="catalogue.js?v=2026-12-24-2224"></script>
+<script src="catalogue.js?v=2026-12-27-1122"></script>
 <script>
 // Nouveautes : a chaque build, une entree en tete (BUILD_ID = sw.js CACHE sans
 // « macros- »). Montrees une fois par appareil, a la premiere ouverture qui suit.
-const BUILD_ID='2026-12-24-2224';
+const BUILD_ID='2026-12-27-1122';
 const NOUVEAUTES=[
+  {b:'2026-12-27-1122',points:[
+    'Fenêtre « Ajouter » plus colorée : une teinte par case, et une couleur pour chaque moment de la journée.',
+    'Les repas notés à la main ont enfin leur dessin (compote, barre chocolatée, cookie, burger, assiette de pâtes…), dans « Ajouter » comme dans « Au menu ».'
+  ]},
   {b:'2026-12-24-2224',points:[
     'La nuit, si tu embêtes Kakin une troisième fois, il ferme boutique : il éteint tout, baisse le rideau, et l’étal rouvre doucement quelques secondes après.'
   ]},
@@ -6726,7 +6734,7 @@ function _assainirCles(v,prof){
   });
   return out;
 }
-function _normNom(s){return (s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/\s+/g,' ').trim();}
+function _normNom(s){return (s||'').toLowerCase().replace(/\u0153/g,'oe').replace(/\u00e6/g,'ae').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/\s+/g,' ').trim();}
 // Cle stable d'une paire, quel que soit l'ordre
 function _clePaire(a,b){var x=[_normNom(a),_normNom(b)].sort();return _cleFB(x[0]+'|'+x[1]);}
 function ignorerVoisins(na,nb){
@@ -8875,7 +8883,50 @@ function _imageRecette(r){var p=r&&r.id?photoRecette(r.id):null;return p?_imgRec
 function _vignetteRepas(m){
   var r=m&&findRecipe(m.rid);
   if(r)return '<span class="k-vign" style="background:'+_fondRecette(r)+';">'+_imageRecette(r)+'</span>';
-  return '<span class="k-vign" style="background:#e7c3a0;">'+_ic('plat')+'</span>';
+  return _vignetteLibre(m);
+}
+/* Repas note a la main (sans recette) : l'assiette dessinee d'apres son nom et ses ingredients, comme une recette ; sinon un petit
+   dessin (27/12/2026 : avant, la meme casserole beige pour tous). Fond : couleur du dessin, ou tiree du nom pour une assiette. */
+const _PETITS_DESSINS={
+  gourde:[2,'<rect x="41" y="5" width="18" height="13" rx="4" fill="#e2562f"/><path d="M45 17H55V27H45Z" fill="#e9dcc7"/><path d="M27 25H73Q75 25 75 28L73 40Q71 52 76 70L79 90Q79 95 74 95H26Q21 95 21 90L24 70Q29 52 27 40L25 28Q25 25 27 25Z" fill="#fdf6ea"/><path d="M25.500 28H74.500L73.600 33H26.400Z" fill="#e4d6bc"/><path d="M24.800 66H75.200L79 90Q79 95 74 95H26Q21 95 21 90Z" fill="#8fbf4d"/><circle cx="50" cy="62" r="17" fill="#d8433b"/><path d="M50 47Q51 40 56 37" stroke="#5e3b1d" stroke-width="3.500" fill="none" stroke-linecap="round"/><path d="M53 44Q61 34 69 40Q63 50 53 44Z" fill="#4f8f2c"/><ellipse cx="43" cy="56" rx="4" ry="5.500" fill="#fff" opacity=".5"/>'],
+  compote:[1,'<path d="M14 46H86Q84 88 50 88Q16 88 14 46Z" fill="#fdf6ea"/><path d="M21 58Q26 82 48 85Q34 76 30 52Z" fill="#fff" opacity=".8"/><ellipse cx="50" cy="46" rx="36" ry="11" fill="#e9dcc7"/><ellipse cx="50" cy="46" rx="30" ry="8" fill="#f0b94a"/><path d="M28 45Q38 39 49 43Q60 47 72 42" stroke="#fbd98a" stroke-width="3.500" fill="none" stroke-linecap="round"/><circle cx="60" cy="24" r="14" fill="#d8433b"/><path d="M60 12Q61 7 65 5" stroke="#5e3b1d" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M62 11Q69 3 76 9Q70 17 62 11Z" fill="#4f8f2c"/>'],
+  barre:[0,'<g transform="rotate(-24 50 50)"><rect x="4" y="29" width="92" height="18" rx="7" fill="#6b3a1e"/><rect x="4" y="29" width="92" height="7" rx="3.500" fill="#94572f"/><rect x="4" y="54" width="76" height="18" rx="7" fill="#6b3a1e"/><rect x="4" y="54" width="76" height="7" rx="3.500" fill="#94572f"/><path d="M80 54h9q5 0 5 5v8q0 5-5 5h-9z" fill="#f0d29a"/><path d="M80 54h13v5h-13z" fill="#c9843c"/><path d="M18 29l7 18M36 29l7 18M54 29l7 18M72 29l7 18M18 54l7 18M36 54l7 18M54 54l7 18" stroke="#4d2612" stroke-width="2.500"/></g>'],
+  tartine:[3,'<path d="M16 40Q8 18 31 15Q50 8 69 15Q92 18 84 40V82Q84 90 76 90H24Q16 90 16 82Z" fill="#a8683a"/><path d="M23 40Q16 24 33 22Q50 15 67 22Q84 24 77 40V79Q77 83 73 83H27Q23 83 23 79Z" fill="#e8bd85"/><path d="M29 44Q38 34 52 39Q66 36 71 45Q74 59 64 68Q48 75 33 66Q24 56 29 44Z" fill="#fbe58d"/><path d="M36 48Q46 42 57 47" stroke="#fff8d6" stroke-width="4" fill="none" stroke-linecap="round"/>'],
+  yaourt:[1,'<path d="M20 34H80L73 86Q72 92 66 92H34Q28 92 27 86Z" fill="#fdf6ea"/><path d="M22.300 52H77.700L75 72H25Z" fill="#8f6ad0"/><circle cx="41" cy="62" r="6" fill="#4a5fae"/><circle cx="52" cy="60" r="6" fill="#d8433b"/><circle cx="62" cy="63" r="5" fill="#4a5fae"/><rect x="15" y="27" width="70" height="9" rx="4.500" fill="#e4d6bc"/><path d="M18 27Q30 5 58 9Q80 12 82 27Z" fill="#cfd6ee"/><path d="M27 24Q38 12 58 15" stroke="#fff" stroke-width="4" fill="none" stroke-linecap="round"/>'],
+  donut:[2,'<circle cx="50" cy="52" r="27" fill="none" stroke="#d99a55" stroke-width="28"/><path d="M50 16Q76 16 85 40Q88 54 79 60Q74 54 68 60Q66 48 50 47Q34 48 32 60Q25 68 19 60Q11 52 15 40Q24 16 50 16Z" fill="#f08fa9"/><circle cx="50" cy="52" r="13" fill="#afd8ea"/><path d="M30 34l5 4M45 25l1 6M62 27l-4 4M74 38l-5 2M24 48l6 0M66 41l5 5M40 38l5-2" stroke="#fff8d6" stroke-width="4" stroke-linecap="round"/><path d="M53 35l5 3M34 44l-2 5" stroke="#4a5fae" stroke-width="4" stroke-linecap="round"/>'],
+  dorayaki:[3,'<path d="M8 50Q10 80 50 82Q90 80 92 50Z" fill="#c07632"/><path d="M8 50Q10 80 50 82Q26 74 20 50Z" fill="#dd9a52"/><path d="M5 46Q50 36 95 46Q98 58 88 59Q80 66 72 60Q50 66 34 60Q24 68 14 59Q2 58 5 46Z" fill="#5a1f2a"/><path d="M7 47Q10 18 50 17Q90 18 93 47Q50 56 7 47Z" fill="#c9783a"/><path d="M14 42Q22 22 50 22Q62 22 72 26Q40 24 24 44Z" fill="#eeb877"/>'],
+  cookie:[5,'<circle cx="50" cy="50" r="41" fill="#c98a4a"/><path d="M50 9A41 41 0 0 0 12 65Q8 26 50 9Z" fill="#e3ad6c"/><circle cx="50" cy="50" r="33" fill="#dba061"/><g fill="#5e3015"><circle cx="36" cy="33" r="7"/><circle cx="62" cy="29" r="5.500"/><circle cx="70" cy="50" r="7"/><circle cx="48" cy="53" r="6"/><circle cx="29" cy="59" r="5.500"/><circle cx="57" cy="73" r="7"/><circle cx="38" cy="76" r="4.500"/></g><g fill="#8d5230"><circle cx="34" cy="31" r="2.500"/><circle cx="68" cy="48" r="2.500"/><circle cx="55" cy="71" r="2.500"/></g>'],
+  gateau:[6,'<path d="M8 50L78 34Q93 40 93 52V78Q93 82 89 82H12Q8 82 8 78Z" fill="#f3d9a4"/><path d="M8 61H93V69H8Z" fill="#a3435a"/><path d="M8 50Q20 26 78 24Q93 34 93 52Q88 60 82 53Q74 62 66 54Q56 64 47 54Q38 62 30 54Q20 60 8 50Z" fill="#fffaf0"/><circle cx="66" cy="22" r="12" fill="#d8433b"/><path d="M58 13Q66 4 76 12Q68 18 58 13Z" fill="#4f8f2c"/><g fill="#ffd9a0"><circle cx="62" cy="23" r="1.700"/><circle cx="69" cy="21" r="1.700"/><circle cx="66" cy="28" r="1.700"/></g>'],
+  gobelet:[0,'<path d="M58 30L68 2" stroke="#b5405a" stroke-width="6" stroke-linecap="round"/><path d="M26 34H74L68 90Q67 96 61 96H39Q33 96 32 90Z" fill="#fdf6ea"/><path d="M28 50H72L69.500 74H30.500Z" fill="#b5405a"/><path d="M27 34Q28 14 50 14Q72 14 73 34Z" fill="#dff1f8" opacity=".9"/><rect x="21" y="30" width="58" height="9" rx="4.500" fill="#e4d6bc"/><path d="M38 28Q40 20 50 20" stroke="#fff" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M38 55L40 70" stroke="#e08a9c" stroke-width="4" stroke-linecap="round"/>'],
+  burger:[2,'<path d="M12 40Q14 12 50 12Q86 12 88 40Z" fill="#d98f45"/><path d="M20 34Q26 18 48 17" stroke="#f3c27f" stroke-width="5" fill="none" stroke-linecap="round"/><g fill="#fff1d0"><ellipse cx="42" cy="24" rx="3" ry="2"/><ellipse cx="58" cy="21" rx="3" ry="2"/><ellipse cx="70" cy="30" rx="3" ry="2"/><ellipse cx="54" cy="32" rx="3" ry="2"/></g><path d="M8 44Q15 38 22 44T36 44T50 44T64 44T78 44T92 44V51H8Z" fill="#7fb344"/><path d="M12 50H88L74 62L64 51Z" fill="#ffc93c"/><path d="M12 50H88V54H12Z" fill="#ffc93c"/><rect x="10" y="54" width="80" height="15" rx="7.500" fill="#6b3a1e"/><path d="M60 54H84L72 64Z" fill="#ffc93c"/><path d="M12 72H88V76Q88 89 75 89H25Q12 89 12 76Z" fill="#d98f45"/>'],
+  sandwich:[5,'<path d="M8 76L50 14Q54 9 58 14L94 76Z" fill="#a8683a"/><path d="M17 72L52 20Q54 17 56 20L86 72Z" fill="#f0cf98"/><path d="M6 74H95V80Q88 86 80 80Q70 87 60 80Q50 87 40 80Q30 87 20 80Q12 86 6 80Z" fill="#7fb344"/><rect x="8" y="70" width="86" height="6" fill="#ffc93c"/><rect x="8" y="82" width="86" height="6" fill="#e58a8f"/><rect x="6" y="87" width="90" height="8" rx="4" fill="#a8683a"/>'],
+  chips:[1,'<path d="M22 12H78L82 90H18Z" fill="#f2b632"/><path d="M22 12H78L78.800 24H21.200Z" fill="#d8433b"/><path d="M18.600 80H81.400L82 90H18Z" fill="#d8433b"/><path d="M22 12l4-5 5 5 5-5 5 5 5-5 5 5 5-5 5 5 5-5 5 5 5-5 5 5z" fill="#b3312c"/><ellipse cx="50" cy="52" rx="23" ry="19" fill="#fff3cf"/><path d="M34 56Q36 40 52 40Q66 42 66 52Q56 47 48 54Q42 60 34 56Z" fill="#e8a93a"/><path d="M42 62Q52 52 65 56Q62 66 52 66Q46 66 42 62Z" fill="#f4c660"/>'],
+  vapeur:[3,'<circle cx="50" cy="52" r="45" fill="#b67c42"/><circle cx="50" cy="52" r="38" fill="#e8bd85"/><path d="M14 40H86M12 54H88M16 68H84" stroke="#d9a868" stroke-width="3"/><g fill="#fff8ea" stroke="#d9c4a0" stroke-width="2"><path d="M20 52Q22 31 37 30Q52 31 53 52Q37 58 20 52Z"/><path d="M50 48Q53 30 66 31Q80 33 81 50Q66 56 50 48Z"/><path d="M33 76Q36 55 51 55Q66 56 68 76Q51 83 33 76Z"/></g><path d="M29 40l3 7M37 37v8M45 40l-3 7M60 38l2 7M71 39l-2 7M43 63l3 8M51 61v8M59 63l-3 8" stroke="#d9c4a0" stroke-width="2.500" stroke-linecap="round"/>'],
+  fromage:[2,'<path d="M6 54L70 20Q92 26 94 50V54Z" fill="#ffe08a"/><path d="M6 54H94V80Q94 84 90 84H10Q6 84 6 80Z" fill="#f2b632"/><g fill="#d9942a"><circle cx="28" cy="69" r="7"/><circle cx="56" cy="65" r="5"/><circle cx="76" cy="73" r="7"/><path d="M60 40a7 4.500 0 1 0 14 0a7 4.500 0 1 0-14 0"/></g>'],
+  fruits:[6,'<circle cx="36" cy="57" r="29" fill="#d8433b"/><path d="M36 31Q36 20 43 15" stroke="#5e3b1d" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M39 26Q49 10 62 18Q54 32 39 26Z" fill="#4f8f2c"/><ellipse cx="25" cy="47" rx="5" ry="8" fill="#fff" opacity=".45"/><circle cx="69" cy="69" r="23" fill="#f39a2e"/><circle cx="69" cy="69" r="23" fill="none" stroke="#dd7a1c" stroke-width="3"/><path d="M61 58Q66 53 73 55" stroke="#ffd08a" stroke-width="4" fill="none" stroke-linecap="round"/><path d="M69 48l-4-4M69 48l5-3" stroke="#4f8f2c" stroke-width="4" stroke-linecap="round"/>'],
+  couverts:[4,'<circle cx="50" cy="50" r="31" fill="#fdf6ea"/><circle cx="50" cy="50" r="21" fill="#efe2cc"/><circle cx="50" cy="50" r="18" fill="#fffaf0"/><path d="M10 14V32Q10 38 14 39V88M6 14V30M14 14V32M4 30Q4 39 10 40M18 14V30Q18 38 12 40" stroke="#6a4655" stroke-width="3.500" fill="none" stroke-linecap="round"/><path d="M88 12Q96 20 95 50H88Z" fill="#6a4655"/><path d="M88 14V88" stroke="#6a4655" stroke-width="4.500" stroke-linecap="round"/>']};
+/* le premier aliment reconnu dans le nom choisit le dessin ; « chocolat » et « fruits », trop vagues, ne comptent que s'il n'y a rien d'autre */
+const _PETIT_QUAND=[['gourde',/gourde|pom.?pote/],['compote',/compote/],['dorayaki',/dorayaki/],['donut',/donut|beignet/],['gobelet',/mc ?flurry|milk ?-?shake|shake|smoothie|frappe|frappuccino|soda|coca|fanta|pepsi|sprite|limonade|red ?bull|oasis|ice ?tea|the glace|fuze|\bjus\b|glace|sorbet|biere|cocktail/],
+  ['burger',/burger|mc ?do|five guys|big (mac|tasty)|\bkfc\b|whopper/],['sandwich',/sandwich|croque|\bclub\b|kebab|tacos|panini|\bwrap\b|bagel|hot ?dog/],['cookie',/cookie|biscuit|petit (ecolier|cokier)|oreo|gouti?ers?|\blu\b|sable|madeleine|speculoos/],
+  ['gateau',/gateau|cheesecake|tiramisu|tarte|moelleux|\bcake|eclair|tropezienne|brownie|crumble|muffin|fondant|buche|galette des rois/],['barre',/twix|\bmars\b|snickers|\blion\b|kinder|bueno|kit ?kat|barre|pocky|bounty|m&m|tablette/],
+  ['chips',/chips|\blay|croustille|pringles|doritos|pop ?corn|cacahuete/],['vapeur',/dim ?sum|gyoza|siu mai|dumpling|raviolis? vapeur|bao\b|tteok/],['yaourt',/activia|bifidus|yaourt|skyr|quark|mousse|danette|petits? suisse|creme dessert/],
+  ['tartine',/\bpain|baguette|tartine|toast|biscotte|quignon|brioche|croissant/],['fromage',/raclette|coulommiers|camembert|comte|queso|fromage|fondue/]];
+const _PETIT_VAGUE=[['fruits',/clementine|mandarine|orange|\bpoire|raisin|kiwi|peche|abricot|mangue|\bfruit|\bpomme/],['barre',/choco/]];
+function _dessinRepas(nom){
+  var n=_normNom(nom),mieux=null,ou=1e9;
+  _PETIT_QUAND.forEach(function(d){var i=n.search(d[1]);if(i>=0&&i<ou){ou=i;mieux=d[0];}});
+  if(!mieux)_PETIT_VAGUE.some(function(d){if(d[1].test(n)){mieux=d[0];return true;}return false;});
+  return mieux;
+}
+var _vignCache={};
+function _vignetteLibre(m){
+  var nom=(m&&m.name)||'',ings=((m&&m.ings)||[]).map(function(i){return (i&&(i.name||i.n))||'';}).filter(Boolean),cle=nom+'|'+ings.join('|');
+  if(_vignCache[cle])return _vignCache[cle];
+  var r={id:'libre|'+cle,name:_normNom(nom).replace(/crisp\b|cereales?|muesli|granola|corn ?flakes/g,' flocons '),used:ings.map(function(n){return {n:n};})},c=_composition(r),d=_dessinRepas(nom);
+  var plat=!!c.base||!!c.prot.length||!!c.nappe||c.contenant!=='assiette';   /* un vrai plat : son assiette ; sinon le petit dessin, puis une assiette de garniture, puis les couverts */
+  if(d==='burger'&&c.base==='frites')plat=false;   /* burger et frites : le burger */
+  if(plat||(!d&&c.garn.length))d=null;else if(!d)d=_dessinRepas(ings.join(' '))||'couverts';
+  return _vignCache[cle]='<span class="k-vign" style="background:'+(d?_FONDS[_PETITS_DESSINS[d][0]]:_fondRecette({name:nom}))+';">'+(d?'<svg viewBox="0 0 100 100" aria-hidden="true">'+_PETITS_DESSINS[d][1]+'</svg>':illustrationRecette(r))+'</span>';
 }
 // Reglages : roue dentee (23/12/2026, demande de Liam : l'icone du profil ne disait pas que c'etait un menu).
 // Point dore : cle d'IA a configurer. L'icone du profil reste dans le resume, en tete des Reglages.
@@ -9714,18 +9765,18 @@ function ouvrirMenuAjout(slot){
   var jour=_jourAjout();
   _menuMoment=moment(slot)?slot:_momentDefaut(jour);
   var ia=!!_iaPrevue(false),photo=!!_iaPrevue(true),stock=_aDuStock();
-  var b=function(act,ic,lib){return '<button onclick="menuAjoutAction(\''+act+'\')">'+_ic(ic)+lib+'</button>';};
+  var b=function(act,ic,lib,c){return '<button style="--c:var(--'+c+')" onclick="menuAjoutAction(\''+act+'\')">'+_ic(ic)+lib+'</button>';};   /* une teinte par case (27/12/2026, Liam : « ça manque de couleurs ») */
   var h='<div class="k-titre"><h2>Ajouter'+(jour!==S.today?' <span style="font-size:13px;font-weight:700;color:var(--accent2);">'+_libJour(jour)+'</span>':'')+'</h2><button class="k-x" onclick="fermerMenuAjout()" aria-label="Fermer">'+_ic('croix')+'</button></div>'
     +'<div class="k-seg" id="menu-ajout-moment">'+_btnMoments('choisirMenuMoment',_menuMoment)+'</div>'
     +(ia?'<textarea id="ma-texte" class="k-saisie" rows="2" placeholder="Qu\u2019est-ce que tu as mangé ?" aria-label="Décris ton repas" oninput="_majMenuTexte()"></textarea>'
       +'<div id="ma-go" hidden>'+(stock?'<button class="k-sw" id="ma-stock" role="switch" aria-checked="true" onclick="this.setAttribute(\'aria-checked\',this.getAttribute(\'aria-checked\')!==\'true\')">Avec des produits de mon stock</button>':'')+'<button class="k-gros" onclick="_menuAnalyser()">Analyser</button></div>':'')
-    +'<div class="k-outils">'+b('inventaire','boite','Mon stock')+(photo?b('photo','photo','Photo'):b('ia','cle','Activer l\u2019IA'))+b('code','code','Code-barres')+b('manuel','main','À la main')+'</div>';
+    +'<div class="k-outils">'+b('inventaire','boite','Mon stock','gold')+(photo?b('photo','photo','Photo','blue'):b('ia','cle','Activer l\u2019IA','blue'))+b('code','code','Code-barres','fib')+b('manuel','main','À la main','green')+'</div>';
   var hab=_repasHabituels(6);
   if(hab.length)h+='<div class="k-h2" style="margin:18px 0 2px;"><h2 style="font-size:16px;">Comme d\u2019habitude</h2></div>'
     +hab.map(function(x){var m=(S.dayMeals[x.jour]||[])[x.idx];
       return '<div class="k-l">'+_vignetteRepas(m)+'<button class="g" onclick="refaireRepas(\''+x.jour+'\','+x.idx+')">'+x.nom+'<small>'+_nb(x.mc.kcal)+' kcal, '+Math.round(x.mc.prot)+' g prot.'+(x.nb>1?' · '+x.nb+' fois en 30 jours':'')+'</small></button>'
         +'<button class="k-rond" style="background:var(--bg2);color:var(--accent2);" onclick="refaireRepas(\''+x.jour+'\','+x.idx+')" aria-label="Ajouter">'+_ic('plus')+'</button></div>';}).join('');
-  h+='<div class="k-petits">'+b('pesee','poids','Pesée')+b('activite','pas','Activité')+'<button onclick="fermerMenuAjout();ouvrirPreparerPlat()">'+_ic('plat')+'Plat maison</button></div>';
+  h+='<div class="k-petits">'+b('pesee','poids','Pesée','blue')+b('activite','pas','Activité','orange')+'<button onclick="fermerMenuAjout();ouvrirPreparerPlat()">'+_ic('plat')+'Plat maison</button></div>';
   c.innerHTML=h;
   ov.style.display='flex';
 }
@@ -9779,7 +9830,7 @@ function _htmlBarreReste(){
   var dd=S.displayDate||S.today,m=getDayMacros(dd),r=Math.round(TARGETS.kcal-m.kcal),g=_margeJour(dd);
   var j=_libJour(dd);
   var act=!!g&&g.act>0,rp=Math.round(TARGETS.prot-m.prot);
-  return '<div id="barre-reste" data-action="remonter-tracker" role="button" aria-label="Remonter en haut"><span style="flex:1;min-width:0;">'+j.charAt(0).toUpperCase()+j.slice(1)+'</span><span><b class="k-n" style="font-size:17px;">'+_nb(Math.abs(r))+'</b> kcal'+(r<0?' au-dessus':(act?'':' restantes'))
+  return '<div id="barre-reste" data-action="remonter-tracker" role="button" aria-label="Remonter en haut"><span style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">'+j.charAt(0).toUpperCase()+j.slice(1)+'</span><span style="flex:none;"><b class="k-n" style="font-size:17px;">'+_nb(Math.abs(r))+'</b> kcal'+(r<0?' au-dessus':(act?'':' restantes'))
     +(act?' \u00b7 <span style="color:'+g.couleur+';">marge '+(g.marge>=0?'':'\u2212')+_nb(Math.abs(g.marge))+'</span>':'')
     +(rp>0&&!act?' \u00b7 <span style="color:var(--green);">'+rp+'\u00a0g prot.</span>':'')+'</span></div>';   /* une seule ligne, meme a 360 px */
 }
