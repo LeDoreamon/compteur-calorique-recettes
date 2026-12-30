@@ -197,6 +197,14 @@ t('*** repas note a la main : son assiette ou son petit dessin, plus jamais la m
   sb.__m={name:'Repas',ings:[{name:'Riz basmati'},{name:'Poulet'}]};if(X('_vignetteRepas(__m)')===v('Repas'))throw new Error('les ingredients comptent aussi');
   if(/<script|onerror/.test(v('<img src=x onerror=alert(1)>')))throw new Error('nom insere');X('_vignetteRepas(null)');
 });
+t('*** « pommes de terre » : des cubes rotis, jamais des quartiers de pomme ; les pommes restent des pommes ***',()=>{
+  const c=(n,u)=>{sb.__r={name:n,used:(u||[]).map(x=>({n:x}))};return X('_composition(__r)');};
+  let o=c('Poulet croustillant au four & pommes de terre rôties',['Aiguillettes de poulet','Panure']);eq(o.base,'patates');eq(o.garn.indexOf('pomme'),-1);
+  o=c('Pomme de terre au four');eq(o.base,'patates');o=c('Gnocchi de pommes de terre');eq(o.base,'gnocchi');eq(o.garn.indexOf('pomme'),-1);
+  o=c('Fromage blanc & pommes');eq(o.garn.indexOf('pomme')>=0,true);eq(o.base,null);
+  if(!/#C98E3A/.test(X("illustrationRecette({id:'t_pdt',name:'Pommes de terre rôties'})")))throw new Error('dessin des cubes');
+  eq(X("_fibParNom('Pommes de terre')"),2);eq(X("_fibParNom('Frites au four')"),3);
+});
 t('« œufs » et « oeufs » sont le meme aliment',()=>{eq(X("_normNom('Œufs')"),'oeufs');eq(X("_normNom('Bœuf haché')"),'boeuf hache');});
 t('police embarquee : trois fichiers legers, licence jointe, disponibles hors ligne',()=>{
   ['500','700','800'].forEach(p=>{const f='polices/mplus-'+p+'.woff2',b=fs.readFileSync(f);eq(b.slice(0,4).toString(),'wOF2',f);if(b.length>40000)throw new Error(f+' : '+b.length);

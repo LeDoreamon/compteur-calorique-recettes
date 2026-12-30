@@ -641,7 +641,7 @@ div[id$="-overlay"] button:not([class*="k-"]):not(.inv-onglet):not(.mdp-oeil) { 
     <a id="set-guide" href="guide.pdf" target="_blank" rel="noopener" style="display:block;box-sizing:border-box;width:100%;margin-top:10px;padding:10px;background:transparent;border:0.5px solid var(--border);border-radius:8px;color:var(--text2);font-size:13px;text-align:center;text-decoration:none;">Guide d'utilisation (PDF)</a>
     <button onclick="closeSettings();deconnexion()" style="width:100%;margin-top:10px;padding:10px;background:transparent;border:0.5px solid color-mix(in srgb,var(--red) 40%,transparent);border-radius:8px;color:var(--red);font-size:13px;cursor:pointer;">Se déconnecter</button>
     <button onclick="closeSettings();demanderSuppressionCompte()" style="display:block;margin:14px auto 0;background:none;border:0;padding:6px 10px;color:var(--red);font-size:12px;cursor:pointer;font-family:inherit;text-decoration:underline;">Supprimer mon compte</button>
-    <div style="font-size:11px;color:var(--text3);text-align:center;margin-top:12px;">Dorayaki · build 2026-12-27 23h00 · <button onclick="montrerNouveautes()" style="background:none;border:0;padding:0;color:var(--blue);font-size:11px;cursor:pointer;font-family:inherit;text-decoration:underline;">Quoi de neuf ?</button></div>
+    <div style="font-size:11px;color:var(--text3);text-align:center;margin-top:12px;">Dorayaki · build 2026-12-30 23h48 · <button onclick="montrerNouveautes()" style="background:none;border:0;padding:0;color:var(--blue);font-size:11px;cursor:pointer;font-family:inherit;text-decoration:underline;">Quoi de neuf ?</button></div>
   </div>
 </div>
 
@@ -919,12 +919,15 @@ div[id$="-overlay"] button:not([class*="k-"]):not(.inv-onglet):not(.mdp-oeil) { 
     <button onclick="lookupBarcode(document.getElementById('scan-code').value)" style="padding:11px 17px;background:var(--or);border:none;border-radius:9px;color:var(--sur-or);font-size:14px;font-weight:700;cursor:pointer;">OK</button>
   </div>
 </div>
-<script src="catalogue.js?v=2026-12-27-2300"></script>
+<script src="catalogue.js?v=2026-12-30-2348"></script>
 <script>
 // Nouveautes : a chaque build, une entree en tete (BUILD_ID = sw.js CACHE sans
 // « macros- »). Montrees une fois par appareil, a la premiere ouverture qui suit.
-const BUILD_ID='2026-12-27-2300';
+const BUILD_ID='2026-12-30-2348';
 const NOUVEAUTES=[
+  {b:'2026-12-30-2348',points:[
+    'Les plats aux pommes de terre ont le bon dessin : des cubes rôtis, et non plus des quartiers de pomme.'
+  ]},
   {b:'2026-12-27-2300',points:[
     'Le bouton + et les idées de recettes ne proposent plus un repas dont l’heure est passée : fini le « Petit-déj » à 19 h si tu l’as sauté. Tu peux toujours le choisir à la main.'
   ]},
@@ -1742,7 +1745,7 @@ const FIBRES_PAR_NOM=[
   [/wrap|tortilla/,4],[/bagel|pain|brioche/,3],[/biscotte|cracker/,4],
   [/cereales|tresor|\blion\b|corn flakes/,4],[/banania|cacao|chocolat/,5],
   [/lentille/,4.5],[/pois chiche/,5],[/haricots? (rouge|blanc)|chili|flageolet/,5],[/haricots? vert/,3],[/petits? pois/,5.5],
-  [/ratatouille/,1.8],[/potiron|courge|soupe|veloute/,1],[/frites|pomme de terre|patate/,3],
+  [/ratatouille/,1.8],[/potiron|courge|soupe|veloute/,1],[/frites/,3],[/pommes? de terre|patate/,2],
   [/epinard/,2.2],[/brocoli|chou/,2.6],[/champignon/,1.2],[/carotte/,2.7],[/tomate/,1.2],[/oignon|echalote/,1.7],
   [/concombre/,0.6],[/courgette/,1.1],[/salade|laitue|roquette|mache/,1.3],[/poivron/,1.9],[/aubergine/,2.5],[/legume/,2.5],
   [/avocat/,6.7],[/banane/,2.2],[/compote/,1.5],[/framboise|mure/,6.5],[/fraise/,2],[/myrtille/,2.4],
@@ -11106,6 +11109,8 @@ var _DESSINS={
     for(var i=0;i<11;i++){var a=a0+(g()-.5)*70,dx=(g()-.5)*r*.9,dy=(g()-.5)*r*.9;
       s+=_g(x+dx,y+dy,a,1,_rc(r*.95,r*.2,r*.06,'#F2C24C',' stroke="#C98E27" stroke-width=".5"'));}
     return s;},
+  patates:function(g,x,y,r){return _semis(g,x,y,r*.74,10,function(a,b,i){   /* cubes rotis (30/12/2026 : « pommes de terre » etait lu « pommes », donc dessine en quartiers de pomme) */
+    return _g(a,b,g()*90,1,_rc(r*.4,r*.36,r*.09,'#C98E3A')+_g(-r*.02,-r*.03,0,1,_rc(r*.33,r*.29,r*.07,i%3?'#F0CE7A':'#E8BC5E')));},r*.4);},
   lentilles:function(g,x,y,r){return _blob(g,x,y,r*.95,r*.85,'#6A4529',.1)+_semis(g,x,y,r*.8,Math.round(r*3),function(a,b,i){
     return _el(a,b,r*.07,r*.055,i%2?'#9C6B42':'#84583A',g()*180);});},
   ratatouille:function(g,x,y,r){var c=['#E0B33A','#5E8C3A','#7E3653','#D8553A','#E0B33A'];
@@ -11229,7 +11234,7 @@ var _REGLES=[
   [/ramen/,'base','nouilles'],[/nouille/,'base','nouilles'],[/tortellini/,'base','tortellini'],[/ravioli/,'base','ravioli'],
   [/gnocchi/,'base','gnocchi'],[/pizza/,'base','pizza'],[/galette/,'base','galette'],[/gratin/,'base','gratin'],
   [/pates? complete/,'base','pates_completes'],[/pates|spaghetti|carbonara|penne|macaroni|tagliatelle/,'base','pates'],
-  [/\briz\b/,'base','riz'],[/frite/,'base','frites'],[/lentille/,'base','lentilles'],
+  [/\briz\b/,'base','riz'],[/frite/,'base','frites'],[/patate/,'base','patates'],[/lentille/,'base','lentilles'],
   [/karaage|nugget/,'prot','karaage'],[/panko|\bpane\b|panure/,'prot','pane'],[/aiguillette|poulet/,'prot','poulet'],
   [/steak/,'prot','steak'],[/boulette|meatball/,'prot','boulettes'],[/chili/,'nappe','chili'],
   [/bolognaise|boeuf hache/,'nappe','bolo'],[/saumon/,'prot','saumon'],[/\bthon\b/,'prot','thon'],
@@ -11247,7 +11252,7 @@ var _REGLES=[
 function _composition(r){
   var t=_normNom([(r&&r.name)||''].concat(((r&&r.used)||[]).map(function(u){return (u&&u.n)||'';})).join(' | '));
   // Ce qui trompe la lecture : un bouillon n'est pas un morceau de viande
-  t=t.replace(/bouillon( de)? [a-z]+/g,' ').replace(/pomme de terre/g,' patate ')
+  t=t.replace(/bouillon( de)? [a-z]+/g,' ').replace(/pommes? de terre/g,' patate ')
      .replace(/(tubes? )?sauce tomate|a la tomate/g,' sauce_tomate ').replace(/fromage blanc/g,' fromageblanc ');
   var nom=_normNom((r&&r.name)||'');
   var c={contenant:'assiette',fond:null,base:null,prot:[],nappe:null,garn:[],sauces:[],top:[]};

@@ -20,7 +20,7 @@ S.inv={frigo:frigo,placards:[],congelateur:[],epices:[]};
 const liam=(sb.RCP||[]).filter(r=>r.profile==='liam'&&r.slots&&r.slots.length);
 
 console.log('\n=== AM. Le catalogue colle a l\'inventaire ===');
-t('64 recettes visibles pour Liam (catalogue v10 du 28/11/2026 : 9 nouvelles, 3 en pause faute d\'ingredient)',()=>eq(liam.length,64));
+t('65 recettes visibles pour Liam (catalogue v10 du 28/11/2026, plus le poulet croustillant du 30/12/2026)',()=>eq(liam.length,65));
 t('*** chaque ingredient existe dans l\'inventaire ***',()=>{
   const manque=[];
   liam.forEach(r=>(r.used||[]).forEach(u=>{
