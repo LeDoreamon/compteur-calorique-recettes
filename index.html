@@ -286,6 +286,7 @@ button { font-family: var(--font); font-size: 14px; cursor: pointer; transition:
 #etal-cri::before { content: ""; position: absolute; left: -9px; top: 50%; margin-top: -8px; border: 8px solid transparent; border-left: 0; border-right: 10px solid #fff; }
 #etal-cri.on { opacity: 1; transform: none; }
 #etal-cri.on ~ #etal-reste { opacity: 0; }
+#etal-cri.compte { font-size: 44px; line-height: 1; padding: 12px 24px; font-variant-numeric: tabular-nums; }   /* les dix dernieres secondes de l'annee */
 .etal-ferme .pan, .etal-ferme #etal-reste { opacity: 0; }
 /* le grand rideau (troisieme clic de la nuit) passe devant les pans, le chiffre et Kakin : il les cache et prend les clics */
 #etal-rideau { position: absolute; z-index: 3; inset: 0; width: 100%; height: 100%; display: none; image-rendering: pixelated; image-rendering: crisp-edges; image-rendering: pixelated; }
@@ -324,7 +325,11 @@ button { font-family: var(--font); font-size: 14px; cursor: pointer; transition:
 .carte-moment { margin-top: 16px; padding: 0; background: none; border: 0; border-radius: 0; }
 .cm-tete { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; min-height: 0; padding-bottom: 6px; }
 .cm-nom { min-width: 0; color: var(--text); flex: 0 1 auto; font-size: 15px; font-weight: 800; white-space: nowrap; }
-.cm-k { margin-left: auto; font-size: 13px; font-weight: 700; color: var(--text2); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.cm-d { margin-left: auto; display: grid; justify-items: end; gap: 1px; text-align: right; }
+.cm-p { font-size: 12px; font-weight: 600; color: var(--text2); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.cm-p.ok { color: var(--green); }
+@media (max-width: 350px) { .cm-tete .cm-k { white-space: normal; } }
+.cm-k { font-size: 13px; font-weight: 700; color: var(--text2); white-space: nowrap; font-variant-numeric: tabular-nums; }
 .cm-plus { flex-shrink: 0; border-radius: 50%; background: none; font-size: 16px; line-height: 1; cursor: pointer; font-family: inherit; width: 38px; height: 38px; margin: -10px -8px -10px 0; border: 0; color: var(--accent2); display: grid; place-items: center; align-self: center; }
 .cm-plus .k-ic { width: 19px; height: 19px; }
 .k-glisse { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; border-radius: 18px; background: var(--bg2); margin-bottom: 8px; }
@@ -641,7 +646,7 @@ div[id$="-overlay"] button:not([class*="k-"]):not(.inv-onglet):not(.mdp-oeil) { 
     <a id="set-guide" href="guide.pdf" target="_blank" rel="noopener" style="display:block;box-sizing:border-box;width:100%;margin-top:10px;padding:10px;background:transparent;border:0.5px solid var(--border);border-radius:8px;color:var(--text2);font-size:13px;text-align:center;text-decoration:none;">Guide d'utilisation (PDF)</a>
     <button onclick="closeSettings();deconnexion()" style="width:100%;margin-top:10px;padding:10px;background:transparent;border:0.5px solid color-mix(in srgb,var(--red) 40%,transparent);border-radius:8px;color:var(--red);font-size:13px;cursor:pointer;">Se déconnecter</button>
     <button onclick="closeSettings();demanderSuppressionCompte()" style="display:block;margin:14px auto 0;background:none;border:0;padding:6px 10px;color:var(--red);font-size:12px;cursor:pointer;font-family:inherit;text-decoration:underline;">Supprimer mon compte</button>
-    <div style="font-size:11px;color:var(--text3);text-align:center;margin-top:12px;">Dorayaki · build 2026-12-31 01h07 · <button onclick="montrerNouveautes()" style="background:none;border:0;padding:0;color:var(--blue);font-size:11px;cursor:pointer;font-family:inherit;text-decoration:underline;">Quoi de neuf ?</button></div>
+    <div style="font-size:11px;color:var(--text3);text-align:center;margin-top:12px;">Dorayaki · build 2026-12-31 01h20 · <button onclick="montrerNouveautes()" style="background:none;border:0;padding:0;color:var(--blue);font-size:11px;cursor:pointer;font-family:inherit;text-decoration:underline;">Quoi de neuf ?</button></div>
   </div>
 </div>
 
@@ -919,12 +924,16 @@ div[id$="-overlay"] button:not([class*="k-"]):not(.inv-onglet):not(.mdp-oeil) { 
     <button onclick="lookupBarcode(document.getElementById('scan-code').value)" style="padding:11px 17px;background:var(--or);border:none;border-radius:9px;color:var(--sur-or);font-size:14px;font-weight:700;cursor:pointer;">OK</button>
   </div>
 </div>
-<script src="catalogue.js?v=2026-12-31-0107"></script>
+<script src="catalogue.js?v=2026-12-31-0120"></script>
 <script>
 // Nouveautes : a chaque build, une entree en tete (BUILD_ID = sw.js CACHE sans
 // « macros- »). Montrees une fois par appareil, a la premiere ouverture qui suit.
-const BUILD_ID='2026-12-31-0107';
+const BUILD_ID='2026-12-31-0120';
 const NOUVEAUTES=[
+  {b:'2026-12-31-0120',points:[
+    'Ce soir, l’étal fête le Nouvel An : à partir de 18 h, Kakin attend minuit avec toi, compte à rebours compris. Touche-le pour savoir combien de temps il reste.',
+    '« Au menu » : chaque repas affiche maintenant ses protéines sur celles visées, en vert quand tu y es.'
+  ]},
   {b:'2026-12-31-0107',points:[]},
   {b:'2026-12-30-2348',points:[
     'Les plats aux pommes de terre ont le bon dessin : des cubes rôtis, et non plus des quartiers de pomme.'
@@ -4442,6 +4451,12 @@ function _pxPerso(L,E,t,o){
       _pxEllipse(L,px5,py5,rx5,ry5,function(x,y,dx,dy){return _ton(['#7d1420','#a81c28','#cf2b32','#ea5148'],_relief(dx,dy)+0.05,x,y);});}
     for(var nc=hY-14;nc<=hY-10;nc++){var hw5=demiL(Math.max(nc,hY-12)-hY+cy)+1.2-((nc===hY-14||nc===hY-10)?1:0);_pxRect(L,Math.ceil(hX-hw5),nc,Math.floor(hw5*2),1,function(x,y){return _ton(['#c9ccdb','#e7e9f2','#ffffff'],0.75-(y-hY+14)*0.14+0.25*_bruit(x,y)-0.1,x,y);});}
     _pxEllipse(L,hX+17,hY-20+bp,3,3,function(x,y,dx,dy){return _ton(['#c9ccdb','#e7e9f2','#ffffff'],_relief(dx,dy)+0.2,x,y);});
+  }else if(chap==='fete'){   /* chapeau pointu du Nouvel An : rayures en biais, pompon dore, un rien de travers */
+    for(var fy2=hY-25;fy2<=hY-11;fy2++){var u6b=(fy2-hY+26)/15,hw6=0.6+u6b*8.4,cx6=hX+Math.round((1-u6b)*3);
+      for(var fx2=Math.ceil(cx6-hw6);fx2<=Math.floor(cx6+hw6);fx2++){var ry6=((fx2-cx6)*0.9+(fy2-hY)*1.1)/5,bande=((Math.floor(ry6)%3)+3)%3,cl6=0.75-(fx2-cx6+hw6)/(2*hw6+0.01)*0.6;
+        _pxM(L,fx2,fy2,_ton(bande===0?['#b8862a','#f5ae3d','#ffd86b']:(bande===1?['#7a1f3a','#b5405a','#e0708a']:['#2c3f8c','#4a5fae','#7f93d6']),cl6,fx2,fy2));}}
+    _pxRect(L,hX-9,hY-12,19,2,function(x,y,i,j){return j?'#b8862a':'#ffe08a';});
+    var bf=Math.round(Math.sin(t*3));_pxEllipse(L,hX+3+(bf>0?1:0),hY-26,2.6,2.6,function(x,y,dx,dy){return _ton(['#d9942a','#ffd86b','#fff3c4'],_relief(dx,dy)+0.2,x,y);});
   }else if(chap==='paille'){   /* chapeau de paille pour l'ete */
     _pxEllipse(L,hX,hY-17,10,7.5,function(x,y,dx,dy){return y>hY-12?null:_ton(['#b98532','#d9a94a','#f0cb73','#fbe4a4'],_relief(dx,dy)+((x+y)%3===0?-0.12:0.06),x,y);});
     _pxRect(L,hX-10,hY-15,20,2,function(x,y,i,j){return j?'#8f1f2c':'#c0303c';});
@@ -4617,7 +4632,7 @@ function _pxTexte(L,x,y,txt,c){
    64 × 64 px, même moteur que l'écran de chargement. Au-delà de la cible et journée trop basse : assis par terre
    (demande de Liam). Activité : bandeau de sport et une des quatre scènes tirée au hasard. */
 var KAKIN_L=64,KAKIN_H=64;
-var KAKIN_CHAPEAU='';   /* couvre-chef du moment (_majChapeauKakin) : 'noel', 'paille', 'fleur', sinon la toque */
+var KAKIN_CHAPEAU='';   /* couvre-chef du moment (_majChapeauKakin) : 'fete', 'noel', 'paille', 'fleur', sinon la toque */
 var HUMEURS_KAKIN=['saut','pouce','funambule','oups','assis_repu','assis_bas','biceps','victoire','nuit','loupe','fourchette','gargouille','marche','sport'];
 var SPORTS_KAKIN=['haltere','course','squat','corde'];
 function _pxVague(L,x,y){var c=_alpha('#f6ede3',0.8);_pxM(L,x,y,c);_pxM(L,x+1,y-1,c);_pxM(L,x+2,y,c);_pxM(L,x+3,y-1,c);}
@@ -4884,7 +4899,9 @@ var ETAL_SAISONS={
 var ETAL_ARBRES={hiver:{j:['#e6eef4','#c3d3de','#ffffff'],s:['#574a78','#41365e','#8d83ad']},printemps:{j:['#ffb3cb','#f491b2','#ffdbe6'],s:['#8a4166','#6a2f50','#b86a8d']},
  ete:{j:['#93d07c','#6fb562','#c4ea9f'],s:['#2c5a48','#1f4438','#4b7d5f']},automne:{j:['#f2a653','#dd7a34','#ffd08a'],s:['#93452a','#6e2f22','#c06a38']}};
 /* petit objet de saison pose sur le comptoir */
-var ETAL_OBJETS={noel:['....y......','....g......','...gGg.....','...ggg..r.r','..gGrGg..r.','..ggggg.RYR','.gGgGyGgRYR','.gyggggGYYY','....b...RYR','....b...RYR'],
+/* kagami mochi du Nouvel An japonais : deux gateaux de riz, une mandarine */
+var ETAL_OBJETS={fete:['.....Gg....','....oOO....','....oOO....','...wwwwww..','..wwwwwwwc.','...cwwwcc..','.wwwwwwwww.','wwwwwwwwwwc','wwwwwwwwwcc','.ccccccccc.','.bbbbbbbbb.','..b.....b..'],
+ noel:['....y......','....g......','...gGg.....','...ggg..r.r','..gGrGg..r.','..ggggg.RYR','.gGgGyGgRYR','.gyggggGYYY','....b...RYR','....b...RYR'],
  hiver:['...www.....','..wkwkw....','..wwoow....','...www.....','..rrrrr....','.wwwwwrw...','.wwwkwww...','.wwwwwww...','.wwwkwww...','..wwwww....'],
  printemps:['..p..pp....','.pPp.pPp...','..pb.bp.p..','...bb.bpPp.','....bb.bp..','....bbb....','...ccccc...','...cCccc...','...ccccc...','....ccc....'],
  ete:['.rrrrrrrrr.','.rrkrrrkrr.','wrrrrkrrrrw','gwrrrrrrrwg','.gwwrrrwwg.','..gGgggGg..'],
@@ -4894,7 +4911,10 @@ var ETAL_OC={y:'#ffd86b',g:'#2f7a3f',G:'#4fa35a',r:'#d8342c',R:'#b8262c',Y:'#ffe
 var ETAL_SYMB=[['...#...','.#...#.','..###..','.#####.','#######'],['.#.#...','..#.#..','#######','.#####.','..###..'],['..###..','.##....','##.....','.##..#.','..###..'],['....#..','..##.#.','.#####.','.#####.','..###..']];
 /* tissu : indigo en cours, vert quand le repas est bon (_etatMoment), cuivre au-dessus de sa part */
 var ETAL_TISSU={'':['#1f2f74','#2c3f8c','#172358'],bon:['#256b38','#358549','#184d27'],haut:['#9a4a22','#b25d30','#7a3716']};
-var ETAL_ECRU=['#5870b2','#6b83c4','#465b99'],ETAL_GUIR=['#ff6a5c','#ffd86b','#8fd6f5','#a6d162'];
+var ETAL_ECRU=['#5870b2','#6b83c4','#465b99'],ETAL_GUIR=['#ff6a5c','#ffd86b','#8fd6f5','#a6d162'],AN_GUIR=['#ffd86b','#fff3c4','#ff9fb4','#ffd86b'],AN_FEUX=['#ffd86b','#ff7a9c','#8fd6f5','#b8e07a','#d3b8ff','#fff3c4','#ff9a55'];
+/* chiffres de l'enseigne « 2027 », 5 x 7 */
+var AN_CHIFFRES=['01110 11011 11011 11011 11011 11011 01110','00110 01110 00110 00110 00110 00110 01111','01110 11011 00011 00110 01100 11000 11111','11110 00011 00011 01110 00011 00011 11110','00011 00111 01111 11011 11111 00011 00011',
+ '11111 11000 11110 00011 00011 11011 01110','01110 11000 11110 11011 11011 11011 01110','11111 00011 00110 00110 01100 01100 01100','01110 11011 11011 01110 11011 11011 01110','01110 11011 11011 01111 00011 00011 01110'].map(function(s){return s.split(' ');});
 /* lever et coucher du soleil (heure de Paris, milieu du mois) : assez justes pour un decor */
 var ETAL_LEVER=[8.6,7.9,7,6.9,6.1,5.8,6,6.7,7.4,8.1,7.9,8.6],ETAL_COUCHER=[17.3,18.1,18.9,20.6,21.3,21.9,21.7,21,19.9,18.9,17.2,16.9];
 function _saisonDe(mois){return mois<2||mois===11?'hiver':(mois<5?'printemps':(mois<8?'ete':'automne'));}
@@ -4903,27 +4923,58 @@ function _decorDuMoment(h,mois,quantieme){
   var L=ETAL_LEVER[mois],C=ETAL_COUCHER[mois],soir=Math.min(20.5,C-1);
   var ciel=(h>=22||h<5)?'nuit':(h<10.5?'matin':(h<soir?'midi':'soir'));
   var jour=h>=L&&h<=C,u=jour?(h-L)/(C-L):((h>C?h-C:h+24-C)/(24-C+L));   /* avancee dans le ciel, 0 au lever, 1 au coucher */
-  return {ciel:ciel,astre:jour?'soleil':'lune',u:Math.max(0,Math.min(1,u)),saison:_saisonDe(mois),noel:mois===11&&quantieme<=26};
+  return {ciel:ciel,astre:jour?'soleil':'lune',u:Math.max(0,Math.min(1,u)),saison:_saisonDe(mois),noel:mois===11&&quantieme<=26,fete:_nouvelAn(h,mois,quantieme)};
+}
+/* Nouvel An (31/12/2026, idee validee par Liam) : 'reveillon' le 31 decembre des 18 h, 'minuit' le 1er janvier jusqu'a 2 h
+   (feux d'artifice), 'an' le reste du 1er janvier. L'annee fetee se lit dans la date : rien a changer d'une annee a l'autre. */
+const AN_DEBUT=18,AN_FIN=2;
+function _nouvelAn(h,mois,quantieme){
+  if(mois===11&&quantieme===31&&h>=AN_DEBUT)return 'reveillon';
+  if(mois===0&&quantieme===1)return h<AN_FIN?'minuit':'an';
+  return '';
+}
+function _anFete(){var d=String(S.today||'').split('-');return (+d[0]||0)+(d[1]==='12'?1:0);}
+function _msAvantMinuit(){var p=_partsProfil(),n=new Date();return ((23-p.h)*60+59-(p.min||0))*60000+(60-n.getSeconds())*1000-n.getMilliseconds();}
+function _bonneAnnee(){var p=S.profil&&S.profil.prenom;return 'Bonne année '+_anFete()+(p?', '+p:'')+'\u00a0!';}
+function _avantMinuit(){
+  var s=Math.max(0,Math.ceil(_msAvantMinuit()/1000)),m=Math.ceil(s/60),q=m>=60?Math.floor(m/60)+'\u00a0h'+(m%60?'\u00a0'+String(m%60).padStart(2,'0'):''):(s>60?m+'\u00a0min':s+'\u00a0s');
+  return 'Plus que '+q+' avant '+_anFete()+'\u00a0!';
+}
+/* la premiere ouverture de l'annee, Kakin souhaite la bonne annee, une fois par appareil ; il attend qu'aucune fenetre ne le cache */
+var _anTid=null,_anEssais=0;
+function _souhaiterAn(tout_de_suite){
+  var f=_decorMaintenant().fete,an=String(_anFete());if((f!=='minuit'&&f!=='an')||_kakinDort()||S.mainTab!=='accueil')return;
+  try{if(!tout_de_suite&&localStorage.getItem('dz_an')===an)return;}catch(e){return;}
+  if(!tout_de_suite&&_quelqueChoseDevant()){if(_anEssais++<60&&!_anTid)_anTid=setTimeout(function(){_anTid=null;_souhaiterAn();},1500);return;}
+  try{localStorage.setItem('dz_an',an);}catch(e){}
+  Etal.feter(tout_de_suite?90:9);_kakinCrie(_bonneAnnee(),tout_de_suite?9000:6000);
+}
+function _quelqueChoseDevant(){
+  return ['chargement','dz-dlg'].some(function(i){return !!document.getElementById(i);})
+    ||[].some.call(document.querySelectorAll('[id$="-overlay"],#menu-ajout,#tuto,#recette-plein'),function(e){return e.offsetWidth>0;});
 }
 function _decorMaintenant(){
   var p=_partsProfil(),d=String(S.today||'2026-01-01').split('-');
   return _decorDuMoment(p.h+(p.min||0)/60,(+d[1]||1)-1,+d[2]||1);
 }
 /* la nuit (22 h - 5 h), Kakin dort : rien ne le reveille sauf un clic */
-function _kakinDort(){var h=heureProfil();return h>=22||h<5;}
-function _majChapeauKakin(){try{var m=_decorMaintenant();KAKIN_CHAPEAU=m.noel?'noel':(m.saison==='ete'?'paille':(m.saison==='printemps'?'fleur':''));}catch(e){}}
+function _kakinDort(){
+  var h=heureProfil(),d=String(S.today||'').slice(5);if(h>=5&&h<22)return false;
+  return !((d==='12-31'&&h>=22)||(d==='01-01'&&h<AN_FIN));   /* le 31 decembre, il attend minuit ; il se couche a 2 h */
+}
+function _majChapeauKakin(){try{var m=_decorMaintenant();KAKIN_CHAPEAU=m.fete?'fete':m.noel?'noel':(m.saison==='ete'?'paille':(m.saison==='printemps'?'fleur':''));}catch(e){}}
 // Largeur de l'etal, en points de 2 px, et son bord gauche : tout l'ecran sur un telephone ; au-dela, il garde sa
 // taille au centre et le paysage l'entoure (23/12/2026, Liam : sur PC, « les rideaux sont enormes »).
 const ETAL_MAX=216;
 function _largeurEtal(W){return W<=ETAL_MAX+24?{l:W,x:0}:{l:ETAL_MAX,x:Math.floor((W-ETAL_MAX)/2)};}
 var Etal=(function(){
-  var E={lv:[0,0,0,0],vise:[0,0,0,0],et:['','','',''],ouv:[1,1,1,1],t1:0,vent:0,humeur:'fourchette',v:null,t0:0,plats:[],pt:[],rev:0,revT:0,niv:0,dernClic:0,F:null,toc:-9,raf:0,m:null,cle:''};
+  var E={lv:[0,0,0,0],vise:[0,0,0,0],et:['','','',''],ouv:[1,1,1,1],t1:0,vent:0,humeur:'fourchette',v:null,t0:0,plats:[],pt:[],rev:0,revT:0,niv:0,dernClic:0,F:null,toc:-9,minuit:0,compte:0,joie:-1,raf:0,m:null,cle:''};
   var rc=null,rx=null,toile=null,ecriteau=null;   /* le grand rideau, son tissu et son ecriteau */
   var cv=null,ctx=null,fond=null,kc=null,kx=null,W=195,H=182,y0=58,yC=164,L=195,X0=0,dern=0,verif=0;   /* L, X0 : largeur et bord gauche de l'etal (_largeurEtal) */
   var calme=false;try{calme=window.matchMedia('(prefers-reduced-motion: reduce)').matches;}catch(e){}
   function bayer(x,y){return (_BAYER[(y&3)*4+(x&3)]+0.5)/16;}
   function maintenant(){return performance.now()/1000;}
-  function cleDecor(m){return m.ciel+'|'+m.astre+'|'+Math.round(m.u*W)+'|'+m.saison+'|'+m.noel+'|'+W+'x'+H;}
+  function cleDecor(m){return m.ciel+'|'+m.astre+'|'+Math.round(m.u*W)+'|'+m.saison+'|'+m.noel+'|'+m.fete+'|'+W+'x'+H;}
   function mesurer(){
     var h=document.getElementById('etal-hero');cv=document.getElementById('etal-decor');
     if(!h||!cv||!cv.getContext||!h.clientWidth){cv=null;return false;}
@@ -4935,7 +4986,7 @@ var Etal=(function(){
     decorer(true);return true;
   }
   function decorer(force){
-    var m=_decorMaintenant(),k=cleDecor(m);if(!force&&k===E.cle)return;E.cle=k;E.m=m;_majChapeauKakin();
+    var m=_decorMaintenant(),k=cleDecor(m);E.minuit=m.fete==='reveillon'?Date.now()+_msAvantMinuit():0;if(!force&&k===E.cle)return;E.cle=k;E.m=m;_majChapeauKakin();
     fond=document.createElement('canvas');fond.width=W;fond.height=H;peindreFond(fond.getContext('2d'),m);
     var h=document.getElementById('etal-hero');if(h)h.classList.toggle('ciel-clair',!!ETAL_CIELS[m.ciel].clair);
   }
@@ -4979,7 +5030,8 @@ var Etal=(function(){
     if(hiver)for(x=-av;x<W+av;x++){var ne=Math.round(3+1.6*Math.sin(x*0.21)+1.2*Math.sin(x*0.6+2));R(x,y0-7,1,ne,'#ffffff');R(x,y0-7+ne,1,1,'#cfd6ee');}
     else if(Z.toit)for(x=-av;x<W+av;x++){var g=0.5+0.5*Math.sin(x*0.13+1);if(_bruit(x,1)<0.5+0.5*g)R(x,y0-6,1,1,Z.toit[0]);if(_bruit(x,2)<0.7*g)R(x,y0-7,2,1,Z.toit[1]);if(_bruit(x,3)<0.6*g)R(x,y0-5,2,1,Z.toit[1]);if(_bruit(x,4)<0.3)R(x,y0-3+x%4,2,1,Z.toit[0]);}
     R(0,yC,W,1,'#e8bd85');R(0,yC+1,W,2,'#c48d52');R(0,yC+3,W,1,'#5e3b1d');R(0,yC+4,W,H-yC-4,'#8d5c31');
-    ETAL_OBJETS[m.noel?'noel':m.saison].forEach(function(l,j,T){for(var q=0;q<l.length;q++)if(ETAL_OC[l[q]])R(77+q,yC-T.length+j,1,1,ETAL_OC[l[q]]);});
+    if(m.fete==='minuit'||m.fete==='an')for(x=0;x<46;x++)R(9+Math.floor(_bruit(x,31)*(W-18)),yC+1+Math.floor(_bruit(x,32)*(H-yC-2)),1+(x&1),1,AN_FEUX[x%7]);   /* confettis sur le comptoir */
+    ETAL_OBJETS[m.fete?'fete':(m.noel?'noel':m.saison)].forEach(function(l,j,T){for(var q=0;q<l.length;q++)if(ETAL_OC[l[q]])R(77+q,yC-T.length+j,1,1,ETAL_OC[l[q]]);});
     for(x=0;x<W;x++)for(y=yC+4;y<H;y++)if(_bruit(x>>3,y)>0.62)R(x,y,1,1,'#7d4f29');
     for(x=30;x<W;x+=46)R(x,yC+4,1,H-yC,'#5e3b1d');
     if(av){R(-av,y0-5,1,10,'#3d0f1d');R(W+av-1,y0-5,1,10,'#3d0f1d');R(-1,y0+6,1,H-y0-6,'#1c0b13');R(W,y0+6,1,H-y0-6,'#1c0b13');}
@@ -4989,6 +5041,7 @@ var Etal=(function(){
     if(!cv||!cv.isConnected||!E.m)return;
     var t=now/1000,c=ctx,m=E.m,Z=ETAL_SAISONS[m.saison],jourC=ETAL_CIELS[m.ciel].clair,hiver=m.saison==='hiver',i,x,y,R=function(x,y,w,h,k){c.fillStyle=k;c.fillRect(x,y,w,h);};
     c.drawImage(fond,0,0);
+    if(m.fete==='minuit')artifice(c,calme?4.1:t,!calme&&t<E.joie);
     if(Z.p)E.pt.slice(0,X0?72:32).forEach(function(f){f[1]+=(X0?0.0004:0.0011)*f[2]*Z.vit;if(f[1]>1){f[1]=0;f[0]=Math.random();}
       var x=Math.round(f[0]*W+(hiver?3:8)*Math.sin(t*0.8+f[3])),y=Math.round(f[1]*(X0?H-4:y0-6)),g=f[2]>1.1;
       if(X0&&y>y0-10&&x>X0-8&&x<X0+L+6)return;   /* pas a travers l'etal */
@@ -5006,7 +5059,8 @@ var Etal=(function(){
     c.save();c.translate(X0,0);W=L;   /* l'etal, dans son propre repere */
     E.plats.slice(0,6).forEach(function(k,i){var x=W-20-i*15,y=yC-6;R(x,y,12,1,'#fdf3e4');R(x+1,y-1,10,1,k);R(x+3,y-2,6,1,k);R(x+1,y+1,10,2,'#e4d6bc');R(x+2,y+3,8,2,'#c9b99c');R(x+4,y+5,4,1,'#a89a82');});
     var cache=!!E.F&&E.F.rideau===1;   /* rideau baisse : Kakin n'est pas dessine, rien ne depasse sous la frange */
-    if(!cache)c.drawImage(kc,9,yC-60);
+    var bond=E.compte&&!calme?Math.round(5*Math.abs(Math.sin(Math.PI*((E.minuit-Date.now())/1000%1)))):0;   /* il saute a chaque seconde du compte a rebours */
+    if(!cache)c.drawImage(kc,9,yC-60-bond);
     R(7,y0+9,W-14,2,'#c48d52');R(7,y0+11,W-14,1,'#4a2e16');
     var pw=(W-48)/4,HN=52;
     for(i=0;i<4;i++){
@@ -5024,7 +5078,8 @@ var Etal=(function(){
     }
     var fil=E.rev===3&&!calme?_cordon(t-E.revT):null;   /* le cordon, au ras du 2e pan */
     if(fil!==null){var fb=yC-60+Math.round(fil)-3;R(9+CORDON_X,y0+12,1,fb-y0-12,'#f3dcb4');R(10+CORDON_X,y0+12,1,fb-y0-12,'#5e3b1d');}
-    if(m.noel)guirlande(c,t,jourC,feux[2]);
+    if(m.noel||m.fete)guirlande(c,t,jourC,feux[2]);
+    if(m.fete)enseigne(c,t,jourC,feux[2]);
     if(Z.p)for(i=0;i<7;i++){var f=E.pt[i],yy=((t*(hiver?0.07:0.05)*(0.8+f[2]*0.4)+f[1])%1)*(yC-y0)+y0,xx=Math.round(((f[0]+i*0.13)%1)*W+9*Math.sin(t*0.7+f[3]));
       if(hiver)R(xx,Math.round(yy),1,1,'#ffffff');else R(xx,Math.round(yy),2,Math.sin(t*3+i)>0?1:2,Z.p[i&1]);}
     [15,W-16].forEach(function(lx,k){   /* lanternes */
@@ -5036,12 +5091,51 @@ var Etal=(function(){
     if(!feux[1]){c.fillStyle='#0a0412aa';c.fillRect(0,y0+8,W,yC-y0-8);if(!cache)c.drawImage(kc,9,yC-60);}
     c.restore();
     try{grandRideau(t,m,jourC);}finally{W=W0;}
+    if(m.fete==='minuit'&&t<E.joie&&!calme)confettis(c,t);
   }
   function guirlande(c,t,jourC,allumee){
     var R=function(x,y,w,h,k){c.fillStyle=k;c.fillRect(x,y,w,h);},fy=function(x){return y0+4+Math.round(5*Math.sin((x%32)/32*Math.PI));},x,i;
-    for(x=0;x<W;x++)R(x,fy(x),1,1,'#1d4a2a');
-    for(i=0,x=4;x<W;x+=8,i++){var gy=fy(x)+1,on=allumee&&(calme||Math.floor(t*1.6+i*0.5)%2),k=ETAL_GUIR[i%4];
+    var an=!!(E.m&&E.m.fete);for(x=0;x<W;x++)R(x,fy(x),1,1,an?'#8d6a1f':'#1d4a2a');
+    for(i=0,x=4;x<W;x+=8,i++){var gy=fy(x)+1,on=allumee&&(calme||Math.floor(t*1.6+i*0.5)%2),k=(an?AN_GUIR:ETAL_GUIR)[i%4];
       if(on&&!jourC){R(x-2,gy,5,3,_alpha(k,0.3));R(x-1,gy-1,3,5,_alpha(k,0.3));}R(x-1,gy,3,3,on?k:'#5a2a34');if(on)R(x-1,gy,1,1,'#ffffff');}
+  }
+  /* enseigne lumineuse de la nouvelle annee, posee sur le toit */
+  function enseigne(c,t,jourC,allumee){
+    var s=String(_anFete()),R=function(x,y,w,h,k){c.fillStyle=k;c.fillRect(x,y,w,h);},w=s.length*6+9,x0=(W-w)>>1,h0=13,Y=y0-17,i,j,k;
+    R(x0+4,Y+h0,2,4,'#4a2e16');R(x0+w-6,Y+h0,2,4,'#4a2e16');
+    if(allumee&&!jourC)R(x0-2,Y-2,w+4,h0+4,'#ffd86b22');
+    R(x0,Y,w,h0,'#5e3b1d');R(x0+1,Y+1,w-2,h0-2,'#2e0f1b');
+    for(i=0;i<w;i+=3){k=allumee&&(calme||Math.floor(t*3+i/3)%2);R(x0+i,Y,1,1,k?'#fff3c4':'#b8862a');R(x0+w-1-i,Y+h0-1,1,1,k?'#fff3c4':'#b8862a');}
+    for(i=0;i<s.length;i++)for(j=0;j<7;j++)for(k=0;k<5;k++)if(AN_CHIFFRES[+s[i]][j][k]==='1')R(x0+5+i*6+k,Y+3+j,1,1,allumee?(j<3?'#fff3c4':'#ffd86b'):'#7a5a2a');
+  }
+  /* feux d'artifice derriere l'etal : chaque fusee depend du temps seul, rien a retenir ; le bouquet a minuit, puis plus calme */
+  function artifice(c,t,fort){
+    var R=function(x,y,w,h,k){c.fillStyle=k;c.fillRect(x,y,w,h);},n=fort?9:4,duree=2.9,sol=y0-8,k,i;
+    for(k=0;k<n;k++){
+      var ph=t/duree+k/n,tour=Math.floor(ph),u=ph-tour,g=tour*17+k*5,x=Math.round((0.07+0.86*_bruit(g,1))*W),haut=Math.round(10+(sol-30)*0.8*_bruit(g,2)),col=AN_FEUX[Math.floor(_bruit(g,3)*7)],ray=15+11*_bruit(g,4),genre=_bruit(g,5);
+      if(u<0.27){var v=u/0.27,y=Math.round(sol+(haut-sol)*(1-(1-v)*(1-v)));R(x,y,1,2,'#fff3c4');for(i=1;i<5;i++)R(x+((i+tour)&1?0:(i>2?1:0)),y+1+i*2,1,1,_alpha(col,0.75-i*0.15));continue;}
+      var e=(u-0.27)/0.73,d=ray*(1-Math.pow(1-e,3)),a=1-e*e,chute=(genre>0.7?10:4)*e*e,nb=genre<0.35?18:28;
+      if(e<0.25){var lu=Math.round(4+ray*0.5*e*4);for(i=-lu;i<=lu;i++){var hl=Math.round(Math.sqrt(lu*lu-i*i));R(x+i,haut-hl,1,2*hl+1,_alpha(col,0.3*(1-e*4)));}R(x-1,haut-3,3,7,_alpha('#ffffff',0.9*(1-e*4)));R(x-3,haut-1,7,3,_alpha('#ffffff',0.9*(1-e*4)));}   /* l'eclair du depart */
+      for(i=0;i<nb;i++){var an=i/nb*Math.PI*2+g,rr=d*(genre>=0.35&&genre<=0.7&&i%2?0.55:1),px=Math.round(x+Math.cos(an)*rr),py=Math.round(haut+Math.sin(an)*rr*0.92+chute);
+        if(e>0.55&&Math.sin(t*22+i*2.4)<-0.1)continue;   /* ils scintillent en s'eteignant */
+        var cc=genre<=0.7&&genre>=0.35&&i%2?'#fff3c4':col,g2=e<0.62?2:1;R(px,py,g2,g2,_alpha(cc,Math.min(1,a*1.15)));if(genre<=0.7&&e<0.7)R(Math.round(x+Math.cos(an)*rr*0.84),Math.round(haut+Math.sin(an)*rr*0.77+chute*0.8),1,1,_alpha(cc,a*0.55));
+        if(genre>0.7)for(var q=1;q<4;q++){var rq=rr*(1-q*0.13);R(Math.round(x+Math.cos(an)*rq),Math.round(haut+Math.sin(an)*rq*0.92+chute*(1-q*0.2)),1,1,_alpha(cc,a*(0.6-q*0.14)));}}   /* saule pleureur */
+    }
+  }
+  function confettis(c,t){for(var i=0;i<54;i++){var v=0.16+0.16*_bruit(i,41),y=((t*v+_bruit(i,42))%1)*(H+8)-4,x=((_bruit(i,43)*W+5*Math.sin(t*2.2+i))%W+W)%W,p=Math.floor(t*5+i)%3;c.fillStyle=AN_FEUX[i%7];c.fillRect(Math.round(x),Math.round(y),p?2:1,p===1?1:2);}}
+  /* minuit : la date change, le bouquet part, Kakin saute de joie */
+  function minuit(){
+    E.minuit=0;E.compte=0;E.joie=maintenant()+90;
+    try{if(_refreshToday())render();}catch(e){}
+    decorer(true);_souhaiterAn(true);
+  }
+  function compter(){
+    var r=E.minuit-Date.now();
+    if(r<=0){minuit();return true;}
+    var n=Math.ceil(r/1000);if(n>10||n===E.compte)return false;
+    if(!E.compte)humeur('victoire');
+    E.compte=n;E.vent=0.7;_kakinCrie(String(n),1500,'compte');
+    return false;
   }
   /* le grand rideau de la fermeture : tissu azuki a plis, ourlet dore, ecriteau « FERMÉ » ; dessine une fois, puis descendu et remonte */
   function tisser(){
@@ -5077,7 +5171,7 @@ var Etal=(function(){
     if(!calme&&e>FERME_BAS-0.25&&e<FERME_BAS+0.35){var u=(e-FERME_BAS+0.25)/0.6;for(k=0;k<14;k++)R(Math.round(10+k*(W-24)/13+(k%2?1:-1)*u*5),Math.round(yC+4-u*(3+4*_bruit(k,2))),u<0.5?2:1,1,_alpha('#e8d4c8',0.7*(1-u)));}   /* poussiere */
     if(!calme&&F.rideau===1)for(k=0;k<3;k++){var z=((e-FERME_BAS)*0.45+k/3)%1,zx=Math.round(30+z*24+2*Math.sin(z*7)),zy=Math.round(yC-24-z*30),n=z<0.3?4:(z<0.65?5:7),q=_alpha('#e6e9fb',z>0.75?(1-z)*4:1);   /* il ronfle derriere */
       R(zx,zy,n,1,q);for(x=1;x<n-1;x++)R(zx+n-1-x,zy+x,1,1,q);R(zx,zy+n-1,n,1,q);}
-    if(m.noel)guirlande(c,t,jourC,F.feux[2]);
+    if(m.noel||m.fete)guirlande(c,t,jourC,F.feux[2]);
     c.restore();
   }
   function boucle(now){
@@ -5085,7 +5179,9 @@ var Etal=(function(){
     E.raf=requestAnimationFrame(boucle);
     if(now-dern<31||document.hidden)return;
     var dt=Math.min(0.1,(now-dern)/1000);dern=now;
-    if(now-verif>20000){verif=now;decorer(false);if(_kakinDort()!==(E.humeur==='nuit'))humeur(_kakinDort()?'nuit':'fourchette');}
+    if(E.minuit&&compter())return;
+    if(E.joie>0&&now/1000>E.joie){E.joie=-1;var cj=_coachDuJour(S.displayDate||S.today);humeur(cj.humeur||'pouce',cj.variante);}   /* la fete retombe : il reprend l'humeur du jour */
+    if(now-verif>20000){verif=now;decorer(false);if(_kakinDort()!==(E.humeur==='nuit'))humeur(_kakinDort()?'nuit':'fourchette');if(E.m&&(E.m.fete==='minuit'||E.m.fete==='an'))_souhaiterAn();}
     if(cv.getBoundingClientRect().bottom<0)return;
     for(var i=0;i<4;i++){E.lv[i]+=(E.vise[i]-E.lv[i])*Math.min(1,dt*2.6);if(calme)E.lv[i]=E.vise[i];}
     E.vent*=Math.pow(0.35,dt);
@@ -5094,6 +5190,7 @@ var Etal=(function(){
   }
   function humeur(h,v){
     if(_kakinDort())h='nuit';
+    if((maintenant()<E.joie&&h!=='saut')||(E.compte&&h!=='victoire'))return;   /* il fete la nouvelle annee : rien ne l'interrompt */
     if(h==='nuit'){if(E.humeur!=='nuit'){E.humeur='nuit';E.v=null;E.t0=maintenant();}return;}
     if(HUMEURS_KAKIN.indexOf(h)<0)h='pouce';
     E.rev=0;E.F=null;E.humeur=h;E.v=v||null;E.t0=maintenant();
@@ -5114,6 +5211,7 @@ var Etal=(function(){
     /* boutique fermee : plus aucun bouton de l'etal ne repond, au clic comme au clavier */
     clos:function(){return E.rev===3&&_fermeture(maintenant()-E.revT,calme).clos;},
     toquer:function(){E.toc=maintenant();},
+    feter:function(s){E.joie=Math.max(E.joie,maintenant()+s);humeur('saut');E.vent=1.4;},
     /* clic la nuit : trois degres d'agacement (idee de Liam), oublies apres 14 s sans clic */
     agacer:function(){
       var n=maintenant();if(E.rev===3||(!E.rev&&!E.niv&&n-E.t0<5.6))return '';
@@ -6385,7 +6483,9 @@ function _carteMoment(mo,dd,lignes){
   var aj='data-action="ajout-moment" data-val="'+mo.id+'" aria-label="Ajouter '+_AU_MOMENT[mo.id]+'"';
   return '<div class="carte-moment" data-moment="'+mo.id+'" data-etat="'+etat+'">'
     +'<div class="cm-tete"><h3 class="cm-nom">'+mo.nom+'</h3>'
-      +'<span class="cm-k"'+(coul?' style="color:'+coul+';"':'')+'>'+(etat==='bien'?'Bien joué, ':'')+_nb(k)+' sur '+_nb(partK)+' kcal</span>'
+      +'<div class="cm-d"><span class="cm-k"'+(coul?' style="color:'+coul+';"':'')+'>'+(etat==='bien'?'Bien joué, ':'')+_nb(k)+' sur '+_nb(partK)+' kcal</span>'
+      /* proteines mangees et visees pour ce repas (31/12/2026, demande de Liam) : vert des 90 % de la part, jamais un reproche sinon */
+      +'<span class="cm-p'+(!vide&&p>=partP*REPAS_PROT_OK?' ok':'')+'">'+_nb(Math.round(p))+' sur '+_nb(partP)+' g prot.</span></div>'
       +(vide?'':'<button class="cm-plus" '+aj+'>'+_ic('plus')+'</button>')+'</div>'
     +(vide?'<button class="k-ajout" '+aj+'>'+_ic('plus')+'Ajouter '+_POUR_MOMENT[mo.id]+'<span class="k-n">'+_nb(partK)+' kcal</span></button>'
       :lignes.map(function(l){return l.html;}).join(''))
@@ -8973,10 +9073,11 @@ function _monterEtal(){
     niveaux:MOMENTS.map(function(mo){var x=pm[mo.id];return x.partK>0?x.k/x.partK:0;}),
     etats:MOMENTS.map(function(mo){var e=pm[mo.id].etat;return e==='bien'?'bon':(e==='dessus'?'haut':'');}),
     plats:(S.dayMeals[dd]||[]).map(function(m){var r=m&&findRecipe(m.rid);return r?_fondRecette(r):'#c9824a';})});
+  _remettreCri();
   var c=_coachDuJour(dd),cle=dd+'|'+c.titre+'|'+(c.humeur||'');
   if(cle!==_etalHumeurCle){_etalHumeurCle=cle;Etal.humeur(c.humeur||'pouce',c.variante);}
   if(!_etalOuvert&&typeof _loaded!=='undefined'&&_loaded){   /* l'ouverture de la boutique : le rideau se deroule, une fois par lancement */
-    _etalOuvert=true;Etal.ouvrir();hero.classList.add('etal-ferme');setTimeout(function(){var h=document.getElementById('etal-hero');if(h)h.classList.remove('etal-ferme');},500);}
+    _etalOuvert=true;Etal.ouvrir();hero.classList.add('etal-ferme');setTimeout(function(){var h=document.getElementById('etal-hero');if(h)h.classList.remove('etal-ferme');},500);setTimeout(function(){_souhaiterAn();},1600);}
   var m=getDayMacros(dd),r=Math.round(TARGETS.kcal-m.kcal),bt=document.getElementById('etal-reste');if(!bt)return;
   bt.className=r<0?'trop':'';
   bt.querySelector('span').textContent=dd>S.today?'kcal à prévoir':(r<0?'kcal au-dessus':(dd===S.today?'kcal restantes':'kcal sous la cible'));
@@ -9016,15 +9117,22 @@ try{_appliquerTheme();window.matchMedia('(prefers-color-scheme: light)').addEven
 function _mouvementReduit(){try{return window.matchMedia('(prefers-reduced-motion: reduce)').matches;}catch(e){return false;}}
 const _KAKIN_JOUE=[['saut','Hop !'],['biceps','Protéines !'],['pouce','Tout roule.'],['funambule','Équilibre\u2026'],['gargouille','J\u2019ai un creux.'],['fourchette','On mange quoi ?']];
 var _kakinJoue=0;
-function _kakinCrie(t,ms){
-  var c=document.getElementById('etal-cri');if(!c||!t)return;
-  c.textContent=t;c.className='on';if(_criTid)clearTimeout(_criTid);_criTid=setTimeout(function(){c.className='';},ms||2300);
+var _criDit=null;   /* bulle en cours : un nouveau rendu de Jour la remet (31/12/2026 : le compte a rebours perdait un chiffre) */
+function _kakinCrie(t,ms,cls){
+  if(!t)return;_criDit={t:t,cls:'on'+(cls?' '+cls:''),fin:Date.now()+(ms||2300)};_remettreCri();
+}
+function _remettreCri(){
+  var c=document.getElementById('etal-cri'),d=_criDit;if(!c||!d)return;var reste=d.fin-Date.now();if(reste<=0){_criDit=null;return;}
+  c.textContent=d.t;c.className=d.cls;if(_criTid)clearTimeout(_criTid);
+  _criTid=setTimeout(function(){if(_criDit===d)_criDit=null;var x=document.getElementById('etal-cri');if(x)x.className='';},reste);
 }
 function toucherKakin(){
   if(Etal.clos())return;
   Etal.vent(0.8);
   if(_kakinDort()){var dit=Etal.agacer();_kakinCrie(dit,Etal.etat.rev===3?FERME_BAS*1000+300:0);return;}   /* fermeture : la bulle reste jusqu'a ce que le rideau la recouvre */
-  var a=_KAKIN_JOUE[_kakinJoue++%_KAKIN_JOUE.length];Etal.humeur(a[0]);_kakinCrie(a[1]);
+  var a=_KAKIN_JOUE[_kakinJoue++%_KAKIN_JOUE.length],fete=_decorMaintenant().fete;if(Etal.etat.compte)return;
+  if(fete==='minuit')a=['saut',_bonneAnnee()];else if(fete==='reveillon')a=[a[0],_avantMinuit()];
+  Etal.humeur(a[0]);_kakinCrie(a[1],fete?3200:0);
   if(_kakinTid)clearTimeout(_kakinTid);
   _kakinTid=setTimeout(function(){var c=_coachDuJour(S.displayDate||S.today);Etal.humeur(c.humeur||'pouce',c.variante);},6500);
 }

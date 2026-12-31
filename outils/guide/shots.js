@@ -4,7 +4,7 @@ const {chromium}=require('playwright');
 const http=require('http'),fs=require('fs'),path=require('path');
 const [ROOT,DEMO,OUTDIR,FILTRE]=process.argv.slice(2);
 fs.mkdirSync(OUTDIR,{recursive:true});
-const brut=fs.readFileSync(DEMO,'utf8'),auj=new Intl.DateTimeFormat('en-CA',{timeZone:'Europe/Paris'}).format(new Date());
+const brut=fs.readFileSync(DEMO,'utf8'),auj=process.env.GUIDE_JOUR||new Intl.DateTimeFormat('en-CA',{timeZone:'Europe/Paris'}).format(new Date());   /* GUIDE_JOUR=AAAA-MM-JJ : jour montre dans les captures */
 const der=Object.keys(JSON.parse(brut).state.dayMeals).sort().pop(),ecart=Math.round((Date.parse(auj)-Date.parse(der))/864e5);
 const dm=JSON.parse(brut.replace(/\b(202\d-\d\d-\d\d)\b/g,d=>{const x=new Date(d+'T00:00:00Z');x.setUTCDate(x.getUTCDate()+ecart);return x.toISOString().slice(0,10);}));const STATE=dm.state,BURN=dm.burn;
 const srv=http.createServer((q,r)=>{let f=path.join(ROOT,decodeURIComponent(q.url.split('?')[0]));if(f.endsWith('/'))f+='index.html';
@@ -13,7 +13,7 @@ const U='http://localhost:8770/index.html';
 async function contexte(b,auth,heure,clair){
   const ctx=await b.newContext({viewport:{width:390,height:844},deviceScaleFactor:2,isMobile:true,hasTouch:true,locale:'fr-FR',timezoneId:'Europe/Paris',colorScheme:clair?'light':'dark',serviceWorkers:'block'});
   if(auth)await ctx.addInitScript(()=>{try{localStorage.setItem('dz_auth',JSON.stringify({uid:'demo',rtok:'r',login:'alex'}));localStorage.setItem('anthropic_key','gsk_demo');localStorage.setItem('dz_nouveautes','9999');}catch(e){}});
-  await ctx.addInitScript(h=>{const R=Date,n=new R(),v=new R(n);v.setHours(h,12,0,0);const dec=v-n;window.Date=class extends R{constructor(...a){if(a.length)super(...a);else super(R.now()+dec);}static now(){return R.now()+dec;}};},heure||19);
+  await ctx.addInitScript(([h,j])=>{const R=Date,n=new R(),v=new R(j+'T'+String(h).padStart(2,'0')+':12:00');const dec=v-n;window.Date=class extends R{constructor(...a){if(a.length)super(...a);else super(R.now()+dec);}static now(){return R.now()+dec;}};},[heure||19,auj]);
   await ctx.route('**/*',async(route)=>{const u=route.request().url(),m=route.request().method();
     if(u.startsWith('http://localhost:8770/'))return route.continue();
     if(u.includes('securetoken'))return route.fulfill({json:{id_token:'t',refresh_token:'r',expires_in:'3600'}});
