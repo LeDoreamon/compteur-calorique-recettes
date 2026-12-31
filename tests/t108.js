@@ -91,6 +91,13 @@ t('*** dans la part avec les proteines qui vont avec : vert clair et un mot ***'
   if(c.indexOf('data-etat="bien"')<0||c.indexOf('style="color:var(--green);">Bien joué, 650 sur 693 kcal</span>')<0)throw new Error(c.slice(0,400));
   if(c.indexOf('50 g prot.')<0)throw new Error('proteines du repas');
 });
+t('*** proteines visees pour chaque repas, a cote de ce qui est mange (demande de Liam) ; vert des 90 % ***',()=>{
+  prepa();const l=(m)=>(carte(html(),m).match(/<span class="(cm-p[^"]*)">([^<]*)<\/span>/)||[]).slice(1).join(' ');
+  eq(l('lunch'),'cm-p 0 sur 53 g prot.','repas vide');
+  S.dayMeals[X('S.today')]=[R('lunch','Poulet',400,30),R('lunch','Yaourt',90,10),R('dinner','Burger',900,60),R('snack','Whey',85,20)];
+  eq(l('lunch'),'cm-p 40 sur 53 g prot.','somme des deux');eq(l('dinner'),'cm-p ok 60 sur 53 g prot.','kcal depassees, proteines la');eq(l('breakfast').slice(0,4),'cm-p');
+  if(!/cm-k" style="color:var\(--cuivre\)/.test(carte(html(),'dinner')))throw new Error('les kcal gardent leur couleur');
+});
 t('dans la part mais peu de proteines : neutre, sans message',()=>{
   prepa();S.dayMeals[X('S.today')]=[R('lunch','Pates',650,30)];
   const c=carte(html(),'lunch');

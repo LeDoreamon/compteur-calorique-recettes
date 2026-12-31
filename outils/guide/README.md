@@ -7,6 +7,7 @@
   depuis une sauvegarde (`node demo.js <depot> <sauvegarde.json> demo.json`) : la sauvegarde ne doit **jamais** etre commitee.
 - `shots.js` : captures 390 x 844 de l'appli du depot, Firebase simule par interception des requetes ; horloge fixee
   a 19 h (23 h et 13 h pour deux series), quatre series en parallele. Le decor suit la date du jour : en decembre, il neige.
+  Un jour de fete (Noel, Nouvel An), choisir un jour ordinaire : `GUIDE_JOUR=2026-12-29 bash outils/guide/fabriquer.sh`.
 - `build.js` + `pages.py` : HTML vers PDF en deux passes (numeros de page du sommaire).
 - `pied.js` + `tampon.py` : fond creme et pied de page « Dorayaki · Guide d'utilisation · N / total ».
 
