@@ -38,7 +38,7 @@ t('*** ecran de connexion : l\'appli derriere est masquee, puis rendue a l\'ouve
   b.classList={add:c=>cls.add(c),remove:c=>cls.delete(c),contains:c=>cls.has(c),toggle(){}};
   try{X("afficherEcranConnexion('accueil')");if(!cls.has('auth-ouvert'))throw new Error('non masquee');
     X("selectProfile('users/u1')");if(cls.has('auth-ouvert'))throw new Error('toujours masquee');}finally{b.classList=avant;}
-  const src=require('fs').readFileSync('index.html','utf8');if(src.indexOf('body.auth-ouvert #root { display: none; }')<0)throw new Error('css');
+  const src=require('fs').readFileSync('index.html','utf8');if(!/body\.auth-ouvert #root,[^{]*overlay[^{]*#bnav[^{]*#fab-ajout[^{]*\{ display: none !important; \}/.test(src))throw new Error('css');
 });
 (async()=>{for(const [n,f] of tests){try{await f();pass++;console.log('  ok  '+n);}catch(e){fail++;console.log('  KO  '+n+' : '+e.message);}}
 console.log('---- '+pass+' ok, '+fail+' KO');})();

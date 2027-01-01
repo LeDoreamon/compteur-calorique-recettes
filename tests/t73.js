@@ -93,7 +93,7 @@ t('appareil sans historique : seulement la derniere entree ; pas connecte : rien
 });
 t('inscription : le nouveau compte ne recoit pas la liste des changements',()=>{
   const i=src.indexOf('async function finaliserInscription');
-  if(!/localStorage\.setItem\('dz_nouveautes',BUILD_ID\)[^\n]*\n\s*try\{location\.reload/.test(src.slice(i,i+2500)))throw new Error('marque absente');
+  if(!/_initNouveauProfil\([\s\S]*localStorage\.setItem\('dz_nouveautes',BUILD_ID\)[\s\S]*_ins\.etape=5/.test(src.slice(i,i+1800)))throw new Error('marque absente');
   if(!/loadState\(\)\.then\(\(\)=>\{(_fermerChargement\(\);)?render\(\);_verifierNouveautes\(\);/.test(src.slice(src.indexOf('function selectProfile('))))throw new Error('appel au demarrage');   /* le chargement part de selectProfile (11/10/2026) */
   if(src.indexOf('onclick="montrerNouveautes()"')<0)throw new Error('lien Reglages');
 });

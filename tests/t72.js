@@ -62,7 +62,7 @@ t('Reglages : format verifie, enregistrement et champ masque',()=>{
 t('*** inscription : explication des deux services et champ Gemini visible ***',()=>{
   X("afficherEcranConnexion('accueil');_authMode('inscription');_ins.etape=5;renderAuth();");
   const h=docEl('profile-screen').innerHTML;
-  ['Pourquoi deux services','Groq','Gemini','photo','gratuits','aistudio.google.com','au-gemini','au-groq','Passer cette étape'].forEach(x=>{if(h.indexOf(x)<0)throw new Error(x+' absent');});
+  ['Deux services','Groq','Gemini','photo','gratuits','aistudio.google.com','au-gemini','au-groq','Plus tard'].forEach(x=>{if(h.indexOf(x)<0)throw new Error(x+' absent');});
   if(/<details/.test(h))throw new Error('Gemini encore replie');
 });
 t('*** inscription : cle Gemini invalide refusee, valide enregistree ***',async()=>{
@@ -71,8 +71,8 @@ t('*** inscription : cle Gemini invalide refusee, valide enregistree ***',async(
   const prep=(g)=>{X("_auth.occupe=false;afficherEcranConnexion('accueil');_authMode('inscription')");const I=sb.window._ins;I.login='bea';I.mdp='secret1';
     Object.assign(I.p,{prenom:'Bea',sexe:'F',naissance:'1995-01-01',taille:165,poids:60,objectif:'maintien',activite:'2',cibles:{kcal:2000,prot:110,gluc:230,lip:65}});
     I.etape=5;X('renderAuth()');docEl('au-groq').value='';docEl('au-gemini').value=g;etat=null;cles=null;};
-  prep('nimportequoi');await X('etapeInscription')(1);eq(etat,null,'compte cree malgre la cle invalide');
-  prep(GK);delete LS.gemini_key;await X('etapeInscription')(1);eq(cles&&cles.gemini,GK);eq(etat&&etat.geminiKey,undefined,'cle dans l\'etat');eq(LS.gemini_key,GK);
+  prep('nimportequoi');await X('etapeInscription')(1);eq(cles,null,'cle invalide enregistree');
+  prep(GK);delete LS.gemini_key;await X('etapeInscription')(1);eq(cles&&cles.gemini,GK);eq(etat,null,'etat touche');eq(LS.gemini_key,GK);
 });
 t('*** recettes : gpt-oss-120b, raisonnement moyen ; repli 20b si la requete est trop grosse ***',async()=>{
   eq(X('MODELE_RECETTES'),'openai/gpt-oss-120b');
