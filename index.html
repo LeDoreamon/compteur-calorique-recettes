@@ -247,7 +247,7 @@ button { font-family: var(--font); font-size: 14px; cursor: pointer; transition:
 .k-pt.r { background: none; box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--red) 45%, transparent); color: var(--red); }
 /* l'etal */
 #etal-hero { position: relative; margin: -14px calc(-16px - env(safe-area-inset-right, 0px)) 0 calc(-16px - env(safe-area-inset-left, 0px)); padding-top: env(safe-area-inset-top, 0px); color: #fff; overflow: hidden;
-  background: #451c2a; --e1: #8fd6f5; --e2: #a6d162; --e3: #ff9c55; --e4: #cfaab6; --halo: 0 0 3px #1c0b1a, 0 0 3px #1c0b1a, 0 1px 2px #1c0b1a; }
+  background: #451c2a; --e1: #8fd6f5; --e2: #a6d162; --e3: #ff9c55; --e4: #cfaab6; --halo: 0 0 2px #1c0b1a, 0 0 2px #1c0b1a, 0 0 3px #1c0b1a, 0 0 3px #1c0b1a, 0 1px 2px #1c0b1a; }
 #etal-hero.ciel-clair { color: #2e0f1b; --e1: #1b6d92; --e2: #4d7a14; --e3: #d2560e; --e4: #7a5a66; --halo: none; }
 #etal-decor { position: absolute; inset: 0; width: 100%; height: 100%; image-rendering: pixelated; image-rendering: crisp-edges; image-rendering: pixelated; display: block; }
 #etal-entete { position: relative; padding: 12px 18px 32px; text-shadow: var(--halo); }
@@ -285,6 +285,7 @@ button { font-family: var(--font); font-size: 14px; cursor: pointer; transition:
 /* le grand rideau (troisieme clic de la nuit) passe devant les pans, le chiffre et Kakin : il les cache et prend les clics */
 #etal-rideau { position: absolute; z-index: 3; inset: 0; width: 100%; height: 100%; display: none; image-rendering: pixelated; image-rendering: crisp-edges; image-rendering: pixelated; }
 #etal-rideau.on { display: block; }
+.oeuf { position: absolute; z-index: 1; width: 40px; height: 40px; padding: 0; border: 0; background: none; border-radius: 50%; }   /* oeuf de Paques cache (place par Etal) */
 #barre-reste { display: flex; align-items: center; gap: 10px; cursor: pointer; position: fixed; z-index: 60; left: 0; right: 0; top: 0; padding: calc(9px + env(safe-area-inset-top, 0px)) 18px 9px; border: 0; border-bottom: 1px solid var(--border); border-radius: 0; box-shadow: none; background: var(--bg); font-size: 14px; font-weight: 700; color: var(--text); }
 @media (display-mode: standalone) { .k-page { padding-top: calc(12px + env(safe-area-inset-top, 0px)); } #etal-hero { padding-top: calc(8px + env(safe-area-inset-top, 0px)); } }
 /* ═══ ECRAN DE CONNEXION : l'etal de Kakin en haut, le panneau en bas (01/01/2027, maquette validee par Liam) ═══ */
@@ -755,7 +756,7 @@ div[id$="-overlay"] button:not([class*="k-"]):not(.inv-onglet):not(.mdp-oeil) { 
     <a id="set-guide" href="guide.pdf" target="_blank" rel="noopener" style="display:block;box-sizing:border-box;width:100%;margin-top:10px;padding:10px;background:transparent;border:0.5px solid var(--border);border-radius:8px;color:var(--text2);font-size:13px;text-align:center;text-decoration:none;">Guide d'utilisation (PDF)</a>
     <button onclick="closeSettings();deconnexion()" style="width:100%;margin-top:10px;padding:10px;background:transparent;border:0.5px solid color-mix(in srgb,var(--red) 40%,transparent);border-radius:8px;color:var(--red);font-size:13px;cursor:pointer;">Se déconnecter</button>
     <button onclick="closeSettings();demanderSuppressionCompte()" style="display:block;margin:14px auto 0;background:none;border:0;padding:6px 10px;color:var(--red);font-size:12px;cursor:pointer;font-family:inherit;text-decoration:underline;">Supprimer mon compte</button>
-    <div style="font-size:11px;color:var(--text3);text-align:center;margin-top:12px;">Dorayaki · build 2027-01-01 13h48 · <button onclick="montrerNouveautes()" style="background:none;border:0;padding:0;color:var(--blue);font-size:11px;cursor:pointer;font-family:inherit;text-decoration:underline;">Quoi de neuf ?</button></div>
+    <div style="font-size:11px;color:var(--text3);text-align:center;margin-top:12px;">Dorayaki · build 2027-01-02 00h33 · <button onclick="montrerNouveautes()" style="background:none;border:0;padding:0;color:var(--blue);font-size:11px;cursor:pointer;font-family:inherit;text-decoration:underline;">Quoi de neuf ?</button></div>
   </div>
 </div>
 
@@ -1033,12 +1034,15 @@ div[id$="-overlay"] button:not([class*="k-"]):not(.inv-onglet):not(.mdp-oeil) { 
     <button onclick="lookupBarcode(document.getElementById('scan-code').value)" style="padding:11px 17px;background:var(--or);border:none;border-radius:9px;color:var(--sur-or);font-size:14px;font-weight:700;cursor:pointer;">OK</button>
   </div>
 </div>
-<script src="catalogue.js?v=2027-01-01-1348"></script>
+<script src="catalogue.js?v=2027-01-02-0033"></script>
 <script>
 // Nouveautes : a chaque build, une entree en tete (BUILD_ID = sw.js CACHE sans
 // « macros- »). Montrees une fois par appareil, a la premiere ouverture qui suit.
-const BUILD_ID='2027-01-01-1348';
+const BUILD_ID='2027-01-02-0033';
 const NOUVEAUTES=[
+  {b:'2027-01-02-0033',points:[
+    'Neuf jours dans l’année, l’étal de Kakin se décore tout seul pour une fête. Le premier arrive en février : passe le voir, et touche-le !'
+  ]},
   {b:'2027-01-01-1348',points:[
     'Nouvel écran de connexion et d’inscription : Kakin t’accueille derrière son étal, au fil des heures et des saisons. Il se cache les yeux quand tu écris ton mot de passe.',
     'Erreurs plus claires : chaque champ à corriger dit ce qui ne va pas, et rien n’est perdu si l’adresse est déjà prise ou si le réseau coupe.'
@@ -4570,10 +4574,42 @@ function _pxPerso(L,E,t,o){
         _pxM(L,fx2,fy2,_ton(bande===0?['#b8862a','#f5ae3d','#ffd86b']:(bande===1?['#7a1f3a','#b5405a','#e0708a']:['#2c3f8c','#4a5fae','#7f93d6']),cl6,fx2,fy2));}}
     _pxRect(L,hX-9,hY-12,19,2,function(x,y,i,j){return j?'#b8862a':'#ffe08a';});
     var bf=Math.round(Math.sin(t*3));_pxEllipse(L,hX+3+(bf>0?1:0),hY-26,2.6,2.6,function(x,y,dx,dy){return _ton(['#d9942a','#ffd86b','#fff3c4'],_relief(dx,dy)+0.2,x,y);});
-  }else if(chap==='paille'){   /* chapeau de paille pour l'ete */
+  }else if(chap==='sorciere'){   /* Halloween : chapeau pointu, la pointe retombe */
+    for(var sy=hY-29;sy<=hY-12;sy++){var us=(sy-hY+30)/18,ws=0.7+Math.pow(us,1.15)*8.6,xs=hX+(us<0.4?Math.round((0.4-us)*13):0)+(us<0.15?1:0);
+      _pxRect(L,Math.ceil(xs-ws),sy,Math.max(1,Math.floor(ws*2)),1,function(x,y){return _ton(['#1d1030','#3a2358','#5a3a86','#7d58b0'],0.72-(x-xs+ws)/(2*ws+0.01)*0.62,x,y);});}
+    _pxRect(L,hX-8,hY-15,17,3,function(x,y,i,j){return j===2?'#b8561a':'#f28c3a';});_pxRect(L,hX-2,hY-16,5,5,'#ffd86b');_pxRect(L,hX-1,hY-15,3,3,'#2a1636');
+    _pxEllipse(L,hX,hY-11.5,18,2.7,function(x,y,dx,dy){return _ton(['#1d1030','#3a2358','#5a3a86','#7d58b0'],0.5-dx*0.25-dy*0.35,x,y);});
+  }else if(chap==='trefle'){   /* Saint-Patrick : haut-de-forme vert, boucle doree, un trefle */
+    _pxRect(L,hX-8,hY-26,17,14,function(x,y,i,j){return _ton(['#123d1e','#1f6a33','#338a48','#5cb56c'],0.82-i/22+(j===0?0.2:0),x,y);});
+    _pxRect(L,hX-8,hY-16,17,3,'#14301c');_pxRect(L,hX-2,hY-17,5,5,'#ffd86b');_pxRect(L,hX-1,hY-16,3,3,'#14301c');
+    _pxEllipse(L,hX,hY-11.5,15,2.5,function(x,y,dx,dy){return _ton(['#123d1e','#1f6a33','#338a48','#5cb56c'],0.6-dx*0.25-dy*0.35,x,y);});
+    [[5,-22],[3,-20],[7,-20]].forEach(function(q){_pxRect(L,hX+q[0]-1,hY+q[1]-1,2,2,'#b6ec9a');});_pxM(L,hX+5,hY-18,'#b6ec9a');
+  }else if(chap==='lapin'){   /* Paques : oreilles de lapin, l'une se plie de temps en temps */
+    var pli=(t%3.6)>2.7?1:0;
+    [[-5.5,0],[5.5,pli]].forEach(function(q){var ex2=hX+q[0],ht2=q[1]?6:9;
+      _pxEllipse(L,ex2,hY-11-ht2,3.6,ht2+0.5,function(x,y,dx,dy){return _ton(['#cfc4da','#efe9f5','#ffffff'],_relief(dx,dy)+0.25,x,y);});
+      _pxEllipse(L,ex2,hY-10-ht2,1.6,ht2-2,function(){return '#f7a8c0';});
+      if(q[1])_pxEllipse(L,ex2+4,hY-20,4.6,2.6,function(x,y,dx,dy){return _ton(['#cfc4da','#efe9f5','#ffffff'],_relief(dx,dy)+0.2,x,y);});});
+    for(var lb=hY-13;lb<=hY-11;lb++){var lw=demiL(lb-hY+cy)+0.6;_pxRect(L,Math.ceil(hX-lw),lb,Math.floor(lw*2),1,lb===hY-11?'#d8799a':'#f7a8c0');}
+  }else if(chap==='coeurs'){   /* Saint-Valentin : serre-tete a deux coeurs sur ressort */
+    for(var vb=hY-13;vb<=hY-12;vb++){var vw=demiL(vb-hY+cy)+0.6;_pxRect(L,Math.ceil(hX-vw),vb,Math.floor(vw*2),1,vb===hY-13?'#ff7a9c':'#b8305a');}
+    [-1,1].forEach(function(s){var hb=Math.round(1.6*Math.sin(t*4+s)),x4=hX+s*9+Math.round(s*0.6*Math.sin(t*4)),y4=hY-22+hb;_pxTrait(L,hX+s*5,hY-14,x4,y4+3,0,function(u){return Math.floor(u*8)%2?'#f6ede3':'#b8a8b0';});
+      ['.rr.rr.','rPrrrrr','rrrrrrr','.rrrrR.','..rrR..','...R...'].forEach(function(l,j){for(var i=0;i<7;i++)if(l[i]!=='.')_pxM(L,x4-3+i,y4-3+j,{r:'#f2436a',R:'#b8234c',P:'#ffd3e0'}[l[i]]);});});
+  }else if(chap==='beret'){   /* 14 Juillet : beret et cocarde */
+    _pxEllipse(L,hX+2,hY-15.5,14,5,function(x,y,dx,dy){return y>hY-12?null:_ton(['#141c3a','#22305e','#34488a','#5a72b8'],_relief(dx,dy)+0.05,x,y);});
+    for(var eb=hY-13;eb<=hY-11;eb++){var ew=demiL(Math.max(eb,hY-12)-hY+cy)+0.6;_pxRect(L,Math.ceil(hX-ew),eb,Math.floor(ew*2),1,eb===hY-11?'#0e1428':'#1a2448');}
+    _pxRect(L,hX+2,hY-23,1,3,'#22305e');_pxM(L,hX+3,hY-23,'#22305e');
+    _pxEllipse(L,hX-7,hY-14,3.7,3.7,function(x,y,dx,dy){var r=dx*dx+dy*dy;return r>0.55?'#e8483d':(r>0.14?'#ffffff':'#3f62c9');});
+  }else if(chap==='chinois'){   /* Nouvel An lunaire : calotte rouge et or */
+    _pxEllipse(L,hX,hY-13,11.5,10,function(x,y,dx,dy){if(y>hY-13)return null;var cote=Math.abs(x+0.5-hX),arc=Math.abs(cote-9*Math.sqrt(Math.max(0,1-dy*dy))*0.52)<0.6;return arc?'#d9942a':_ton(['#7a1218','#a81c24','#d0322c','#ee6a50'],_relief(dx,dy)+0.05,x,y);});
+    for(var cb2=hY-14;cb2<=hY-11;cb2++){var cw=demiL(Math.max(cb2,hY-12)-hY+cy)+2;_pxRect(L,Math.ceil(hX-cw),cb2,Math.floor(cw*2),1,function(x,y){return cb2===hY-14?'#ffe08a':(cb2===hY-11?'#9a6a1a':((x+cb2)%4===0?'#c0303c':'#f5ae3d'));});}
+    _pxEllipse(L,hX,hY-24,2.4,2.2,function(x,y,dx,dy){return _ton(['#d9942a','#ffd86b','#fff3c4'],_relief(dx,dy)+0.2,x,y);});
+  }else if(chap==='paille'||chap==='etoile'){   /* chapeau de paille pour l'ete ; avec une etoile et un voeu pour Tanabata */
     _pxEllipse(L,hX,hY-17,10,7.5,function(x,y,dx,dy){return y>hY-12?null:_ton(['#b98532','#d9a94a','#f0cb73','#fbe4a4'],_relief(dx,dy)+((x+y)%3===0?-0.12:0.06),x,y);});
     _pxRect(L,hX-10,hY-15,20,2,function(x,y,i,j){return j?'#8f1f2c':'#c0303c';});
     _pxEllipse(L,hX,hY-11.5,19,2.8,function(x,y,dx,dy){return _ton(['#a87428','#d9a94a','#f0cb73','#fbe4a4'],0.62-dx*0.25-dy*0.35+((x>>1)%2?0.08:-0.06),x,y);});
+    if(chap==='etoile'){[[0,-4,1],[-1,-3,3],[-1,-2,3],[-4,-1,9],[-3,0,7],[-2,1,5],[-2,2,5],[-3,3,2],[2,3,2]].forEach(function(q){_pxRect(L,hX+q[0],hY-17+q[1],q[2],1,q[1]<-1?'#8fb4ff':'#3f62c9');});_pxM(L,hX-1,hY-18,'#cfe0ff');
+      var vo=Math.round(Math.sin(t*2.4));_pxRect(L,hX+17,hY-10,1,3,'#fdf3e4');for(var nv=0;nv<9;nv++)_pxRect(L,hX+16+Math.round(vo*nv*0.15),hY-7+nv,3,1,nv===2||nv===4||nv===6?'#5a3a50':(nv===0?'#fff3dc':'#ff9fbd'));}
   }else if(serre){   /* bandeau de sport (demande de Liam du 14/12/2026) : il pince légèrement le haut de la brioche */
     for(var bb=Math.ceil(cx-demiL(cy-12)-1.2);bb<=Math.floor(cx+demiL(cy-12)+0.2);bb++)if(!L[(cy-12)*_pxW+bb])_pxM(L,bb,cy-12,PXC.croute[3]);   /* petit bourrelet au-dessus */
     for(var by=cy-11;by<=cy-10;by++){var hw=demiL(by)-1.6;
@@ -4745,8 +4781,8 @@ function _pxTexte(L,x,y,txt,c){
    64 × 64 px, même moteur que l'écran de chargement. Au-delà de la cible et journée trop basse : assis par terre
    (demande de Liam). Activité : bandeau de sport et une des quatre scènes tirée au hasard. */
 var KAKIN_L=64,KAKIN_H=64;
-var KAKIN_CHAPEAU='';   /* couvre-chef du moment (_majChapeauKakin) : 'fete', 'noel', 'paille', 'fleur', sinon la toque */
-var HUMEURS_KAKIN=['saut','pouce','funambule','oups','assis_repu','assis_bas','biceps','victoire','nuit','loupe','fourchette','gargouille','marche','sport','coucou','cache','ardoise'];
+var KAKIN_CHAPEAU='';   /* couvre-chef du moment (_majChapeauKakin) : 'fete', 'noel', 'paille', 'fleur', ceux des fetes (FETES[].chap), sinon la toque */
+var HUMEURS_KAKIN=['saut','pouce','funambule','oups','assis_repu','assis_bas','biceps','victoire','nuit','loupe','fourchette','gargouille','marche','sport','coucou','cache','ardoise','crepe','coeur','bougie'];
 var SPORTS_KAKIN=['haltere','course','squat','corde'];
 function _pxVague(L,x,y){var c=_alpha('#f6ede3',0.8);_pxM(L,x,y,c);_pxM(L,x+1,y-1,c);_pxM(L,x+2,y,c);_pxM(L,x+3,y-1,c);}
 function _pxZ(L,x,y,n,c){x=Math.round(x);y=Math.round(y);_pxRect(L,x,y,n,1,c);_pxRect(L,x,y+n-1,n,1,c);for(var k=1;k<n-1;k++)_pxM(L,x+n-1-k,y+k,c);}
@@ -4823,6 +4859,32 @@ function _kakinScene(ctx,h,t,v){
     o.objets=function(L2){_pxRect(L2,ax0,ay0,19,14,PXC.bois[4]);_pxRect(L2,ax0,ay0,19,1,PXC.bois[5]);_pxRect(L2,ax0+1,ay0+1,17,12,'#26352f');
       for(var q=0;q<=li;q++){var lg=lgs[q]*(q<li||ec>=1?1:av);for(var r=0;r<lg;r++)if((r*7+q*3)%5)_pxM(L2,ax0+4+r,ay0+3+q*3+((r+q)%3===0?1:0),'#eef3ea');}
       for(q=0;q<3;q++)_pxM(L2,bx+1+q,by-(q>>1),'#ffffff');};
+    ombre(cx);
+  }else if(h==='crepe'){     /* Chandeleur : il fait sauter une crepe ; une fois sur deux, elle lui tombe sur les yeux, et il la mange */
+    var Tc=t%6.2,rate=Tc>=2.4,tc=rate?Tc-2.4:Tc,VOL=rate?0.95:1.15,vol=(tc-0.35)/VOL,enAir=vol>0&&vol<1,pan=Math.round(tc<0.35?2*_lisse(tc/0.35):(tc<0.5?-2:(!rate&&vol>=1&&tc<1.75?2:0)));
+    var px0=cx+22,py0=cy+3+pan,crx=px0,cry=py0-1,ang2=0,sur=rate&&vol>=1,mange=sur?_lisse((tc-2.1)/0.5):0;
+    if(enAir){ang2=vol*Math.PI*(rate?2:3);cry=py0-1-(rate?92*vol*(1-vol)+10*vol:100*vol*(1-vol));if(rate)crx=px0-22*_lisse(vol);}
+    o.md=[cx+15,cy+8+pan];o.coudeD='dehors';o.regard=enAir?[rate&&vol>0.5?0:2,-2]:[1,0];o.bouche=enAir?'o':(sur?(mange>=1?'langue':(mange>0?'o':'gene')):'grand');o.yeux=!enAir&&(!sur||mange>0)?'rieurs':'';
+    var PATE=['#a8622a','#d08f42','#f0c078','#fbe0a8'],crepe=function(L2,x0,y0,rx,ry,clair){_pxEllipse(L2,x0,y0,rx,ry,function(x,y,dx,dy){return _bruit((x-Math.round(x0)+20)>>1,clair?8:3)>0.7?PATE[1]:_ton(PATE,(clair?0.85:0.5)-dy*0.3-dx*0.12,x,y);});};
+    o.objets=function(L2){_pxTrait(L2,cx+14,cy+8+pan,px0-5,py0+1,0.6,PXC.bois[2]);_pxEllipse(L2,px0,py0,8.5,2.8,function(x,y,dx,dy){return dx*dx+dy*dy>0.72?PXC.metal[3]:PXC.metal[1];});
+      if(!sur){var ap=Math.cos(ang2);crepe(L2,crx,cry,6.8,Math.max(0.7,Math.abs(ap)*(enAir?3.6:1.6)),ap>=0);}
+      else if(mange<1){var rm=1-mange;_pxEllipse(L2,cx,cy-8+4*mange,3+10.5*rm,2.2+3.4*rm,function(){return PX_CONTOUR;});crepe(L2,cx,cy-8+4*mange,2+10.5*rm,1.2+3.4*rm,true);if(!mange)[-8,-3,4].forEach(function(q,n){var lo=2+n%2;_pxRect(L2,cx+q-1,cy-5,5,lo+1,PX_CONTOUR);_pxRect(L2,cx+q,cy-6,3,lo+1,PATE[2]);_pxRect(L2,cx+q,cy-6+lo,3,1,PATE[1]);});}};   /* elle pend un peu sur les bords */
+    ombre(cx);if(!rate&&vol>=1&&tc<2.2){_pxEtoile(E,48,22,1);_pxEtoile(E,60,30,1);}
+  }else if(h==='coeur'){     /* Saint-Valentin : il serre un gros coeur qui bat */
+    var bt=Math.pow(Math.max(0,Math.sin(t*PI2*1.1)),6),kc=1+0.13*bt,hy5=cy+7;
+    o.mg=[cx-10,hy5+1];o.md=[cx+10,hy5+1];o.yeux=(t%2.6)>1.1?'rieurs':'';o.bouche='grand';
+    o.objets=function(L2){for(var y=-9;y<=10;y++)for(var x=-11;x<=11;x++){var a=x/(7.4*kc),b=-y/(7*kc)+0.25,f=Math.pow(a*a+b*b-1,3)-a*a*b*b*b;if(f<0)_pxM(L2,cx+x,hy5+y,(x+4)*(x+4)+(y+4)*(y+4)<5?'#ffd3e0':_ton(['#a81c44','#d8325a','#f2557c','#ff8fa8'],0.7-x*0.035-y*0.05,cx+x,hy5+y));}};
+    for(var k5=0;k5<5;k5++){var up5=(t*0.45+k5*0.2)%1,x6=[6,57,11,53,3][k5]+Math.round(Math.sin(t*2+k5)*1.5),y6=Math.round(40-up5*34);if(up5<0.9)['.1.1.','11111','.111.','..1..'].forEach(function(l,j){for(var i=0;i<5;i++)if(l[i]==='1')_pxM(E,x6-2+i,y6+j,_alpha('#ff7a9c',Math.min(1,(0.9-up5)*3)));});}
+    ombre(cx);
+  }else if(h==='bougie'){    /* jour du dorayaki : il fait un voeu et souffle sa bougie */
+    var Tb=t%4.6,vx=cx+21,vy=cy+6,souf=Tb>1.7&&Tb<2.4,eteint=Tb>=2.1;
+    o.md=[vx,vy+2];o.coudeD='bas';o.regard=[2,0];
+    if(Tb<1.5){o.yeux='ferme';o.bouche='sourire';}else if(souf){o.bouche='o';o.souffle=(Tb-1.7)/0.7;}else if(eteint){o.yeux='rieurs';o.bouche='grand';o.mg=[cx-18,cy-11];o.coudeG='bas';}
+    o.objets=function(L2){_pxRect(L2,vx-7,vy,15,1,'#fdf3e4');_pxEllipse(L2,vx+0.5,vy-3.5,6.5,3.6,function(x,y,dx,dy){return y===vy-4?PXC.anko[1]:_ton(y<vy-4?PXC.croute:PXC.croute2,_relief(dx,dy)+0.1,x,y);});
+      for(var q=0;q<6;q++)_pxRect(L2,vx,vy-13+q,2,1,q%2?'#ffffff':'#f491b2');
+      if(!eteint){var ff=Math.sin(t*23)>0?1:0,pen=souf?1+ff:0;_pxRect(L2,vx+pen,vy-16,2,2,'#ffb347');_pxM(L2,vx+pen+(ff&&!pen?1:0),vy-17,'#ffe9a6');_pxM(L2,vx,vy-14,'#f08c33');}};
+    if(eteint){var fu=(Tb-2.1)/1.6;if(fu<1)for(var n9=0;n9<5;n9++)_pxM(E,vx+1+Math.round(Math.sin(n9+t*4)*1.5),vy-15-n9*2-fu*8,_alpha('#e8dfe8',0.7*(1-fu)));
+      [[5,20,0],[10,8,0.4],[44,6,0.7],[58,12,0.2]].forEach(function(e){var p=(t*1.1+e[2])%1;if(p<0.65)_pxEtoile(E,e[0],e[1],p<0.3?1:2);});}
     ombre(cx);
   }else if(h==='pouce'){     /* dans la cible : pouce levé, clin d'œil */
     o.md=[cx+21,cy-7];o.coudeD='bas';o.pouce=true;o.yeux=(t%2.4)>1.5?'clin':'';o.bouche=o.yeux?'grand':'sourire';ombre(cx);
@@ -5026,13 +5088,23 @@ var ETAL_ARBRES={hiver:{j:['#e6eef4','#c3d3de','#ffffff'],s:['#574a78','#41365e'
  ete:{j:['#93d07c','#6fb562','#c4ea9f'],s:['#2c5a48','#1f4438','#4b7d5f']},automne:{j:['#f2a653','#dd7a34','#ffd08a'],s:['#93452a','#6e2f22','#c06a38']}};
 /* petit objet de saison pose sur le comptoir */
 /* kagami mochi du Nouvel An japonais : deux gateaux de riz, une mandarine */
-var ETAL_OBJETS={fete:['.....Gg....','....oOO....','....oOO....','...wwwwww..','..wwwwwwwc.','...cwwwcc..','.wwwwwwwww.','wwwwwwwwwwc','wwwwwwwwwcc','.ccccccccc.','.bbbbbbbbb.','..b.....b..'],
+var ETAL_OBJETS={chandeleur:['......................rwrwr.','......................wrwrw.','...nnnnnnnn...........uuuuu.','.nneeeeeeeenn........WrrrrrR','nneaaaaeaaaaenn......rwrrrrR','neaaaaaaaaeaaenqqqq..rwrrRrR','neaeaaaaaaaaaennnnnn.rrrrrrR','nneaaaaeaaaaenn......rrRrrrR','.nneeeeeeeenn........rrrrrrR','...nnnnnnnn...........RRRRR.'],
+ lunaire:['.....Gg.............','....OOOo......rrrrrr','...OOOOOo.....rjjjjr','...OOOOOo.....rrjjrr','.Gg.OOOoGg....rrrrrr','.OOOo.OOOo....rrjjrr','OOOOOOOOOOo...rjrrjr','OOOOOOOOOOo...rrjjrr','.OOOo.OOOo....rrrrrr','.RRRRRRRRR....RRRRRR','..RRRRRRR...........'],
+ valentin:['...PPP...PPP....','..PrrrP.PrrrP...','.PrssrrPrrssrP..','.PrsvsrrrsvsrP..','.PrrrrssrrrrrP..','..PrrsvvsrrrP...','..PrrrssrssrP...','...Prrrrsvsr....','....PrssrrP.....','.....PrrrP......','......PrP.......','.......P........'],
+ patrick:['....jYj..jj.....','..jYjjjYjjYj....','.jjjYjjjjjjjj...','.nnnnnnnnnnnn...','nnqqqqqqqqqqnn..','.nqnnnnnnnnnn...','.nqnnnnnnnnnn...','.nnqnnnnnnnnn.j.','..nnnnnnnnnn.jYj','...nn....nn...j.'],
+ paques:['.....eeeee.....','...ee.....ee...','..e.........e..','..e.........e..','.b...........b.','.bb.........bb.','.ebebebebebebe.','.bebebebebebeb.','..ebebebebebe..','..bebebebebeb..','...bbbbbbbbb...'],
+ dorayaki:['.......p.....................','.......w.....................','.....eeeee.........eeeee.....','...eeaaaeeee.....eeaaaeeee...','..eeaaeeeeeee...eeaaeeeeeee..','.aeeeeeeeeeeea.aeeeeeeeeeeea.','..ddddddddddd...ddddddddddd..','.aeeeeeeeeeeea.aeeeeeeeeeeea.','..eeeeeeeeeee...eeeeeeeeeee..','....eeeeeee.......eeeeeee....','wwwwwwwwwwwwwwwwwwwwwwwwwwwww'],
+ quatorze:['...ttwwrr.......','...ttwwrr.......','...ttwwrr....e..','...ttwwrr...eae.','...b.......eae..','...b..e...eae...','...b.eae.eae....','...b..eaeae.....','..bebebebebeb...','..ebebebebebe...','..bebebebebeb...','...ebebebebe....'],
+ tanabata:['...rrrrrrrr...','...RRRRRRRR...','...cCCCCCCc...','..cCpCCyCCCc..','..cpppyyyCvc..','..cCpGCyCvvc..','..cCGGGCpCvc..','..cyCGCpppCc..','..cyyCvCpCCc..','...cccccccc...'],
+ halloween:['........gg.......','.......gg........','....oOOoOOoOOo...','..oOOOoOOOoOOOoo.','.oOOsssOOOsssOOo.','.oOOsssOOOsssOOo.','.oOOOOOOOOOOOOOo.','.oOssssssssssOOo.','.oOOsssOssOssOOo.','..oOOOOOOOOOOOo..','...ooOOoOOoOoo...'],
+ fete:['.....Gg....','....oOO....','....oOO....','...wwwwww..','..wwwwwwwc.','...cwwwcc..','.wwwwwwwww.','wwwwwwwwwwc','wwwwwwwwwcc','.ccccccccc.','.bbbbbbbbb.','..b.....b..'],
  noel:['....y......','....g......','...gGg.....','...ggg..r.r','..gGrGg..r.','..ggggg.RYR','.gGgGyGgRYR','.gyggggGYYY','....b...RYR','....b...RYR'],
  hiver:['...www.....','..wkwkw....','..wwoow....','...www.....','..rrrrr....','.wwwwwrw...','.wwwkwww...','.wwwwwww...','.wwwkwww...','..wwwww....'],
  printemps:['..p..pp....','.pPp.pPp...','..pb.bp.p..','...bb.bpPp.','....bb.bp..','....bbb....','...ccccc...','...cCccc...','...ccccc...','....ccc....'],
  ete:['.rrrrrrrrr.','.rrkrrrkrr.','wrrrrkrrrrw','gwrrrrrrrwg','.gwwrrrwwg.','..gGgggGg..'],
  automne:['.....g.....','....gg.....','..oOoOoOo..','.oOoOOoOoO.','.oOoOOoOoO.','.oOoOOoOoO.','.oOoOOoOoO.','..oOoOoOo..']};
-var ETAL_OC={y:'#ffd86b',g:'#2f7a3f',G:'#4fa35a',r:'#d8342c',R:'#b8262c',Y:'#ffe08a',b:'#6b4423',w:'#ffffff',k:'#2b0f1a',o:'#d9661f',O:'#f28c3a',p:'#f491b2',P:'#ffdbe6',c:'#6fa7c9',C:'#a9d4ea'};
+var ETAL_OC={y:'#ffd86b',g:'#2f7a3f',G:'#4fa35a',r:'#d8342c',R:'#b8262c',Y:'#ffe08a',b:'#6b4423',w:'#ffffff',k:'#2b0f1a',o:'#d9661f',O:'#f28c3a',p:'#f491b2',P:'#ffdbe6',c:'#6fa7c9',C:'#a9d4ea',
+ a:'#f3c77b',e:'#c9843a',s:'#7a3d1c',u:'#c9b99c',j:'#f5ae3d',v:'#b48ad6',n:'#2b2030',q:'#5d5470',t:'#3f62c9',W:'#d5cbe6',d:'#4a1626'};
 /* dessins des quatre pans : soleil levant, bol, lune, pomme */
 /* « do ra ya ki » en hiragana, un signe par pan sur l'ecran de connexion : 16 lignes de 16 points, 4 chiffres hexadecimaux par ligne
    (formes reprises de la police DotGothic16, licence libre OFL) */
@@ -5040,7 +5112,7 @@ var ETAL_KANA=['0000040c04340418040004f807801c00300060004000400030001ff800000000
 var ETAL_SYMB=[['...#...','.#...#.','..###..','.#####.','#######'],['.#.#...','..#.#..','#######','.#####.','..###..'],['..###..','.##....','##.....','.##..#.','..###..'],['....#..','..##.#.','.#####.','.#####.','..###..']];
 /* tissu : indigo en cours, vert quand le repas est bon (_etatMoment), cuivre au-dessus de sa part */
 var ETAL_TISSU={'':['#1f2f74','#2c3f8c','#172358'],bon:['#256b38','#358549','#184d27'],haut:['#9a4a22','#b25d30','#7a3716']};
-var ETAL_ECRU=['#5870b2','#6b83c4','#465b99'],ETAL_GUIR=['#ff6a5c','#ffd86b','#8fd6f5','#a6d162'],AN_GUIR=['#ffd86b','#fff3c4','#ff9fb4','#ffd86b'],AN_FEUX=['#ffd86b','#ff7a9c','#8fd6f5','#b8e07a','#d3b8ff','#fff3c4','#ff9a55'];
+var ETAL_ECRU=['#5870b2','#6b83c4','#465b99'],ETAL_GUIR=['#ff6a5c','#ffd86b','#8fd6f5','#a6d162'],AN_GUIR=['#ffd86b','#fff3c4','#ff9fb4','#ffd86b'],AN_FEUX=['#ffd86b','#ff7a9c','#8fd6f5','#b8e07a','#d3b8ff','#fff3c4','#ff9a55'],FEUX_14=['#6f8ff0','#ffffff','#ff5a4f','#8fd6f5','#ffd86b'];
 /* chiffres de l'enseigne « 2027 », 5 x 7 */
 var AN_CHIFFRES=['01110 11011 11011 11011 11011 11011 01110','00110 01110 00110 00110 00110 00110 01111','01110 11011 00011 00110 01100 11000 11111','11110 00011 00011 01110 00011 00011 11110','00011 00111 01111 11011 11111 00011 00011',
  '11111 11000 11110 00011 00011 11011 01110','01110 11000 11110 11011 11011 11011 01110','11111 00011 00110 00110 01100 01100 01100','01110 11011 11011 01110 11011 11011 01110','01110 11011 11011 01111 00011 00011 01110'].map(function(s){return s.split(' ');});
@@ -5048,11 +5120,13 @@ var AN_CHIFFRES=['01110 11011 11011 11011 11011 11011 01110','00110 01110 00110 
 var ETAL_LEVER=[8.6,7.9,7,6.9,6.1,5.8,6,6.7,7.4,8.1,7.9,8.6],ETAL_COUCHER=[17.3,18.1,18.9,20.6,21.3,21.9,21.7,21,19.9,18.9,17.2,16.9];
 function _saisonDe(mois){return mois<2||mois===11?'hiver':(mois<5?'printemps':(mois<8?'ete':'automne'));}
 /* ce que montre le decor a cet instant ; h = heure decimale du profil */
-function _decorDuMoment(h,mois,quantieme){
+function _decorDuMoment(h,mois,quantieme,an){
   var L=ETAL_LEVER[mois],C=ETAL_COUCHER[mois],soir=Math.min(20.5,C-1);
   var ciel=(h>=22||h<5)?'nuit':(h<10.5?'matin':(h<soir?'midi':'soir'));
   var jour=h>=L&&h<=C,u=jour?(h-L)/(C-L):((h>C?h-C:h+24-C)/(24-C+L));   /* avancee dans le ciel, 0 au lever, 1 au coucher */
-  return {ciel:ciel,astre:jour?'soleil':'lune',u:Math.max(0,Math.min(1,u)),saison:_saisonDe(mois),noel:mois===11&&quantieme<=26,fete:_nouvelAn(h,mois,quantieme)};
+  var f=_feteDuJour(an,mois,quantieme);   /* fete du jour (FETES), '' le reste de l'annee ; feu : feux d'artifice le soir */
+  return {ciel:ciel,astre:jour?'soleil':'lune',u:Math.max(0,Math.min(1,u)),saison:_saisonDe(mois),noel:mois===11&&quantieme<=26,fete:_nouvelAn(h,mois,quantieme),
+    jour:f,feu:(f==='quatorze'&&h>=FEU_14)||(f==='lunaire'&&ciel==='soir')};
 }
 /* Nouvel An (31/12/2026, idee validee par Liam) : 'reveillon' le 31 decembre des 18 h, 'minuit' le 1er janvier jusqu'a 2 h
    (feux d'artifice), 'an' le reste du 1er janvier. L'annee fetee se lit dans la date : rien a changer d'une annee a l'autre. */
@@ -5069,13 +5143,14 @@ function _avantMinuit(){
   var s=Math.max(0,Math.ceil(_msAvantMinuit()/1000)),m=Math.ceil(s/60),q=m>=60?Math.floor(m/60)+'\u00a0h'+(m%60?'\u00a0'+String(m%60).padStart(2,'0'):''):(s>60?m+'\u00a0min':s+'\u00a0s');
   return 'Plus que '+q+' avant '+_anFete()+'\u00a0!';
 }
-/* la premiere ouverture de l'annee, Kakin souhaite la bonne annee, une fois par appareil ; il attend qu'aucune fenetre ne le cache */
-var _anTid=null,_anEssais=0;
+/* la premiere ouverture de l'annee (ou d'un jour de fete, FETES), Kakin le souhaite, une fois par appareil ; il attend qu'aucune fenetre ne le cache */
+var _anTid=null,_anEssais=0,_voeuDit='';   /* _voeuDit : retenu ici si l'appareil refuse d'ecrire (stockage plein), sinon il le redirait toutes les 20 s */
 function _souhaiterAn(tout_de_suite){
-  var f=_decorMaintenant().fete,an=String(_anFete());if((f!=='minuit'&&f!=='an')||_kakinDort()||S.mainTab!=='accueil')return;
-  try{if(!tout_de_suite&&localStorage.getItem('dz_an')===an)return;}catch(e){return;}
+  var m=_decorMaintenant(),f=m.fete,nouvel=f==='minuit'||f==='an',cle=nouvel?'dz_an':'dz_fete',an=nouvel?String(_anFete()):String(S.today);if((!nouvel&&!m.jour)||_kakinDort()||S.mainTab!=='accueil')return;
+  try{if(!tout_de_suite&&(_voeuDit===cle+an||localStorage.getItem(cle)===an))return;}catch(e){return;}
   if(!tout_de_suite&&_quelqueChoseDevant()){if(_anEssais++<60&&!_anTid)_anTid=setTimeout(function(){_anTid=null;_souhaiterAn();},1500);return;}
-  try{localStorage.setItem('dz_an',an);}catch(e){}
+  try{localStorage.setItem(cle,an);}catch(e){_voeuDit=cle+an;}
+  if(!nouvel){Etal.feter(7,FETES[m.jour].h);_kakinCrie(_voeuFete(m.jour),6000);return;}
   Etal.feter(tout_de_suite?90:9);_kakinCrie(_bonneAnnee(),tout_de_suite?9000:6000);
 }
 function _quelqueChoseDevant(){
@@ -5084,26 +5159,224 @@ function _quelqueChoseDevant(){
 }
 function _decorMaintenant(){
   var p=_partsProfil(),d=String(S.today||'2026-01-01').split('-');
-  return _decorDuMoment(p.h+(p.min||0)/60,(+d[1]||1)-1,+d[2]||1);
+  return _decorDuMoment(p.h+(p.min||0)/60,(+d[1]||1)-1,+d[2]||1,+d[0]||0);
 }
 /* la nuit (22 h - 5 h), Kakin dort : rien ne le reveille sauf un clic */
 function _kakinDort(){
   var h=heureProfil(),d=String(S.today||'').slice(5);if(h>=5&&h<22)return false;
-  return !((d==='12-31'&&h>=22)||(d==='01-01'&&h<AN_FIN));   /* le 31 decembre, il attend minuit ; il se couche a 2 h */
+  return !((d==='12-31'&&h>=22)||(d==='01-01'&&h<AN_FIN)||(d==='07-14'&&h>=22));   /* le 31 decembre, il attend minuit et se couche a 2 h ; le 14 juillet, il regarde le feu d'artifice */
 }
-function _majChapeauKakin(){try{var m=_decorMaintenant();KAKIN_CHAPEAU=m.fete?'fete':m.noel?'noel':(m.saison==='ete'?'paille':(m.saison==='printemps'?'fleur':''));}catch(e){}}
+function _majChapeauKakin(){try{var m=_decorMaintenant();KAKIN_CHAPEAU=m.fete?'fete':m.noel?'noel':m.jour?FETES[m.jour].chap:(m.saison==='ete'?'paille':(m.saison==='printemps'?'fleur':''));}catch(e){}}
+/* ═══ LES FETES (01/01/2027, liste validee par Liam) ═══
+   Neuf jours dans l'annee, le jour meme seulement : un chapeau, un objet sur le comptoir, une guirlande et un detail propre a
+   chacun, sur l'etal de l'onglet Jour comme sur l'ecran de connexion. Noel et le Nouvel An gardent leur decor (m.noel, m.fete).
+   Kakin garde son role : il ne joue la fete qu'a la premiere ouverture du jour et quand on le touche. */
+var FETES={
+ chandeleur:{chap:'toque',voeu:'C\u2019est la Chandeleur\u00a0!',h:'crepe',joue:[['crepe','Et hop, la crêpe\u00a0!'],['crepe','Une pièce dans l\u2019autre main, ça porte chance\u00a0!'],['fourchette','Sucre ou confiture\u00a0?']]},
+ lunaire:{chap:'chinois',voeu:'',h:'saut',joue:[['saut',''],['coucou','Tu as vu le dragon\u00a0?'],['victoire','Bonheur et prospérité\u00a0!']]},
+ valentin:{chap:'coeurs',voeu:'Joyeuse Saint-Valentin\u00a0!',h:'coeur',joue:[['coeur','C\u2019est pour toi\u00a0!'],['oups','Qui a pris un chocolat\u00a0?'],['coeur','Plein d\u2019amour\u00a0!']]},
+ patrick:{chap:'trefle',voeu:'Bonne Saint-Patrick\u00a0!',h:'saut',joue:[['saut','Aujourd\u2019hui, tout en vert\u00a0!'],['pouce','Trois feuilles, comme en Irlande.'],['coucou','Bonne Saint-Patrick\u00a0!']]},
+ paques:{chap:'lapin',voeu:'Joyeuses Pâques\u00a0! J\u2019ai caché cinq œufs.',salut:'Joyeuses Pâques\u00a0!',h:'saut',joue:[['coucou',''],['loupe','']]},
+ dorayaki:{chap:'fete',voeu:'C\u2019est le jour du dorayaki, ma fête\u00a0!',salut:'C\u2019est ma fête\u00a0!',h:'bougie',joue:[['bougie','Je fais un vœu\u2026'],['saut','C\u2019est ma fête\u00a0!'],['bougie','Le 4 avril, au Japon, c\u2019est mon jour.']]},
+ tanabata:{chap:'etoile',voeu:'C\u2019est Tanabata. Fais un vœu\u00a0!',h:'coucou',joue:[['coucou','Fais un vœu\u00a0!'],['pouce','J\u2019ai accroché le mien au bambou.'],['saut','Deux étoiles se retrouvent ce soir.']]},
+ quatorze:{chap:'beret',voeu:'Bon 14\u00a0Juillet\u00a0!',h:'victoire',joue:[['pouce','Bon 14\u00a0Juillet\u00a0!'],['saut',''],['victoire','Tu danses\u00a0?']]},
+ halloween:{chap:'sorciere',voeu:'Joyeux Halloween\u00a0!',h:'saut',joue:[['saut','Bouh\u00a0!'],['cache','Même pas peur\u2026','oeil'],['gargouille','Des bonbons ou un sort\u00a0!']]}};
+var FETES_FIXES={'2-2':'chandeleur','14-2':'valentin','17-3':'patrick','4-4':'dorayaki','7-7':'tanabata','14-7':'quatorze','31-10':'halloween'};
+/* Nouvel An lunaire, 2027 a 2050 (mois puis jour). En dur : le calendrier chinois des navigateurs se trompe d'un jour en 2027 et en 2030. */
+var LUNAIRE_AN=2027,LUNAIRE='0206,0126,0213,0203,0123,0211,0131,0219,0208,0128,0215,0204,0124,0212,0201,0122,0210,0130,0217,0206,0126,0214,0202,0123'.split(',');
+var LUNAIRE_ANIMAUX=['du Rat','du Buffle','du Tigre','du Lapin','du Dragon','du Serpent','du Cheval','de la Chèvre','du Singe','du Coq','du Chien','du Cochon'];
+const FEU_14=21;   /* le 14 juillet : feu d'artifice des 21 h, Kakin veille jusqu'a minuit */
+function _paques(an){   /* dimanche de Paques : [mois 1-12, jour] */
+  var a=an%19,b=Math.floor(an/100),c=an%100,d=b>>2,e=b%4,g=Math.floor((8*b+13)/25),h=(19*a+b-d-g+15)%30,i=c>>2,k=c%4,l=(32+2*e+2*i-h-k)%7,m=Math.floor((a+11*h+19*l)/433),n=Math.floor((h+l-7*m+90)/25);
+  return [n,(h+l-7*m+33*n+19)%32];
+}
+function _feteDuJour(an,mois,quantieme){   /* mois 0-11 ; les dates qui bougent passent avant les dates fixes (2 fevrier 2049) */
+  var cle=('0'+(mois+1)).slice(-2)+('0'+quantieme).slice(-2);
+  if(an){if(LUNAIRE[an-LUNAIRE_AN]===cle)return 'lunaire';var p=_paques(an);if(p[0]===mois+1&&p[1]===quantieme)return 'paques';}
+  return FETES_FIXES[quantieme+'-'+(mois+1)]||'';
+}
+function _anneeLunaire(){return 'Bonne année '+LUNAIRE_ANIMAUX[((+String(S.today||'').slice(0,4)-4)%12+12)%12]+'\u00a0!';}
+function _voeuFete(j,court){var F=FETES[j];return j==='lunaire'?_anneeLunaire():(court&&F.salut||F.voeu);}
+/* ce qu'il joue et dit quand on le touche un jour de fete */
+var _feteJoue=0;
+function _joueFete(m){
+  var j=m.jour,n=_feteJoue++,a=FETES[j].joue[n%FETES[j].joue.length].slice(),r;
+  if(j==='lunaire'&&!a[1])a[1]=_anneeLunaire();
+  if(j==='quatorze'&&!a[1])a[1]=m.feu?'Oh, la belle bleue\u00a0!':'Feu d\u2019artifice ce soir\u00a0!';
+  if(j==='paques'){r=OEUFS_NB-_oeufsTrouves().length;a=r?[a[0],r===OEUFS_NB?'J\u2019ai caché cinq œufs.':(r===1?'Il en reste un seul\u00a0!':'Il en reste '+['','','deux','trois','quatre'][r]+'.')]:['victoire','Tu les as tous trouvés\u00a0!'];}
+  return a;
+}
+/* la chasse aux oeufs : cinq oeufs caches dans le decor, trouves au toucher, ranges dans le panier du comptoir ; une par appareil et par an */
+const OEUFS_NB=5;
+var _oeufsMem='';   /* la chasse, quand l'appareil refuse d'ecrire (stockage plein) */
+function _oeufsTrouves(){
+  var an=String(S.today||'').slice(0,4),v=_oeufsMem;try{v=v||localStorage.getItem('dz_oeufs')||'';}catch(e){}
+  return v.slice(0,5)===an+':'?v.slice(5).split('').map(Number).filter(function(n,i,T){return n>=0&&n<OEUFS_NB&&T.indexOf(n)===i;}):[];
+}
+function _htmlOeufs(){
+  if(_decorMaintenant().jour!=='paques')return '';var ok=_oeufsTrouves(),h='';
+  for(var i=0;i<OEUFS_NB;i++)if(ok.indexOf(i)<0)h+='<button class="oeuf" data-oeuf="'+i+'" onclick="toucherOeuf('+i+')" aria-label="Œuf caché"></button>';
+  return h;
+}
+function toucherOeuf(i){
+  var ok=_oeufsTrouves();if(Etal.clos()||ok.indexOf(i)>=0||_decorMaintenant().jour!=='paques')return;
+  ok.push(i);var note=String(S.today).slice(0,4)+':'+ok.join('');try{localStorage.setItem('dz_oeufs',note);_oeufsMem='';}catch(e){_oeufsMem=note;}
+  var b=document.querySelector('.oeuf[data-oeuf="'+i+'"]');if(b)b.remove();
+  Etal.ramasser(i);
+  if(ok.length>=OEUFS_NB){Etal.feter(9,'victoire');_kakinCrie('Les cinq\u00a0! Bravo\u00a0!',6000);}
+  else _kakinCrie(_kakinDort()?'Mmh\u2026 bien vu\u2026':['','Et d\u2019un\u00a0!','Et de deux\u00a0!','Et de trois\u00a0!','Plus qu\u2019un\u00a0!'][ok.length]);
+}
+/* place de chaque oeuf, en points du dessin (centre) : derriere le nuage, sur le toit, contre les deux poteaux, sur le comptoir */
+function _placeOeuf(i,G){return [[G.X0+G.L*0.69,G.y0-59],[G.X0+G.L*0.61,G.y0-9],[G.X0+G.L-8,G.y0+52],[G.X0+108,G.yC-5],[G.X0+8,G.y0+45]][i];}
+var OEUFS_COUL=[['#ff9fbd','#fff3c4'],['#8fd6f5','#ffffff'],['#ffd86b','#f2703f'],['#a6d162','#fff3c4'],['#c8a2f0','#ffd86b']];
+var FETE_SPR={
+ oeuf:['..11..','.1111.','.1111.','212121','121212','111111','.1111.'],
+ coeur:['.rr.rr.','rPrrrrr','rrrrrrr','.rrrrR.','..rrR..','...R...'],petitcoeur:['.1.1.','11111','.111.','..1..'],
+ trefle:['..GGG..','..GGG..','GGGgGGG','GGGgGGG','.G.g.G.','...gg..'],petittrefle:['.111.','.111.','11211','11211','..2..'],
+ crepe:['eeeeeee','.aaeaa.','.aaaaa.','..eaa..','..aae..','...a...'],dorayaki:['..eee..','.eaaee.','addddda','.eeeee.','..eee..'],
+ lampion:['..jjj..','.rrrrr.','rrRrRrr','rrRrRrr','rrRrRrr','.rrrrr.','..jjj..','...j...'],
+ potiron:['...g...','.OoOoO.','OkOoOkO','OoOoOoO','OkkkkkO','.OoOoO.'],ampoule:['.1.','111','111','.1.'],
+ fanion:['1111111','.11111.','.11111.','..111..','..111..','...1...'],
+ chauveA:['n...........n','nn...n.n...nn','nnnn.nnn.nnnn','.nnnnnnnnnnn.','..nn.nnn.nn..','......n......'],
+ chauveB:['.....n.n.....','..nn.nnn.nn..','.nnnnnnnnnnn.','nnn..nnn..nnn','nn....n....nn','n...........n'],
+ fantome:['....wwwww....','..wwwwwwwww..','.wwwwwwwwwww.','.wwkkwwwkkww.','wwwkkwwwkkwww','wwwwwwwwwwwww','wwPwwkkkwwPww','wwwwwkkkwwwww','wwwwwwkwwwwWw','wwwwwwwwwwwWw','wwwwwwwwwwwWw','www.wwwww.wWw','.w...www...w.'],
+ lapin:['..ww...ww..','.wPw...wPw.','.wPw...wPw.','.wPw...wPw.','.wPw...wPw.','.wwwwwwwww.','wwwwwwwwwww','wwkwwwwwkww','wwkwwpwwkww','wPwwwwwwwPw','wwwwwwwwwww','wwwwwwwwwww'],
+ ballon:['..111..','.1w111.','1w11111','1111111','1111111','.11111.','..111..','...1...'],
+ avion:['t........','tt..tt...','ttttttttt','..ttCCt..','.ttt.....'],
+ dragon:['.....jj...jj...','......jj...j...','...rrrrrrrr....','.jrrrrwwrrrrr..','jjrrrrwkrrrrrrr','.jrrrrrrrrrrrrk','jjrrrrrrrrrrrrr','.jrrrrrwRwRwRw.','..jrrrrR.......','...jrrrrwRwRw..','....jrrrrrrr...'],
+ bonheur:['...1...........','...1...11111111','...1...........','.11111..111111.','.....1..1....1.','....1...1....1.','....1...111111.','...1...........','..1111.11111111','.1.1..11..1...1','1..1...11111111','...1...1..1...1','...1...1..1...1','...1...11111111','...1...1......1']};
+/* pose un dessin en lettres ; K remplace des couleurs (chiffres), x et y : coin haut gauche */
+function _poser(c,l,x,y,K){
+  x=Math.round(x);y=Math.round(y);
+  for(var j=0;j<l.length;j++)for(var i=0;i<l[j].length;){var q=l[j][i],n=1;while(l[j][i+n]===q)n++;var k=K&&K[q]||ETAL_OC[q];if(k){c.fillStyle=k;c.fillRect(x+i,y+j,n,1);}i+=n;}
+}
+function _rectsDe(c){return function(x,y,w,h,k){c.fillStyle=k;c.fillRect(Math.round(x),Math.round(y),w,h);};}
+/* dans le fond, derriere les collines : G = {W,H,L,X0,y0,yC,porte}, clair = ciel de jour */
+function _feteCielFond(c,m,G,clair){
+  var R=_rectsDe(c),yT=G.y0+4,x,y,i,d;
+  if(m.jour==='patrick'){   /* arc-en-ciel, tissé dans le ciel un point sur deux */
+    var cx=G.W*0.5,cy=yT+26,r0=Math.min(G.W*0.62,G.porte?104:92),K=['#ff6a5c','#ff9a55','#ffd86b','#8fd06a','#6fb7e8','#a58be0'];
+    for(y=0;y<yT;y++)for(x=0;x<G.W;x++){d=r0-Math.hypot(x-cx,y-cy);if(d<0||d>=15)continue;if(((x+y)&1)&&d>1&&d<14)continue;R(x,y,1,1,_alpha(K[Math.floor(d/2.5)],clair?0.62:0.42));}
+  }else if(m.jour==='tanabata'&&!clair){   /* la Voie lactée et les deux étoiles */
+    for(y=0;y<yT;y++)for(x=0;x<G.W;x++){var v=Math.abs((G.porte?y-yT*(0.5+0.42*x/G.W):y+8-x/G.W*(yT-6))-5*Math.sin(x*0.07))/17,b=_bruit(x,y+40);if(v<1&&b>0.62+0.36*v)R(x,y,1,1,b>0.99?'#ffffff':_alpha(b>0.93?'#ffd3ea':'#c9bfe0',b>0.93?0.6:0.34));}
+    (G.porte?[[0.16,0.78,'#9fe0ff'],[0.8,0.55,'#ffd86b']]:[[0.3,0.62,'#9fe0ff'],[0.72,0.3,'#ffd86b']]).forEach(function(e){var ex=e[0]*G.W,ey=e[1]*yT;R(ex-3,ey,7,1,_alpha(e[2],0.6));R(ex,ey-3,1,7,_alpha(e[2],0.6));R(ex-1,ey-1,3,3,e[2]);R(ex,ey,1,1,'#ffffff');});
+  }else if(m.jour==='valentin'||m.jour==='paques'){   /* nuages : deux coeurs, ou le nuage qui cache un oeuf */
+    var co=clair?['#ffffff',m.jour==='valentin'?'#ffd3e0':'#e3f1fb']:[_alpha('#e9dcf0',0.5),_alpha('#b894c4',0.5)];
+    if(m.jour==='valentin')[[0.6,G.y0-60,1.6],[0.1,G.y0-17,1.2]].forEach(function(n){for(y=-9;y<=9;y++)for(x=-10;x<=10;x++){var a=x/(5.2*n[2]),b2=-y/(5*n[2])+0.25,f=Math.pow(a*a+b2*b2-1,3)-a*a*b2*b2*b2;if(f<0)R(n[0]*G.W+x,n[1]+y,1,1,a-b2<0.3?co[0]:co[1]);}});
+    else if(!G.porte){var po=_placeOeuf(0,G);[[-9,3,5],[-2,1,6],[6,3,5],[11,5,3],[-14,5,3]].forEach(function(n){for(y=-n[2];y<=n[2];y++)for(x=-n[2];x<=n[2];x++)if(x*x+y*y<n[2]*n[2]&&n[1]+y<6)R(po[0]+n[0]+x,po[1]+5+n[1]+y,1,1,y<n[2]*0.3?co[0]:co[1]);});}
+  }
+}
+/* dans le fond, sur le mur et le comptoir de l'etal (repere de l'etal) */
+function _feteMur(c,m,G){
+  var R=_rectsDe(c),W=G.L,i,x,y;
+  if(m.jour==='lunaire'&&!G.porte){   /* le signe du bonheur, accroche au mur (ecran de connexion : la bulle est devant) */
+    var bx=W-35,by=G.y0+67;R(bx+10,G.y0+12,1,by-G.y0-12,'#d9942a');R(bx,by,21,21,'#8f1a1f');R(bx+1,by+1,19,19,'#c92a2a');for(i=0;i<21;i+=2){R(bx+i,by,1,1,'#ffd86b');R(bx+i,by+20,1,1,'#ffd86b');R(bx,by+i,1,1,'#ffd86b');R(bx+20,by+i,1,1,'#ffd86b');}
+    _poser(c,FETE_SPR.bonheur,bx+3,by+3,{1:'#ffd86b'});R(bx+10,by+21,1,2,'#ffd86b');R(bx+9,by+23,3,5,'#e0503c');
+  }else if(m.jour==='halloween'){   /* toiles d'araignee dans les deux coins */
+    [[8,1],[W-9,-1]].forEach(function(q){var X=q[0],s=q[1],Y=G.y0+37;for(i=0;i<15;i++){R(X+s*i,Y,1,1,'#8f7a96');R(X,Y+i,1,1,'#8f7a96');if(i<11)R(X+s*i,Y+i,1,1,'#8f7a96');}
+      [5,9,13].forEach(function(r){for(i=0;i<=r;i++){var k=i/r,rr=r*(1-0.55*Math.sin(Math.PI*((k*2)%1))*0.5);R(X+s*Math.cos(k*Math.PI/2)*rr,Y+Math.sin(k*Math.PI/2)*rr,1,1,'#8f7a96');}});});
+  }else if(m.jour==='dorayaki')for(i=0;i<46;i++)R(9+Math.floor(_bruit(i,31)*(W-18)),G.yC+1+Math.floor(_bruit(i,32)*(G.H-G.yC-2)),1+(i&1),1,AN_FEUX[i%7]);   /* confettis sur le comptoir */
+}
+/* a chaque image, dans le ciel, derriere le toit ; fixe = mouvement reduit */
+function _feteCiel(c,t,m,G,clair,fixe){
+  var R=_rectsDe(c),W=G.W,bas=G.y0-(m.saison==='hiver'?6:5),k,i,x,y,u;
+  c.save();c.beginPath();c.rect(0,0,W,bas);c.clip();
+  if(m.jour==='lunaire'){   /* le dragon ondule au-dessus du toit */
+    u=fixe?0.62:(t%17)/11;
+    if(u<1){var hx=-16+u*(W+96),on=function(d){return G.y0-13+3*Math.sin((hx-d)*0.085+t*1.6);};
+      for(k=24;k>=0;k--){var d=10+k*2.7,px=hx-d,py=on(d),r=k>17?Math.max(1,3.4-(k-17)*0.42):3.6;if(px<-6||px>W+6)continue;
+        for(y=-Math.ceil(r);y<=Math.ceil(r);y++){var w=Math.sqrt(Math.max(0,r*r-y*y));if(w<0.6)continue;R(px-w,py+y,Math.ceil(w*2),1,y>r*0.35?'#ffd86b':(k%3===0?'#a81f1f':'#e0402f'));}
+        if(k%3===1)R(px-1,py-r-1.4,2,2,'#f5ae3d');if(k===5||k===15){R(px-1,py+r,2,3,'#c92a2a');R(px-2,py+r+3,4,1,'#ffd86b');}}
+      var dy=on(0);for(i=0;i<3;i++)R(hx-15-i*2,dy-3+i*2+Math.round(Math.sin(t*5+i)),3,1,'#ffd86b');   /* criniere */
+      _poser(c,FETE_SPR.dragon,hx-12,dy-6);
+      for(i=0;i<6;i++)R(hx+4+i,dy+1+Math.round(1.6*Math.sin(t*4+i*0.8)),1,1,'#ffd86b');}   /* moustache */
+  }else if(m.jour==='halloween'){
+    for(k=0;k<5;k++){u=fixe?0.16+k*0.17:((t*(0.045+0.012*k)+k*0.23)%1);x=(k%2?1-u:u)*(W+30)-15;y=(k<3?G.y0-17:(G.porte?G.y0-30:G.y0-66))+k%3*3+4*Math.sin(t*2.1+k*2);
+      _poser(c,Math.floor(t*7+k)%2?FETE_SPR.chauveA:FETE_SPR.chauveB,x-6,y-3,{n:clair?'#3a2347':(m.ciel==='nuit'?'#8a6bb8':'#0d0414')});}
+  }else if(m.jour==='quatorze'&&!m.feu){   /* la patrouille : trois avions, trois fumees */
+    u=fixe?0.74:(t%19)/8;if(u<1.9)for(k=0;k<3;k++){x=u*(W+20)-10-(k===1?0:7);y=G.y0-(G.porte?20:(G.y0>90?77:70))+(k-1)*4;   /* au-dessus de la date, encoche comprise */
+      var q0=Math.max(0,Math.ceil(x-W*0.95));for(i=q0;i<x-4&&i<W;i++){var a=1-(x-i)/(W*0.95);if(a>0&&(a>0.55||_bruit(i,k)<a*1.9)){R(i,y+(a<0.4&&_bruit(i,9+k)>0.5?1:0),1,a<0.7?3:2,_alpha(['#3f62c9','#ffffff','#e8483d'][k],0.35+0.6*a));if(k===1)R(i,y+2,1,1,_alpha('#9fb6cc',0.3+0.6*a));}}
+      _poser(c,FETE_SPR.avion,x-4,y-1);}
+  }else if(m.jour==='dorayaki'){   /* des ballons s'envolent de derriere le toit */
+    for(k=0;k<6;k++){u=fixe?0.12+k*0.07:((t*0.055*(0.8+0.5*_bruit(k,3))+k/6)%1);x=(0.07+k*0.172)*W+3*Math.sin(t*0.9+k*2);y=bas+4-u*(G.y0+14);
+      for(i=0;i<9;i++)R(x+Math.round(Math.sin(i*0.7+t*2+k)),y+i,1,1,_alpha('#ffffff',0.7));_poser(c,FETE_SPR.ballon,x-3,y-8,{1:['#ff6a5c','#ffd86b','#8fd6f5','#a6d162','#d3a0f0','#ff9fbd'][k]});}
+  }else if(m.jour==='paques'){   /* un lapin passe la tete au-dessus du toit */
+    u=fixe?2:t%11;var mo=u<0.5?_lisse(u/0.5):(u<3.6?1:(u<4?1-_lisse((u-3.6)/0.4):0));if(mo>0)_poser(c,FETE_SPR.lapin,G.X0+G.L*(Math.floor(t/11)%2&&!fixe?0.84:0.3)-5,bas-Math.round(12*mo)+(u>1.6&&u<1.8?1:0));
+  }else if(m.jour==='tanabata'&&!clair&&!fixe){   /* une etoile filante de temps en temps */
+    u=(t%8)/0.9;if(u<1){var g=Math.floor(t/8);x=W*(0.25+0.6*_bruit(g,2))+u*34;y=4+12*_bruit(g,7)+u*17;for(i=0;i<9;i++)R(x-i*1.8,y-i*0.9,i<2?2:1,1,_alpha('#ffffff',(1-i/9)*(1-u*0.5)));}
+  }
+  c.restore();
+}
+/* flocons et petales de la fete ; renvoie false si la saison garde les siens */
+function _feteFlocon(c,m,x,y,grand,t,ph){
+  if(m.jour==='valentin')_poser(c,FETE_SPR.petitcoeur,x,y,{1:grand?'#ff6f91':'#ffb3cb'});
+  else if(m.jour==='patrick')_poser(c,FETE_SPR.petittrefle,x,y,{1:grand?'#3f9a50':'#7cc46a',2:grand?'#2f7a3f':'#4fa35a'});
+  else return false;
+  return true;
+}
+/* la guirlande du jour, le long du toit (repere de l'etal) */
+function _feteGuirlande(c,t,m,G,clair,allumee,fixe){
+  var R=_rectsDe(c),W=G.L,j=m.jour,x,i,fy=function(x){return G.y0+4+Math.round(5*Math.sin((x%32)/32*Math.PI));};
+  if(!FETES[j])return;
+  for(x=0;x<W;x++)R(x,fy(x),1,1,{patrick:'#1d4a2a',halloween:'#2a1636',valentin:'#a8406a',tanabata:'#4f7a3a'}[j]||'#d9b98a');
+  for(i=0,x=5;x<W;i++,x+=i%3===0?10:11){
+    var y=fy(x)+1,b=fixe?0:Math.round(0.7*Math.sin(t*1.7+i*1.3)),eclat=allumee&&!clair;
+    if(j==='valentin')_poser(c,i%2?FETE_SPR.petitcoeur:FETE_SPR.coeur,x-(i%2?2:3)+b,y,i%2?{1:'#ffb3cb'}:null);
+    else if(j==='patrick'){if(i%2)_poser(c,FETE_SPR.ampoule,x-1+b,y,{1:eclat&&(fixe||Math.floor(t*1.6+i)%2)?'#fff3c4':'#f5ae3d'});else _poser(c,FETE_SPR.trefle,x-3+b,y);}
+    else if(j==='lunaire'){if(eclat)R(x-4+b,y+1,9,6,_alpha('#ff9a55',0.28));if(i%2)R(x+b,y,1,5,'#ffd86b');else _poser(c,FETE_SPR.lampion,x-3+b,y,eclat?{r:'#ff7a4a'}:null);}
+    else if(j==='halloween'){if(i%2){var on=allumee&&(fixe||Math.floor(t*1.4+i*0.5)%2);if(on&&!clair)R(x-2+b,y,5,4,_alpha('#c48aff',0.3));_poser(c,FETE_SPR.ampoule,x-1+b,y,{1:on?'#c48aff':'#5a3a78'});}
+      else _poser(c,FETE_SPR.potiron,x-3+b,y,eclat?{k:'#ffe08a'}:null);}
+    else if(j==='paques')_poser(c,FETE_SPR.oeuf,x-3+b,y,{1:OEUFS_COUL[i%5][0],2:OEUFS_COUL[i%5][1]});
+    else if(j==='tanabata'){var h=i%2?9:6,k=['#ff8fa8','#ffd86b','#8fd6f5','#ffffff','#a6d162'][i%5];for(var n=0;n<h;n++)R(x-1+(fixe?0:Math.round(Math.sin(t*1.8+i+n*0.25)*n*0.13)),y+n,3,1,n===1?'#2e0f1b':k);}
+    else if(j==='chandeleur')_poser(c,FETE_SPR.crepe,x-3,y+(b>0?1:0));   /* des crepes pliees */
+    else if(j==='dorayaki'&&i%2)_poser(c,FETE_SPR.dorayaki,x-3,y+(b>0?1:0));
+    else _poser(c,FETE_SPR.fanion,x-3,y+(b>0?1:0),{1:j==='quatorze'?['#3f62c9','#ffffff','#e8483d'][i%3]:['#ff6a5c','#ffd86b','#8fd6f5','#a6d162','#ff9fbd'][(i>>1)%5]});
+  }
+}
+/* devant le mur de l'etal (repere de l'etal) ; O = {ok:[oeufs trouves],vol:{i,e}} */
+function _feteDevant(c,t,m,G,clair,allumee,fixe,O){
+  var R=_rectsDe(c),W=G.L,yC=G.yC,y0=G.y0,i,x,y,u,k,ox=77;
+  var flamme=function(fx,fy){var f=fixe?0:Math.floor(t*9)%3;if(!clair)R(fx-2,fy-3,5,5,_alpha('#ffc457',0.25));R(fx,fy-(f===1?3:2),1,1,'#ffe9a6');R(fx-(f===2?1:0),fy-1,f===0?1:2,1,'#ffd86b');R(fx,fy,1,1,'#f08c33');};
+  if(m.jour==='chandeleur')for(k=0;k<3;k++)for(i=0;i<6;i++){u=((fixe?0.3:t*0.35)+k/3+i*0.03)%1;R(ox+3+k*4+1.6*Math.sin(u*7+k),yC-9-u*6,1,1,_alpha('#ffffff',0.6*(1-u)));}   /* elles fument */
+  else if(m.jour==='dorayaki'){if(allumee)flamme(ox+7,yC-12);
+    [['#ff6a5c',-27,77],['#8fd6f5',-20,71],['#ffd86b',-14,78]].forEach(function(q,n){var s=fixe?0:Math.round(1.3*Math.sin(t*1.2+n*2));for(i=0;i<22;i++)R(W-15+(q[1]+15+s)*(1-i/22),y0+q[2]+8+i*(yC-16-y0-q[2]-8)/22,1,1,_alpha('#fdf3e4',0.7));_poser(c,FETE_SPR.ballon,W+q[1]-3+s,y0+q[2],{1:q[0]});});}
+  else if(m.jour==='valentin')for(k=0;k<7;k++){u=fixe?k/7:((t*0.13*(0.8+0.4*_bruit(k,2))+k/7)%1);if(u<0.04)continue;x=W-44+_bruit(k,5)*30+3*Math.sin(t+k*2);y=yC-14-u*(yC-y0-80);_poser(c,k%3?FETE_SPR.petitcoeur:FETE_SPR.coeur,x,y,k%3?{1:_alpha(k%2?'#ff9fbd':'#ff6f91',Math.min(1,(1-u)*2.2))}:{r:_alpha('#d8342c',Math.min(1,(1-u)*2.2)),R:_alpha('#b8262c',Math.min(1,(1-u)*2.2)),P:_alpha('#ffdbe6',Math.min(1,(1-u)*2.2))});}
+  else if(m.jour==='patrick')for(k=0;k<4;k++){u=((fixe?0.2:t*0.5)+k*0.27)%1;if(u<0.4){x=ox+3+k*3.4;y=yC-12+(k*5)%4;R(x-1,y,3,1,'#fffbe0');R(x,y-1,1,3,'#fffbe0');}}   /* l'or brille */
+  else if(m.jour==='halloween'){
+    if(allumee){var v=fixe?0.8:0.72+0.28*Math.sin(t*11)*Math.sin(t*3.7);if(!clair)for(y=-7;y<=7;y++)for(x=-11;x<=11;x++)if(x*x/121+y*y/49<1&&((x+y)&1)&&!ETAL_OC[(ETAL_OBJETS.halloween[y+5]||'')[x+8]])R(ox+8+x,yC-6+y,1,1,_alpha('#ffb347',0.3*v));
+      var F=_alpha('#ffe08a',v);R(ox+5,yC-7,2,2,F);R(ox+11,yC-7,2,2,F);R(ox+4,yC-4,8,1,F);R(ox+5,yC-3,2,1,F);R(ox+8,yC-3,1,1,F);}
+    var gx=W-34+(fixe?0:5*Math.sin(t*0.5)),gy=y0+70+(fixe?0:3*Math.sin(t*1.3)),al=clair?0.8:0.88;_poser(c,FETE_SPR.fantome,gx,gy,{w:_alpha('#f6f2ff',al),W:_alpha('#cfc4e6',al)});}
+  else if(m.jour==='tanabata'){   /* le bambou et ses voeux */
+    var bo=function(y){return W-10-Math.round(3*Math.pow((yC-y)/(yC-y0-37),2));};
+    for(y=y0+38;y<yC;y++){var n=(yC-y)%13===0;R(bo(y),y,3,1,n?'#3c6a2a':'#6fa344');R(bo(y),y,1,1,n?'#6fa344':'#a9d36b');}
+    [[y0+56,-1,15,5],[y0+70,-1,25,7],[y0+87,-1,20,5],[y0+47,1,5,3],[y0+80,1,5,3]].forEach(function(b,nb){var x0=bo(b[0]),s=b[1];
+      for(i=0;i<b[2];i++)R(x0+s*i,b[0]+Math.round(b[3]*Math.pow(i/b[2],2)-2*Math.sin(i/b[2]*3)),1,1,'#5a8a38');
+      for(i=4;i<=b[2];i+=5){var fx=x0+s*i,fy=b[0]+Math.round(b[3]*Math.pow(i/b[2],2)-2*Math.sin(i/b[2]*3));[[0,1],[1,2],[2,2],[3,3]].forEach(function(f){R(fx+s*f[0],fy+f[1],2,1,i%2?'#7cb84f':'#4f8f3a');R(fx+s*f[0]-1,fy-f[1]+1,2,1,i%2?'#4f8f3a':'#8fcf5f');});}
+      if(s<0)for(i=7;i<=b[2];i+=7){var vx=x0-i,vy=b[0]+Math.round(b[3]*Math.pow(i/b[2],2))+2,kk=['#ff8fa8','#ffd86b','#ffffff','#8fd6f5','#d3b8ff'][(i/7+nb)%5|0];R(vx+1,vy-1,1,2,'#fdf3e4');
+        for(var q=0;q<10&&vy+1+q<yC-9;q++){var of=fixe?0:Math.round(Math.sin(t*1.6+i+nb)*q*0.14);R(vx+of,vy+1+q,3,1,kk);if(q>1&&q<8&&q%2)R(vx+1+of,vy+1+q,1,1,'#5a3a50');}}});}
+  else if(m.jour==='paques'&&O){   /* les oeufs caches, puis le panier qui se remplit */
+    for(i=0;i<OEUFS_NB;i++){var tr=O.ok.indexOf(i),K={1:OEUFS_COUL[i][0],2:OEUFS_COUL[i][1]},p=_placeOeuf(i,G),px=p[0]-G.X0-3,py=p[1]-3;
+      if(tr<0){if(G.porte)continue;var re=fixe?0:(t*0.4+i*0.21)%1;_poser(c,FETE_SPR.oeuf,px+(re>0.9?(Math.sin(t*40)>0?1:0):0),py,K);if(i===2)R(W-7,py-1,7,9,'#744a26');if(i===2)R(W-6,py-1,2,9,'#a8743f');if(i===4){R(0,py-1,7,9,'#744a26');R(1,py-1,2,9,'#a8743f');}continue;}
+      var bx=ox+1+[0,8,4,1,7][tr],by=yC-[11,11,13,9,9][tr],e=O.vol&&O.vol.i===i?O.vol.e:9;
+      if(e<0.8){u=_lisse(e/0.8);_poser(c,FETE_SPR.oeuf,px+(bx-px)*u,py+(by-py)*u-22*Math.sin(Math.PI*u),K);for(k=0;k<6;k++)R(px+3+Math.cos(k)*(4+e*16),py+3+Math.sin(k)*(4+e*16),1,1,_alpha('#fff3c4',1-e));}
+      else _poser(c,FETE_SPR.oeuf,bx,by,K);}
+    _poser(c,ETAL_OBJETS.paques,ox,yC-ETAL_OBJETS.paques.length);}
+}
+/* couleurs des deux lanternes : anneau, puis du centre vers le bord ; eteintes, puis allumees au centre */
+var ETAL_LANTERNES={'':['#a8261f','#f4664b','#e4503c','#c93a2c','#ffd98a','#ff9a55'],patrick:['#1f5a2c','#7cc46a','#4fa35a','#2f7a3f','#f0ffb8','#9fdc78'],valentin:['#a8406a','#ffa6c0','#f47fa6','#d85a88','#ffe3d0','#ffa08f'],halloween:['#7a3410','#f5a04a','#e87f2a','#c4601a','#ffe9a6','#ffb347']};
 // Largeur de l'etal, en points de 2 px, et son bord gauche : tout l'ecran sur un telephone ; au-dela, il garde sa
 // taille au centre et le paysage l'entoure (23/12/2026, Liam : sur PC, « les rideaux sont enormes »).
 const ETAL_MAX=216;
 function _largeurEtal(W){return W<=ETAL_MAX+24?{l:W,x:0}:{l:ETAL_MAX,x:Math.floor((W-ETAL_MAX)/2)};}
 var Etal=(function(){
-  var E={lv:[0,0,0,0],vise:[0,0,0,0],et:['','','',''],ouv:[1,1,1,1],t1:0,vent:0,humeur:'fourchette',v:null,t0:0,plats:[],pt:[],rev:0,revT:0,niv:0,dernClic:0,F:null,toc:-9,minuit:0,compte:0,joie:-1,raf:0,m:null,cle:'',porte:null};   /* porte : ecran de connexion ({kana,...}), sinon null = onglet Jour */
+  var E={lv:[0,0,0,0],vise:[0,0,0,0],et:['','','',''],ouv:[1,1,1,1],t1:0,vent:0,humeur:'fourchette',v:null,t0:0,plats:[],pt:[],rev:0,revT:0,niv:0,dernClic:0,F:null,toc:-9,minuit:0,compte:0,joie:-1,danse:'saut',vol:null,raf:0,m:null,cle:'',porte:null};   /* porte : ecran de connexion ({kana,...}), sinon null = onglet Jour */
   var rc=null,rx=null,toile=null,ecriteau=null;   /* le grand rideau, son tissu et son ecriteau */
   var cv=null,ctx=null,fond=null,kc=null,kx=null,W=195,H=182,y0=58,yC=164,L=195,X0=0,dern=0,verif=0;   /* L, X0 : largeur et bord gauche de l'etal (_largeurEtal) */
   var calme=false;try{calme=window.matchMedia('(prefers-reduced-motion: reduce)').matches;}catch(e){}
   function bayer(x,y){return (_BAYER[(y&3)*4+(x&3)]+0.5)/16;}
   function maintenant(){return performance.now()/1000;}
-  function cleDecor(m){return m.ciel+'|'+m.astre+'|'+Math.round(m.u*W)+'|'+m.saison+'|'+m.noel+'|'+m.fete+'|'+W+'x'+H;}
+  function cleDecor(m){return m.ciel+'|'+m.astre+'|'+Math.round(m.u*W)+'|'+m.saison+'|'+m.noel+'|'+m.fete+'|'+m.jour+'|'+m.feu+'|'+W+'x'+H;}
+  function geo(){return {W:W,H:H,L:L,X0:X0,y0:y0,yC:yC,porte:!!E.porte};}   /* mesures de l'etal, pour les dessins des fetes (_fete…) */
   function mesurer(){
     var P=E.porte,h=document.getElementById(P?'porte-scene':'etal-hero');cv=document.getElementById(P?'porte-decor':'etal-decor');
     if(!h||!cv||!cv.getContext||!h.clientWidth){cv=null;return false;}
@@ -5111,6 +5384,7 @@ var Etal=(function(){
     y0=H-123;yC=H-11;rc=P?null:document.getElementById('etal-rideau');rx=rc&&rc.getContext?rc.getContext('2d'):null;if(rx){rc.width=W;rc.height=H-y0;}toile=null;var g=_largeurEtal(W);L=g.l;X0=g.x;document.documentElement.style.setProperty('--x0',X0*2+'px');
     if(!kc){kc=document.createElement('canvas');kc.width=KAKIN_L;kc.height=KAKIN_H;kx=kc.getContext('2d');}
     var p=(L-48)/4;[].forEach.call(document.querySelectorAll('.pan'),function(b,i){b.style.left=(X0+24+i*p)*2+'px';b.style.width=(p-1)*2+'px';});
+    [].forEach.call(document.querySelectorAll('.oeuf'),function(b){var o=_placeOeuf(+b.getAttribute('data-oeuf'),geo());b.style.left=(o[0]*2-20)+'px';b.style.top=(o[1]*2-20+(b.getAttribute('data-oeuf')==='1'?7:0))+'px';});   /* celui du toit : pas sur les jours du bandeau */
     if(!E.pt.length)for(var i=0;i<72;i++)E.pt.push([Math.random(),Math.random(),0.5+Math.random(),Math.random()*6]);
     decorer(true);return true;
   }
@@ -5125,10 +5399,11 @@ var Etal=(function(){
     for(y=0;y<yT;y++){var v=Math.min(n-0.001,y/yT*n),i=v|0,f=v-i;for(x=0;x<W;x++)R(x,y,1,1,S0.c[f>bayer(x,y)?i+1:i]);}
     if(m.ciel==='nuit')for(var s=0;s<40;s++)R((_bruit(s,3)*W)|0,(_bruit(s,9)*yT*0.8)|0,1,1,s%5?'#6d5c92':'#c9bfe0');
     /* l'astre suit un arc : il se leve a gauche derriere les collines et se couche a droite */
-    var ax=Math.round(8+m.u*(W-16)),haut=E.porte?Math.max(90,Math.min(112,yT-34)):16,ay=Math.round(yT-4-(yT-haut)*Math.sin(Math.PI*m.u)),lune=m.astre==='lune',co=lune?'#fdf3d0':S0.soleil;
+    var ax=Math.round(8+m.u*(W-16)),haut=E.porte?Math.max(90,Math.min(112,yT-34)):16,ay=Math.round(yT-4-(yT-haut)*Math.sin(Math.PI*m.u)),lune=m.astre==='lune',co=lune?(m.jour==='halloween'?'#ffb04a':'#fdf3d0'):S0.soleil;if(m.jour&&!m.fete)_feteCielFond(c,m,geo(),!!S0.clair);
     var place=!E.porte||yT>=100;   /* ecran de connexion : jamais derriere le nom et l'accroche ; ciel trop bas, pas d'astre */
     if(place)for(y=-7;y<=7;y++)for(x=-7;x<=7;x++)if(x*x+y*y<46&&ay+y<yT)R(ax+x,ay+y,1,1,co);
-    if(lune&&place)[[-2,-2],[-1,-2],[2,1],[2,2],[1,2],[-3,2]].forEach(function(p){R(ax+p[0],ay+p[1],1,1,'#e2d3a4');});
+    if(lune&&place)[[-2,-2],[-1,-2],[2,1],[2,2],[1,2],[-3,2]].forEach(function(p){R(ax+p[0],ay+p[1],1,1,m.jour==='halloween'?'#d98a2a':'#e2d3a4');});
+    if(m.jour==='chandeleur'&&place)for(y=-7;y<=7;y++)for(x=-7;x<=7;x++){var d2=x*x+y*y;if(d2<46&&ay+y<yT)R(ax+x,ay+y,1,1,d2>30?'#c9843a':(_bruit((x+9)>>1,(y+9)>>1)>0.72?'#d9994a':'#f3c77b'));}   /* l'astre du jour est une crepe */
     for(x=0;x<W;x++){
       var a=Math.round(9+3.4*Math.sin(x*0.045+1)+1.6*Math.sin(x*0.11)),b=Math.round(6+2.4*Math.sin(x*0.07+3)+1.2*Math.sin(x*0.23)+(hiver?0:1.4*Math.abs(Math.sin(x*0.42))));
       R(x,yT-a,1,a,M2[0]);if(hiver)R(x,yT-a,1,3+((x*7)&1),S0.clair?'#ffffff':'#e9dcf0');else if(S0.clair)R(x,yT-a,1,1,Z.cr);
@@ -5161,7 +5436,8 @@ var Etal=(function(){
     else if(Z.toit)for(x=-av;x<W+av;x++){var g=0.5+0.5*Math.sin(x*0.13+1);if(_bruit(x,1)<0.5+0.5*g)R(x,y0-6,1,1,Z.toit[0]);if(_bruit(x,2)<0.7*g)R(x,y0-7,2,1,Z.toit[1]);if(_bruit(x,3)<0.6*g)R(x,y0-5,2,1,Z.toit[1]);if(_bruit(x,4)<0.3)R(x,y0-3+x%4,2,1,Z.toit[0]);}
     R(0,yC,W,1,'#e8bd85');R(0,yC+1,W,2,'#c48d52');R(0,yC+3,W,1,'#5e3b1d');R(0,yC+4,W,H-yC-4,'#8d5c31');
     if(m.fete==='minuit'||m.fete==='an')for(x=0;x<46;x++)R(9+Math.floor(_bruit(x,31)*(W-18)),yC+1+Math.floor(_bruit(x,32)*(H-yC-2)),1+(x&1),1,AN_FEUX[x%7]);   /* confettis sur le comptoir */
-    ETAL_OBJETS[m.fete?'fete':(m.noel?'noel':m.saison)].forEach(function(l,j,T){for(var q=0;q<l.length;q++)if(ETAL_OC[l[q]])R(77+q,yC-T.length+j,1,1,ETAL_OC[l[q]]);});
+    if(m.jour&&!m.fete)_feteMur(c,m,geo());
+    if(m.jour!=='paques')ETAL_OBJETS[m.fete?'fete':(m.noel?'noel':(m.jour||m.saison))].forEach(function(l,j,T){for(var q=0;q<l.length;q++)if(ETAL_OC[l[q]])R(77+q,yC-T.length+j,1,1,ETAL_OC[l[q]]);});
     for(x=0;x<W;x++)for(y=yC+4;y<H;y++)if(_bruit(x>>3,y)>0.62)R(x,y,1,1,'#7d4f29');
     for(x=30;x<W;x+=46)R(x,yC+4,1,H-yC,'#5e3b1d');
     if(av){R(-av,y0-5,1,10,'#3d0f1d');R(W+av-1,y0-5,1,10,'#3d0f1d');R(-1,y0+6,1,H-y0-6,'#1c0b13');R(W,y0+6,1,H-y0-6,'#1c0b13');}
@@ -5171,10 +5447,12 @@ var Etal=(function(){
     if(!cv||!cv.isConnected||!E.m)return;
     var t=now/1000,c=ctx,m=E.m,Z=ETAL_SAISONS[m.saison],jourC=ETAL_CIELS[m.ciel].clair,hiver=m.saison==='hiver',i,x,y,R=function(x,y,w,h,k){c.fillStyle=k;c.fillRect(x,y,w,h);};
     c.drawImage(fond,0,0);
-    if(m.fete==='minuit')artifice(c,calme?4.1:t,!calme&&t<E.joie);
+    if(m.fete==='minuit'||m.feu)artifice(c,calme?4.1:t,!calme&&t<E.joie&&!m.feu,m.jour==='quatorze'?FEUX_14:AN_FEUX);
+    if(m.jour)_feteCiel(c,calme?4.1:t,m,geo(),!!jourC,calme);
     if(Z.p)E.pt.slice(0,X0?72:32).forEach(function(f){f[1]+=(X0?0.0004:0.0011)*f[2]*Z.vit;if(f[1]>1){f[1]=0;f[0]=Math.random();}
       var x=Math.round(f[0]*W+(hiver?3:8)*Math.sin(t*0.8+f[3])),y=Math.round(f[1]*(X0?H-4:y0-6)),g=f[2]>1.1;
       if(X0&&y>y0-10&&x>X0-8&&x<X0+L+6)return;   /* pas a travers l'etal */
+      if(m.jour&&_feteFlocon(c,m,x,y,g))return;
       if(hiver)R(x,y,g?2:1,g?2:1,Z.p[jourC?0:1]);else{var o=Math.sin(t*3+f[3])>0;R(x,y,o?3:2,o?2:3,Z.p[g?0:1]);if(o)R(x+2,y+1,1,1,Z.p[1]);}});
     else if(!jourC)E.pt.slice(0,12).forEach(function(f){var a=Math.sin(t*1.4+f[3]*3);if(a>0.1)R(Math.round(f[0]*W+7*Math.sin(t*0.5+f[3])),Math.round(y0-26+f[1]*18+3*Math.sin(t*0.7+f[3]*2)),a>0.7?2:1,1,'#e9ff8a');});   /* lucioles */
     try{
@@ -5187,7 +5465,7 @@ var Etal=(function(){
     }catch(er){}
     var W0=W,feux=E.F?E.F.feux:[true,true,true];
     c.save();c.translate(X0,0);W=L;   /* l'etal, dans son propre repere */
-    E.plats.slice(0,6).forEach(function(k,i){var x=W-20-i*15,y=yC-6;R(x,y,12,1,'#fdf3e4');R(x+1,y-1,10,1,k);R(x+3,y-2,6,1,k);R(x+1,y+1,10,2,'#e4d6bc');R(x+2,y+3,8,2,'#c9b99c');R(x+4,y+5,4,1,'#a89a82');});
+    E.plats.slice(0,6).forEach(function(k,i){var x=W-20-i*15-(m.jour==='tanabata'?10:0),y=yC-6;R(x,y,12,1,'#fdf3e4');R(x+1,y-1,10,1,k);R(x+3,y-2,6,1,k);R(x+1,y+1,10,2,'#e4d6bc');R(x+2,y+3,8,2,'#c9b99c');R(x+4,y+5,4,1,'#a89a82');});
     var cache=!!E.F&&E.F.rideau===1;   /* rideau baisse : Kakin n'est pas dessine, rien ne depasse sous la frange */
     var bond=E.compte&&!calme?Math.round(5*Math.abs(Math.sin(Math.PI*((E.minuit-Date.now())/1000%1)))):0;   /* il saute a chaque seconde du compte a rebours */
     if(!cache)c.drawImage(kc,9,yC-60-bond);
@@ -5211,18 +5489,20 @@ var Etal=(function(){
     if(fil!==null){var fb=yC-60+Math.round(fil)-3;R(9+CORDON_X,y0+12,1,fb-y0-12,'#f3dcb4');R(10+CORDON_X,y0+12,1,fb-y0-12,'#5e3b1d');}
     if(m.noel||m.fete)guirlande(c,t,jourC,feux[2]);
     if(m.fete)enseigne(c,t,jourC,feux[2]);
+    if(m.jour){var tf=calme?4.1:t;_feteGuirlande(c,tf,m,geo(),!!jourC,feux[2],calme);_feteDevant(c,tf,m,geo(),!!jourC,feux[2],calme,m.jour==='paques'?{ok:E.porte?[0,1,2,3,4]:_oeufsTrouves(),vol:E.vol?{i:E.vol.i,e:calme?9:t-E.vol.t}:null}:null);}
+    var LA=ETAL_LANTERNES[m.jour]||ETAL_LANTERNES[''];
     if(Z.p)for(i=0;i<7;i++){var f=E.pt[i],yy=((t*(hiver?0.07:0.05)*(0.8+f[2]*0.4)+f[1])%1)*(yC-y0)+y0,xx=Math.round(((f[0]+i*0.13)%1)*W+9*Math.sin(t*0.7+f[3]));
       if(hiver)R(xx,Math.round(yy),1,1,'#ffffff');else R(xx,Math.round(yy),2,Math.sin(t*3+i)>0?1:2,Z.p[i&1]);}
     [15,W-16].forEach(function(lx,k){   /* lanternes */
       var b=calme?0:Math.round(Math.sin(t*1.2+lx)*0.8),n=!jourC&&feux[k];R(lx,y0+9,1,5,'#2b0f1a');
       for(var y=0;y<17;y++){var r=Math.round(6.3*Math.sqrt(Math.max(0,1-Math.pow((y-8)/9.4,2))));
-        for(var x=-r;x<=r;x++){var f=Math.abs(x)/7;R(lx+b+x,y0+14+y,1,1,!feux[k]?(y%4===3?'#3f1420':'#5a1f2a'):(y%4===3?'#a8261f':(f<0.35?(n?'#ffd98a':'#f4664b'):(f<0.7?(n?'#ff9a55':'#e4503c'):'#c93a2c'))));}}
+        for(var x=-r;x<=r;x++){var f=Math.abs(x)/7;R(lx+b+x,y0+14+y,1,1,!feux[k]?(y%4===3?'#3f1420':'#5a1f2a'):(y%4===3?LA[0]:(f<0.35?(n?LA[4]:LA[1]):(f<0.7?(n?LA[5]:LA[2]):LA[3]))));}}
       R(lx+b-3,y0+13,7,1,'#2b0f1a');R(lx+b-3,y0+31,7,1,'#2b0f1a');R(lx+b,y0+32,1,4,'#f5ae3d');
     });
     if(!feux[1]){c.fillStyle='#0a0412aa';c.fillRect(0,y0+8,W,yC-y0-8);if(!cache)c.drawImage(kc,9,yC-60);}
     c.restore();
     try{grandRideau(t,m,jourC);}finally{W=W0;}
-    if(m.fete==='minuit'&&t<E.joie&&!calme)confettis(c,t);
+    if((m.fete==='minuit'||m.jour==='dorayaki'||(m.jour==='paques'&&E.danse==='victoire'))&&t<E.joie&&!calme)confettis(c,t);
   }
   function guirlande(c,t,jourC,allumee){
     var R=function(x,y,w,h,k){c.fillStyle=k;c.fillRect(x,y,w,h);},fy=function(x){return y0+4+Math.round(5*Math.sin((x%32)/32*Math.PI));},x,i;
@@ -5240,10 +5520,10 @@ var Etal=(function(){
     for(i=0;i<s.length;i++)for(j=0;j<7;j++)for(k=0;k<5;k++)if(AN_CHIFFRES[+s[i]][j][k]==='1')R(x0+5+i*6+k,Y+3+j,1,1,allumee?(j<3?'#fff3c4':'#ffd86b'):'#7a5a2a');
   }
   /* feux d'artifice derriere l'etal : chaque fusee depend du temps seul, rien a retenir ; le bouquet a minuit, puis plus calme */
-  function artifice(c,t,fort){
+  function artifice(c,t,fort,AF){
     var R=function(x,y,w,h,k){c.fillStyle=k;c.fillRect(x,y,w,h);},n=fort?9:4,duree=2.9,sol=y0-8,k,i;
     for(k=0;k<n;k++){
-      var ph=t/duree+k/n,tour=Math.floor(ph),u=ph-tour,g=tour*17+k*5,x=Math.round((0.07+0.86*_bruit(g,1))*W),haut=Math.round(10+(sol-30)*0.8*_bruit(g,2)),col=AN_FEUX[Math.floor(_bruit(g,3)*7)],ray=15+11*_bruit(g,4),genre=_bruit(g,5);
+      var ph=t/duree+k/n,tour=Math.floor(ph),u=ph-tour,g=tour*17+k*5,x=Math.round((0.07+0.86*_bruit(g,1))*W),haut=Math.round(10+(sol-30)*0.8*_bruit(g,2)),col=AF[Math.floor(_bruit(g,3)*AF.length)],ray=15+11*_bruit(g,4),genre=_bruit(g,5);
       if(u<0.27){var v=u/0.27,y=Math.round(sol+(haut-sol)*(1-(1-v)*(1-v)));R(x,y,1,2,'#fff3c4');for(i=1;i<5;i++)R(x+((i+tour)&1?0:(i>2?1:0)),y+1+i*2,1,1,_alpha(col,0.75-i*0.15));continue;}
       var e=(u-0.27)/0.73,d=ray*(1-Math.pow(1-e,3)),a=1-e*e,chute=(genre>0.7?10:4)*e*e,nb=genre<0.35?18:28;
       if(e<0.25){var lu=Math.round(4+ray*0.5*e*4);for(i=-lu;i<=lu;i++){var hl=Math.round(Math.sqrt(lu*lu-i*i));R(x+i,haut-hl,1,2*hl+1,_alpha(col,0.3*(1-e*4)));}R(x-1,haut-3,3,7,_alpha('#ffffff',0.9*(1-e*4)));R(x-3,haut-1,7,3,_alpha('#ffffff',0.9*(1-e*4)));}   /* l'eclair du depart */
@@ -5303,6 +5583,7 @@ var Etal=(function(){
     if(!calme&&F.rideau===1)for(k=0;k<3;k++){var z=((e-FERME_BAS)*0.45+k/3)%1,zx=Math.round(30+z*24+2*Math.sin(z*7)),zy=Math.round(yC-24-z*30),n=z<0.3?4:(z<0.65?5:7),q=_alpha('#e6e9fb',z>0.75?(1-z)*4:1);   /* il ronfle derriere */
       R(zx,zy,n,1,q);for(x=1;x<n-1;x++)R(zx+n-1-x,zy+x,1,1,q);R(zx,zy+n-1,n,1,q);}
     if(m.noel||m.fete)guirlande(c,t,jourC,F.feux[2]);
+    if(m.jour)_feteGuirlande(c,calme?4.1:t,m,geo(),!!jourC,F.feux[2],calme);
     c.restore();
   }
   function boucle(now){
@@ -5313,7 +5594,7 @@ var Etal=(function(){
     if(E.porte){if(now-verif>20000){verif=now;_refreshToday();decorer(false);}}   /* personne n'est connecte : ni compte a rebours, ni sommeil, ni coach */
     else if(E.minuit&&compter())return;
     if(!E.porte&&E.joie>0&&now/1000>E.joie){E.joie=-1;var cj=_coachDuJour(S.displayDate||S.today);humeur(cj.humeur||'pouce',cj.variante);}   /* la fete retombe : il reprend l'humeur du jour */
-    if(!E.porte&&now-verif>20000){verif=now;decorer(false);if(_kakinDort()!==(E.humeur==='nuit'))humeur(_kakinDort()?'nuit':'fourchette');if(E.m&&(E.m.fete==='minuit'||E.m.fete==='an'))_souhaiterAn();}
+    if(!E.porte&&now-verif>20000){verif=now;decorer(false);if(_kakinDort()!==(E.humeur==='nuit'))humeur(_kakinDort()?'nuit':'fourchette');if(E.m&&(E.m.fete==='minuit'||E.m.fete==='an'||E.m.jour))_souhaiterAn();}
     if(cv.getBoundingClientRect().bottom<0)return;
     for(var i=0;i<4;i++){E.lv[i]+=(E.vise[i]-E.lv[i])*Math.min(1,dt*2.6);if(calme)E.lv[i]=E.vise[i];}
     E.vent*=Math.pow(0.35,dt);
@@ -5322,7 +5603,7 @@ var Etal=(function(){
   }
   function humeur(h,v){
     if(!E.porte&&_kakinDort())h='nuit';   /* a la porte, il accueille a toute heure */
-    if(!E.porte&&((maintenant()<E.joie&&h!=='saut')||(E.compte&&h!=='victoire')))return;   /* il fete la nouvelle annee : rien ne l'interrompt */
+    if(!E.porte&&((maintenant()<E.joie&&h!==E.danse)||(E.compte&&h!=='victoire')))return;   /* il fait la fete : rien ne l'interrompt */
     if(h==='nuit'){if(E.humeur!=='nuit'){E.humeur='nuit';E.v=null;E.t0=maintenant();}return;}
     if(HUMEURS_KAKIN.indexOf(h)<0)h='pouce';
     E.rev=0;E.F=null;E.humeur=h;E.v=v||null;E.t0=maintenant();
@@ -5355,7 +5636,9 @@ var Etal=(function(){
     /* boutique fermee : plus aucun bouton de l'etal ne repond, au clic comme au clavier */
     clos:function(){return E.rev===3&&_fermeture(maintenant()-E.revT,calme).clos;},
     toquer:function(){E.toc=maintenant();},
-    feter:function(s){E.joie=Math.max(E.joie,maintenant()+s);humeur('saut');E.vent=1.4;},
+    feter:function(s,h){E.danse=h||'saut';E.joie=Math.max(E.joie,maintenant()+s);humeur(E.danse);E.vent=1.4;},
+    /* un oeuf de Paques trouve : il file dans le panier (_feteDevant) */
+    ramasser:function(i){E.vol={i:i,t:maintenant()};},
     /* clic la nuit : trois degres d'agacement (idee de Liam), oublies apres 14 s sans clic */
     agacer:function(){
       var n=maintenant();if(E.rev===3||(!E.rev&&!E.niv&&n-E.t0<5.6))return '';
@@ -9198,7 +9481,7 @@ function _htmlEtal(dd){
       return '<button class="pan'+(x.n?'':' vide')+'" onclick="toucherPan(\''+mo.id+'\')" aria-label="'+mo.nom+' : '+Math.round(x.k)+' kcal sur '+x.partK+'"><b>'+(x.n?_nb(x.k):'+')+'</b>'+mo.court+'</button>';}).join('')
     +'<button id="etal-kakin" onclick="toucherKakin()" aria-label="Kakin"></button><div id="etal-cri" role="status"></div>'
     +'<button id="etal-reste" onclick="if(!Etal.clos())ouvrirJournee()" aria-label="Détail de la journée"><b></b><span></span></button>'
-    +'<canvas id="etal-rideau" onclick="Etal.toquer()" aria-hidden="true"></canvas></div></section>';
+    +'<canvas id="etal-rideau" onclick="Etal.toquer()" aria-hidden="true"></canvas></div>'+_htmlOeufs()+'</section>';
 }
 /* par moment : kcal et proteines notees, nombre de repas, part de la cible, etat (_etatMoment) */
 function _kcalParMoment(dd){
@@ -9276,7 +9559,8 @@ function toucherKakin(){
   if(_kakinDort()){var dit=Etal.agacer();_kakinCrie(dit,Etal.etat.rev===3?FERME_BAS*1000+300:0);return;}   /* fermeture : la bulle reste jusqu'a ce que le rideau la recouvre */
   var a=_KAKIN_JOUE[_kakinJoue++%_KAKIN_JOUE.length],fete=_decorMaintenant().fete;if(Etal.etat.compte)return;
   if(fete==='minuit')a=['saut',_bonneAnnee()];else if(fete==='reveillon')a=[a[0],_avantMinuit()];
-  Etal.humeur(a[0]);_kakinCrie(a[1],fete?3200:0);
+  var mf=_decorMaintenant();if(!fete&&mf.jour){a=_joueFete(mf);if(Etal.etat.joie>0)Etal.feter(6.5,a[0]);}   /* touche pendant son voeu : il joue ce qu'il dit */
+  Etal.humeur(a[0],a[2]);_kakinCrie(a[1],fete||mf.jour?3200:0);
   if(_kakinTid)clearTimeout(_kakinTid);
   _kakinTid=setTimeout(function(){var c=_coachDuJour(S.displayDate||S.today);Etal.humeur(c.humeur||'pouce',c.variante);},6500);
 }
@@ -11847,7 +12131,7 @@ function _effacerDonneesLocales(uid){
   try{
     var prof=[uid?('users/'+uid):ACTIVE_PROFILE,PROFIL_HERITE];
     prof.forEach(function(p){['_st','_photos','_nonEnvoye','_aAnalyser'].forEach(function(s){localStorage.removeItem(p+s);});});
-    ['frigo_state','fb_rtok','dz_journal','dz_pesee_plus_tard','dz_bas_vu'].forEach(function(k){localStorage.removeItem(k);});
+    ['frigo_state','fb_rtok','dz_journal','dz_pesee_plus_tard','dz_bas_vu','dz_oeufs'].forEach(function(k){localStorage.removeItem(k);});
   }catch(e){}
 }
 function _deconnecter(){
@@ -12208,7 +12492,7 @@ function _poKakin(){
   if(a.saut)return {h:'saut',t:'Hop !'};
   if(a.occupe)return ins?{h:'ardoise',t:e===5?'Je range tes clés…':'J’écris ton nom\nsur l’ardoise…'}:{h:'loupe',t:'Une seconde,\nje te cherche…'};
   if(a.dit)return a.dit;
-  if(a.mode==='accueil'){var f=_decorMaintenant().fete;return {h:'coucou',t:f==='minuit'||f==='an'?'Bonne année '+_anFete()+' !\nInstalle-toi.':'Bienvenue ! Installe-toi.'};}
+  if(a.mode==='accueil'){var f=_decorMaintenant().fete;return {h:'coucou',t:f==='minuit'||f==='an'?'Bonne année '+_anFete()+' !\nInstalle-toi.':(_decorMaintenant().jour?_voeuFete(_decorMaintenant().jour,true)+'\nInstalle-toi.':'Bienvenue ! Installe-toi.')};}
   if(!ins||e===0){
     if(vis('au-mdp')||vis('au-mdp2'))return {h:'cache',v:'oeil',t:'Bon… juste un œil.'};
     if(foc==='au-mdp'||foc==='au-mdp2')return {h:'cache',t:'Promis,\nje ne regarde pas.'};
