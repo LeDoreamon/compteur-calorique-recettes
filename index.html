@@ -22,15 +22,16 @@
    :root[data-theme="clair"] (pose par _appliquerTheme avant le premier affichage). Contraste ≥ 4,5:1
    du texte sur les trois fonds dans les deux themes (t54). Ne jamais ecrire une couleur en dur :
    un jeton, ou color-mix(in srgb, var(--jeton) N%, transparent) pour une teinte. */
-@font-face { font-family: 'Mplus'; src: url('polices/mplus-500.woff2') format('woff2'); font-weight: 400 500; font-display: swap; }
-@font-face { font-family: 'Mplus'; src: url('polices/mplus-700.woff2') format('woff2'); font-weight: 600 700; font-display: swap; }
-@font-face { font-family: 'Mplus'; src: url('polices/mplus-800.woff2') format('woff2'); font-weight: 800 900; font-display: swap; }
+@font-face { font-family: 'Mplus'; src: url('polices/mplus-500.woff2') format('woff2'); font-weight: 400 500; font-display: swap; unicode-range: U+0-2025, U+2027-10FFFF; }
+@font-face { font-family: 'Mplus'; src: url('polices/mplus-700.woff2') format('woff2'); font-weight: 600 700; font-display: swap; unicode-range: U+0-2025, U+2027-10FFFF; }
+@font-face { font-family: 'Mplus'; src: url('polices/mplus-800.woff2') format('woff2'); font-weight: 800 900; font-display: swap; unicode-range: U+0-2025, U+2027-10FFFF; }
 :root {
   color-scheme: dark;
   --bg: #1c0b13;      /* fond */
   --bg2: #2b141e;     /* carte */
   --bg3: #3c1f2b;     /* carte dans la carte, rail de barre */
   --border: #43232f;
+  --bord-champ: #7b5363;  /* contour d'un champ ou d'un choix, ecran de connexion : 3:1 sur le fond */
   --text: #fdeef0;
   --text2: #d3b0bb;
   --text3: #bd97a4;
@@ -67,7 +68,7 @@
 }
 :root[data-theme="clair"] {
   color-scheme: light;
-  --bg: #ffffff; --bg2: #f8f0f2; --bg3: #efe2e6; --border: #ebdde1;
+  --bg: #ffffff; --bg2: #f8f0f2; --bg3: #efe2e6; --border: #ebdde1; --bord-champ: #a98795;
   --text: #2e0f1b; --text2: #6a4655; --text3: #76505f;
   --accent2: #9a2a45; --gold: #8a5200; --green: #3f6b14; --orange: #a4480c; --blue: #19648a; --fib: #6a3fae;
   --red: #b92c27; --lime: #5c6a0a; --sky: #0f6590; --cuivre: #a4480c; --congel: #4650b0; --warn: #855000;
@@ -129,15 +130,8 @@ input:focus, select:focus, textarea:focus { border-color: var(--accent) !importa
 .catcard:hover { border-color: color-mix(in srgb,var(--text) 16%,transparent); }
 .irow { display: flex; justify-content: space-between; align-items: center; padding: 7px 15px; border-top: 0.5px solid var(--border); font-size: 13px; color: var(--text2); transition: background .18s ease; }
 /* Onglets de repas */
-/* Ecran d'accueil : l'icone flotte et se detache du fond */
-@keyframes floaty { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-7px); } }
-#profile-screen img { filter: drop-shadow(0 12px 30px color-mix(in srgb,var(--gold) 30%,transparent)); animation: floaty 4.6s ease-in-out infinite; }
 /* Apparition douce du contenu principal */
 @keyframes riseIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
-#profile-screen > div { animation: riseIn .9s var(--ease) both; }
-#profile-screen { padding-top: env(safe-area-inset-top, 0px); padding-bottom: env(safe-area-inset-bottom, 0px); overscroll-behavior: contain; }
-/* Ecran de connexion ouvert : l'appli derriere n'est ni affichee ni defilable */
-body.auth-ouvert #root { display: none; }
 /* Tutoriel : calque sombre perce sur l'element montre, bulle d'explication */
 .ing-legende > span { display: inline-flex; align-items: center; gap: 4px; }
 #tuto { display: none; position: fixed; inset: 0; z-index: 400; }
@@ -176,7 +170,7 @@ body.auth-ouvert #root { display: none; }
 .pane-r { animation: paneR .6s var(--ease) both; }
 .pane-l { animation: paneL .6s var(--ease) both; }
 @media (prefers-reduced-motion: reduce) {
-  .pane-r, .pane-l, #profile-screen img, div[id$="-overlay"]:not(#scan-overlay) > div { animation: none !important; }
+  .pane-r, .pane-l, div[id$="-overlay"]:not(#scan-overlay) > div { animation: none !important; }
 }
 /* ═══ METHODES D'AJOUT EN PASTILLES ════════════════════════════════════ */
 .am-methods { display: flex; gap: 8px; }
@@ -293,6 +287,121 @@ button { font-family: var(--font); font-size: 14px; cursor: pointer; transition:
 #etal-rideau.on { display: block; }
 #barre-reste { display: flex; align-items: center; gap: 10px; cursor: pointer; position: fixed; z-index: 60; left: 0; right: 0; top: 0; padding: calc(9px + env(safe-area-inset-top, 0px)) 18px 9px; border: 0; border-bottom: 1px solid var(--border); border-radius: 0; box-shadow: none; background: var(--bg); font-size: 14px; font-weight: 700; color: var(--text); }
 @media (display-mode: standalone) { .k-page { padding-top: calc(12px + env(safe-area-inset-top, 0px)); } #etal-hero { padding-top: calc(8px + env(safe-area-inset-top, 0px)); } }
+/* ═══ ECRAN DE CONNEXION : l'etal de Kakin en haut, le panneau en bas (01/01/2027, maquette validee par Liam) ═══ */
+#profile-screen { flex-direction: column; overflow: hidden; overscroll-behavior: contain; font-size: 15px; font-weight: 500; line-height: 1.4; }
+:where(#profile-screen) :where(button, input) { font: inherit; color: inherit; }
+#profile-screen :focus-visible { outline: 3px solid var(--or); outline-offset: 2px; }
+#profile-screen fieldset { margin: 0; padding: 0; border: 0; min-width: 0; }
+/* la scene : decor ancre en bas, la camera descend quand la hauteur change ; --hs et --ht poses par _poHauteurs */
+#porte-scene { position: relative; flex: none; width: 100%; height: calc(var(--hs, 180px) + env(safe-area-inset-top, 0px)); overflow: hidden; color: #fff; background: #451c2a; transition: height .75s var(--ease); }
+#porte-scene[data-ecran="accueil"] { height: var(--hs, 60vh); }
+.clavier #porte-scene { transition-duration: .22s; }
+.clavier #porte-retour, .clavier .po-pans { display: none !important; }   /* scene basse : ils seraient sur Kakin, ou coupes */
+#porte-decor { position: absolute; left: 0; bottom: 0; width: 100%; height: var(--ht, 640px); display: block; image-rendering: pixelated; image-rendering: crisp-edges; image-rendering: pixelated; }
+#porte-scene.ciel-clair::after { content: ""; position: absolute; left: 0; right: 0; top: 0; height: env(safe-area-inset-top, 0px); background: color-mix(in srgb, #2e0f1b 38%, transparent); pointer-events: none; }   /* l'heure et la batterie sont ecrites en blanc */
+.po-ciel { position: absolute; left: calc(24px + var(--x0, 0px)); right: 24px; top: calc(max(env(safe-area-inset-top, 0px), 20px) + 26px); text-shadow: 0 2px 0 rgba(46, 15, 27, .45), 0 0 18px rgba(46, 15, 27, .45); opacity: 0; visibility: hidden; transition: opacity .3s, visibility .3s; }
+#porte-scene[data-ecran="accueil"] .po-ciel { opacity: 1; visibility: visible; }
+.po-ciel h1 { font-size: 54px; font-weight: 800; line-height: 1; letter-spacing: -.02em; }
+.po-ciel p { margin-top: 12px; max-width: 290px; font-size: 17px; font-weight: 700; line-height: 1.35; text-wrap: balance; }
+.ciel-clair .po-ciel { color: #2e0f1b; text-shadow: none; }
+.po-pans { position: absolute; left: calc(48px + var(--x0, 0px)); bottom: 128px; width: calc(100% - 96px); display: grid; grid-template-columns: repeat(4, 1fr); list-style: none; }
+.po-pans:empty { display: none; }
+.po-pans.entree { animation: poVoir .4s .45s both; }
+.po-pan { display: grid; justify-items: center; align-content: end; gap: 1px; width: 100%; height: 48px; padding: 0 0 4px; border: 0; background: none; color: #fff; font-size: 12px; font-weight: 700; line-height: 1.2; text-shadow: 0 1px 2px #131b45, 0 0 4px #131b45; }
+.po-pan:disabled { opacity: 1; }
+.po-pan svg { width: 15px; height: 15px; }
+#porte-kakin { position: absolute; left: calc(18px + var(--x0, 0px)); bottom: 20px; width: 128px; height: 112px; border: 0; background: none; padding: 0; }
+#porte-kakin:active { transform: none; }
+#porte-bulle { position: absolute; left: calc(148px + var(--x0, 0px)); bottom: 74px; transform: translateY(50%); max-width: min(222px, calc(100% - 160px)); width: max-content; padding: 10px 14px; border-radius: 16px; background: #fff; color: #2e0f1b; font-size: 15px; font-weight: 800; line-height: 1.25; white-space: pre-line; overflow-wrap: anywhere; }
+#porte-bulle::before { content: ""; position: absolute; left: -9px; top: 50%; margin-top: -8px; border: 8px solid transparent; border-left: 0; border-right: 10px solid #fff; }
+#porte-retour { position: absolute; left: 14px; top: calc(14px + env(safe-area-inset-top, 0px)); width: 44px; height: 44px; display: none; place-items: center; padding: 0; border: 0; border-radius: 50%; background: var(--sur-or); color: #fff; }
+#porte-scene[data-ecran="connexion"] #porte-retour { display: grid; }
+/* le panneau sous le comptoir */
+.po-panneau { flex: 1; min-height: 0; width: 100%; display: flex; flex-direction: column; background: var(--bg); color: var(--text); }
+.po-corps { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; -webkit-overflow-scrolling: touch; scrollbar-width: none; padding: 18px calc(20px + env(safe-area-inset-right, 0px)) calc(22px + env(safe-area-inset-bottom, 0px)) calc(20px + env(safe-area-inset-left, 0px)); }
+.po-corps::-webkit-scrollbar, .po-icones::-webkit-scrollbar { display: none; }
+.po-avec-barre .po-corps { padding-bottom: 22px; }
+.po-corps.entree > * { animation: poMonte .45s var(--ease); }
+@keyframes poMonte { from { opacity: 0; translate: 0 12px; } }
+@keyframes poVoir { from { opacity: 0; } }
+.po-col { width: 100%; max-width: 420px; margin-inline: auto; display: flex; flex-direction: column; gap: 16px; }
+.po-titre small { display: block; font-size: 13px; font-weight: 700; color: var(--text3); }
+.po-titre h1 { font-size: 25px; font-weight: 800; line-height: 1.2; letter-spacing: -.01em; }
+.po-aide { font-size: 13px; line-height: 1.45; color: var(--text2); }
+.po-deux { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px; align-items: start; }
+.po-deux[hidden], .po-trois[hidden], .po-carte ol[hidden] { display: none; }
+.po-champ { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.po-champ > label, #profile-screen legend { padding: 0; font-size: 13px; font-weight: 700; color: var(--text2); }
+#profile-screen legend { margin-bottom: 8px; }
+.po-boite { position: relative; display: flex; align-items: center; height: 50px; border: 1px solid var(--bord-champ); border-radius: 16px; background: var(--bg2); transition: border-color .18s, box-shadow .18s; }
+.po-boite:focus-within { border-color: var(--or); box-shadow: 0 0 0 3px color-mix(in srgb, var(--or) 24%, transparent); }
+.po-boite.faux { border-color: var(--red); }
+#profile-screen .po-boite input { flex: 1; width: 100%; min-width: 0; height: 100%; min-height: 0; padding: 0 15px; border: 0 !important; outline: 0; border-radius: 16px; background: none; box-shadow: none !important; font-size: 16px; font-weight: 500; }
+.po-boite input::placeholder { color: var(--text3); opacity: 1; }
+.po-boite > span { padding-right: 15px; font-size: 14px; font-weight: 700; color: var(--text3); }
+.po-boite .mdp-zone { flex: 1; height: 100%; }
+#profile-screen .po-boite .mdp-zone input { padding-right: 48px; }
+.po-boite .mdp-oeil { width: 48px; color: var(--text2); border-radius: 16px; }
+.po-faute { font-size: 13px; font-weight: 700; line-height: 1.4; color: var(--red); }
+.po-note { padding: 11px 14px; border-radius: 16px; background: var(--bg2); font-size: 14px; line-height: 1.45; color: var(--text2); overflow-wrap: anywhere; }
+.po-note.rate { background: color-mix(in srgb, var(--red) 13%, var(--bg)); color: var(--red); font-weight: 700; }
+.po-note b { color: var(--text); font-weight: 700; }
+.po-or, .po-vide { display: grid; place-items: center; width: 100%; min-height: 54px; padding: 0 18px; border-radius: 18px; font-size: 16px; font-weight: 800; text-align: center; }
+.po-or { border: 0; background: var(--or); color: var(--sur-or); }
+.po-vide { border: 1.5px solid var(--bord-champ); background: none; }
+.po-or:disabled { opacity: .7; }
+.po-lien { align-self: center; min-height: 44px; padding: 0 12px; border: 0; background: none; color: var(--accent2); font-size: 14px; font-weight: 700; }
+.po-lien.g { align-self: flex-start; min-height: 36px; padding: 0; }
+.po-barre { flex: none; padding: 12px calc(20px + env(safe-area-inset-right, 0px)) calc(14px + max(env(safe-area-inset-bottom, 0px), 10px)) calc(20px + env(safe-area-inset-left, 0px)); background: var(--bg); border-top: 1px solid var(--border); }
+.po-barre > div { width: 100%; max-width: 420px; margin-inline: auto; display: flex; gap: 10px; }
+.po-barre .po-vide { flex: none; width: auto; min-width: 54px; }
+.po-barre .po-vide.rond { padding: 0; }
+#profile-screen.clavier .po-corps { padding-top: 12px; }
+.clavier .po-barre { padding-top: 7px; padding-bottom: 7px; }
+.clavier .po-barre .po-or, .clavier .po-barre .po-vide { min-height: 46px; }
+/* les choix */
+.po-choix { display: flex; flex-wrap: wrap; gap: 8px 7px; }
+.po-puce { min-height: 40px; padding: 0 12px; border: 1px solid var(--bord-champ); border-radius: 20px; background: none; color: var(--text2); font-size: 14px; font-weight: 700; }
+.po-puce[aria-pressed="true"] { border-color: var(--or); background: var(--or); color: var(--sur-or); }
+.po-seg { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 4px; padding: 4px; border-radius: 18px; background: var(--bg2); border: 1px solid var(--bord-champ); }
+.po-seg button { min-height: 42px; padding: 4px; border: 0; border-radius: 14px; background: none; color: var(--text2); font-size: 14px; font-weight: 700; line-height: 1.2; text-align: center; }
+.po-seg button[aria-pressed="true"] { background: var(--or); color: var(--sur-or); }
+.po-seg b { display: block; font-size: 15px; font-weight: 800; }
+.po-liste { display: flex; flex-direction: column; border: 1px solid var(--bord-champ); border-radius: 18px; overflow: hidden; background: var(--bg2); }
+.po-liste button { display: flex; align-items: center; gap: 12px; min-height: 48px; padding: 6px 15px; border: 0; background: none; text-align: left; line-height: 1.25; }
+.po-liste button + button { border-top: 1px solid var(--border); }
+#profile-screen .po-liste button:focus-visible { outline-offset: -3px; }
+.po-liste b { display: block; font-size: 15px; font-weight: 700; }
+.po-liste small { display: block; font-size: 13px; color: var(--text2); }
+.po-liste i { flex: none; width: 20px; height: 20px; border: 2px solid var(--bord-champ); border-radius: 50%; }
+.po-liste button[aria-pressed="true"] { background: color-mix(in srgb, var(--or) 15%, var(--bg2)); }
+.po-liste button[aria-pressed="true"] i { border: 6px solid var(--or); background: var(--sur-or); }
+.po-icones { display: flex; gap: 8px; margin: 0 -20px; padding: 3px 20px; overflow-x: auto; scrollbar-width: none; }
+.po-icones button { flex: none; width: 48px; height: 48px; padding: 0; border: 1px solid var(--bord-champ); border-radius: 16px; background: var(--bg2); font-size: 24px; line-height: 1; text-align: center; }
+.po-icones button[aria-pressed="true"] { border: 3px solid var(--or); background: var(--bg3); }
+/* la cible */
+.po-cible b { display: block; font-size: 64px; font-weight: 800; line-height: 1; letter-spacing: -.03em; font-variant-numeric: tabular-nums; }
+.po-cible small { font-size: 15px; font-weight: 700; color: var(--text2); }
+.po-trois { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.po-tuile { padding: 11px 13px 13px; border-radius: 18px; background: var(--bg2); }
+.po-tuile small { display: block; font-size: 13px; font-weight: 700; color: var(--text2); }
+.po-tuile b { font-size: 21px; font-weight: 800; font-variant-numeric: tabular-nums; }
+.po-tuile i { display: block; height: 6px; margin-top: 7px; border-radius: 3px; }
+.po-carte { display: flex; flex-direction: column; gap: 10px; padding: 14px 15px 15px; border-radius: 20px; background: var(--bg2); }
+.po-carte h2 { display: flex; align-items: baseline; gap: 8px; font-size: 17px; font-weight: 800; line-height: 1.25; }
+.po-carte h2 small { font-size: 13px; font-weight: 700; color: var(--text3); }
+.po-carte .po-boite { background: var(--bg); }
+.po-carte ol { padding-left: 20px; font-size: 14px; color: var(--text2); display: grid; gap: 5px; }
+.po-carte a { color: var(--blue); }
+@media (min-width: 481px) { .po-pans { width: 336px; } }
+@media (min-width: 600px) { .po-icones { margin: 0; padding: 3px; } }
+@media (max-width: 350px) { .po-pan { font-size: 11px; } .po-ciel h1 { font-size: 46px; } .po-ciel p { font-size: 15px; } #porte-bulle { font-size: 14px; } }
+@media (max-height: 600px) { .po-ciel { top: 14px; } .po-ciel h1 { font-size: 32px; } .po-ciel p { margin-top: 6px; font-size: 14px; } }
+@media (max-height: 470px) { .po-ciel { left: 20px; max-width: max(0px, calc(var(--x0, 0px) - 28px)); overflow: hidden; } }   /* telephone couche (site, pas l'appli installee) : a cote de l'etal, jamais sur Kakin */
+@media (max-height: 470px) and (max-width: 800px) { .po-ciel { display: none; } }
+@media (prefers-reduced-motion: reduce) { #porte-scene, .po-ciel, .po-boite { transition: none; } .po-corps.entree > *, .po-pans.entree { animation: none; } }
+/* Ecran de connexion ouvert : ni l'appli derriere, ni une de ses fenetres devant (session expiree pendant une saisie) */
+body.auth-ouvert #root, body.auth-ouvert > div[id$="-overlay"], body.auth-ouvert > #tuto, body.auth-ouvert > #bnav, body.auth-ouvert > #fab-ajout, body.auth-ouvert > #menu-ajout { display: none !important; }
 /* page Jour */
 .k-bulle { position: relative; display: block; width: 100%; margin: 19px 0 0; padding: 12px 15px 13px; border: 0; border-radius: 21px; background: var(--bg2); color: var(--text); text-align: left; line-height: 1.4; font-size: 13.5px; font-weight: 500; }
 .k-bulle::before { content: ""; position: absolute; left: calc(58px + var(--x0, 0px)); top: -11px; border: 12px solid transparent; border-top: 0; border-bottom-color: var(--bg2); }
@@ -646,7 +755,7 @@ div[id$="-overlay"] button:not([class*="k-"]):not(.inv-onglet):not(.mdp-oeil) { 
     <a id="set-guide" href="guide.pdf" target="_blank" rel="noopener" style="display:block;box-sizing:border-box;width:100%;margin-top:10px;padding:10px;background:transparent;border:0.5px solid var(--border);border-radius:8px;color:var(--text2);font-size:13px;text-align:center;text-decoration:none;">Guide d'utilisation (PDF)</a>
     <button onclick="closeSettings();deconnexion()" style="width:100%;margin-top:10px;padding:10px;background:transparent;border:0.5px solid color-mix(in srgb,var(--red) 40%,transparent);border-radius:8px;color:var(--red);font-size:13px;cursor:pointer;">Se déconnecter</button>
     <button onclick="closeSettings();demanderSuppressionCompte()" style="display:block;margin:14px auto 0;background:none;border:0;padding:6px 10px;color:var(--red);font-size:12px;cursor:pointer;font-family:inherit;text-decoration:underline;">Supprimer mon compte</button>
-    <div style="font-size:11px;color:var(--text3);text-align:center;margin-top:12px;">Dorayaki · build 2026-12-31 01h20 · <button onclick="montrerNouveautes()" style="background:none;border:0;padding:0;color:var(--blue);font-size:11px;cursor:pointer;font-family:inherit;text-decoration:underline;">Quoi de neuf ?</button></div>
+    <div style="font-size:11px;color:var(--text3);text-align:center;margin-top:12px;">Dorayaki · build 2027-01-01 13h48 · <button onclick="montrerNouveautes()" style="background:none;border:0;padding:0;color:var(--blue);font-size:11px;cursor:pointer;font-family:inherit;text-decoration:underline;">Quoi de neuf ?</button></div>
   </div>
 </div>
 
@@ -892,7 +1001,7 @@ div[id$="-overlay"] button:not([class*="k-"]):not(.inv-onglet):not(.mdp-oeil) { 
     <div id="em-actions" class="k-actions"></div>
   </div>
 </div>
-<div id="profile-screen" style="position:fixed;inset:0;background:var(--bg);z-index:300;display:none;align-items:center;justify-content:center;padding:20px;"></div>
+<div id="profile-screen" style="position:fixed;inset:0;background:var(--bg);z-index:300;display:none;"></div>
 <div id="macroinfo-overlay" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.62);z-index:400;align-items:flex-end;justify-content:center;" onclick="if(_clicSurFond(event,this))fermerInfoMacro()">
   <div style="background:var(--bg2);border:0.5px solid color-mix(in srgb,var(--text) 10%,transparent);border-top-left-radius:14px;border-top-right-radius:14px;padding:18px 18px calc(24px + env(safe-area-inset-bottom, 0px));width:100%;max-width:480px;max-height:82vh;overflow-y:auto;">
     <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;">
@@ -924,14 +1033,18 @@ div[id$="-overlay"] button:not([class*="k-"]):not(.inv-onglet):not(.mdp-oeil) { 
     <button onclick="lookupBarcode(document.getElementById('scan-code').value)" style="padding:11px 17px;background:var(--or);border:none;border-radius:9px;color:var(--sur-or);font-size:14px;font-weight:700;cursor:pointer;">OK</button>
   </div>
 </div>
-<script src="catalogue.js?v=2026-12-31-0120"></script>
+<script src="catalogue.js?v=2027-01-01-1348"></script>
 <script>
 // Nouveautes : a chaque build, une entree en tete (BUILD_ID = sw.js CACHE sans
 // « macros- »). Montrees une fois par appareil, a la premiere ouverture qui suit.
-const BUILD_ID='2026-12-31-0120';
+const BUILD_ID='2027-01-01-1348';
 const NOUVEAUTES=[
+  {b:'2027-01-01-1348',points:[
+    'Nouvel écran de connexion et d’inscription : Kakin t’accueille derrière son étal, au fil des heures et des saisons. Il se cache les yeux quand tu écris ton mot de passe.',
+    'Erreurs plus claires : chaque champ à corriger dit ce qui ne va pas, et rien n’est perdu si l’adresse est déjà prise ou si le réseau coupe.'
+  ]},
   {b:'2026-12-31-0120',points:[
-    'Ce soir, l’étal fête le Nouvel An : à partir de 18 h, Kakin attend minuit avec toi, compte à rebours compris. Touche-le pour savoir combien de temps il reste.',
+    'L’étal fête le Nouvel An : le 31 décembre dès 18 h, Kakin attend minuit avec toi, compte à rebours compris.',
     '« Au menu » : chaque repas affiche maintenant ses protéines sur celles visées, en vert quand tu y es.'
   ]},
   {b:'2026-12-31-0107',points:[]},
@@ -1459,7 +1572,7 @@ function selectProfile(n){
   S.editMode=false;S.mealTab='breakfast';S.mainTab='accueil';
   _lastMainTab='';_lastMealTab='';_lastDay='';   // pas d'animation de transition a l'arrivee
   render();
-  document.getElementById('profile-screen').style.display='none';
+  document.getElementById('profile-screen').style.display='none';Etal.etat.porte=null;
   try{document.body.classList.remove('auth-ouvert');}catch(e){}
   _ouvrirChargement();   /* couvre l'appli tant que l'état n'est pas chargé (avant : compte vide affiché) */
   loadState().then(()=>{_fermerChargement();render();_verifierNouveautes();_tutoSiNouveau();_synchroCles();setTimeout(_nettoyageDonnees,4000);});
@@ -2854,7 +2967,7 @@ function _sessionExpiree(ses){
   try{_majBadgesSync();}catch(e){}
   try{_auth.login=(ses&&ses.login)||'';afficherEcranConnexion('connexion');
     _auth.err='Ta session a expiré (mot de passe ou identifiant changé sur un autre appareil). Reconnecte-toi : ce que tu as saisi ici est conservé.';
-    renderAuth();}catch(e){}
+    _auth.dit={h:'coucou',t:'Te revoilà !\nTon mot de passe ?'};renderAuth();}catch(e){}
 }
 async function fbUrl(path){const t=await fbAuthToken();return FB+'/'+path+'.json'+(t?('?auth='+t):'');}
 let _burnData={};
@@ -4633,7 +4746,7 @@ function _pxTexte(L,x,y,txt,c){
    (demande de Liam). Activité : bandeau de sport et une des quatre scènes tirée au hasard. */
 var KAKIN_L=64,KAKIN_H=64;
 var KAKIN_CHAPEAU='';   /* couvre-chef du moment (_majChapeauKakin) : 'fete', 'noel', 'paille', 'fleur', sinon la toque */
-var HUMEURS_KAKIN=['saut','pouce','funambule','oups','assis_repu','assis_bas','biceps','victoire','nuit','loupe','fourchette','gargouille','marche','sport'];
+var HUMEURS_KAKIN=['saut','pouce','funambule','oups','assis_repu','assis_bas','biceps','victoire','nuit','loupe','fourchette','gargouille','marche','sport','coucou','cache','ardoise'];
 var SPORTS_KAKIN=['haltere','course','squat','corde'];
 function _pxVague(L,x,y){var c=_alpha('#f6ede3',0.8);_pxM(L,x,y,c);_pxM(L,x+1,y-1,c);_pxM(L,x+2,y,c);_pxM(L,x+3,y-1,c);}
 function _pxZ(L,x,y,n,c){x=Math.round(x);y=Math.round(y);_pxRect(L,x,y,n,1,c);_pxRect(L,x,y+n-1,n,1,c);for(var k=1;k<n-1;k++)_pxM(L,x+n-1-k,y+k,c);}
@@ -4698,6 +4811,19 @@ function _kakinScene(ctx,h,t,v){
     }
     ombre(X0,Math.max(6,13+Math.round(dys*0.8)));
     if(T>2.3)[[6,12,0],[57,14,0.33],[52,32,0.66],[8,30,0.5]].forEach(function(e){var p=(t*1.1+e[2])%1;if(p<0.65)_pxEtoile(E,e[0],e[1],p<0.3?1:2);});
+  }else if(h==='coucou'){    /* écran de connexion : il fait signe de la main */
+    var wv=Math.round(Math.sin(t*PI2*1.7)*3);
+    o.md=[cx+22+wv,cy-13+Math.abs(wv>>1)];o.coudeD='bas';o.yeux=(t%3.2)>2.1?'rieurs':'';o.bouche='grand';ombre(cx);
+  }else if(h==='cache'){     /* mot de passe : mains sur les yeux ; variante « oeil » : il en laisse un ouvert */
+    o.mg=[cx-7,cy-6];o.coudeG='dehors';o.coudeD='dehors';o.bouche=v==='oeil'?'grand':'sourire';
+    o.md=v==='oeil'?[cx+10,cy+1]:[cx+7,cy-6];if(v==='oeil')o.regard=[1,0];ombre(cx);
+  }else if(h==='ardoise'){   /* il ouvre ton ardoise : la craie écrit ligne après ligne */
+    var ec=Math.min(1,(t%5)/3.2),ax0=cx-5,ay0=cy+3,lgs=[12,9,11],pos=ec*3,li=Math.min(2,Math.floor(pos)),av=pos-li,bx=ax0+4+Math.round(lgs[li]*av),by=ay0+3+li*3;
+    o.mg=[ax0-1,ay0+8];o.md=[bx+4,by-2];o.regard=[1,2];o.bouche=ec<1?'langue':'grand';   /* la main tient une craie longue : elle reste a portee de bras */
+    o.objets=function(L2){_pxRect(L2,ax0,ay0,19,14,PXC.bois[4]);_pxRect(L2,ax0,ay0,19,1,PXC.bois[5]);_pxRect(L2,ax0+1,ay0+1,17,12,'#26352f');
+      for(var q=0;q<=li;q++){var lg=lgs[q]*(q<li||ec>=1?1:av);for(var r=0;r<lg;r++)if((r*7+q*3)%5)_pxM(L2,ax0+4+r,ay0+3+q*3+((r+q)%3===0?1:0),'#eef3ea');}
+      for(q=0;q<3;q++)_pxM(L2,bx+1+q,by-(q>>1),'#ffffff');};
+    ombre(cx);
   }else if(h==='pouce'){     /* dans la cible : pouce levé, clin d'œil */
     o.md=[cx+21,cy-7];o.coudeD='bas';o.pouce=true;o.yeux=(t%2.4)>1.5?'clin':'';o.bouche=o.yeux?'grand':'sourire';ombre(cx);
   }else if(h==='funambule'){ /* tout juste : en équilibre sur une corde, puis « ouf » */
@@ -4908,6 +5034,9 @@ var ETAL_OBJETS={fete:['.....Gg....','....oOO....','....oOO....','...wwwwww..','
  automne:['.....g.....','....gg.....','..oOoOoOo..','.oOoOOoOoO.','.oOoOOoOoO.','.oOoOOoOoO.','.oOoOOoOoO.','..oOoOoOo..']};
 var ETAL_OC={y:'#ffd86b',g:'#2f7a3f',G:'#4fa35a',r:'#d8342c',R:'#b8262c',Y:'#ffe08a',b:'#6b4423',w:'#ffffff',k:'#2b0f1a',o:'#d9661f',O:'#f28c3a',p:'#f491b2',P:'#ffdbe6',c:'#6fa7c9',C:'#a9d4ea'};
 /* dessins des quatre pans : soleil levant, bol, lune, pomme */
+/* « do ra ya ki » en hiragana, un signe par pan sur l'ecran de connexion : 16 lignes de 16 points, 4 chiffres hexadecimaux par ligne
+   (formes reprises de la police DotGothic16, licence libre OFL) */
+var ETAL_KANA=['0000040c04340418040004f807801c00300060004000400030001ff800000000','000000000040000000001800100031e036103808000c000c00180fe000000000','0000008010c0104018e00f0c3c0678020c02040e04f804000600020002000000','00000200030003e001c000dc3ff0006000300ff8181c100010001ff800000000'];
 var ETAL_SYMB=[['...#...','.#...#.','..###..','.#####.','#######'],['.#.#...','..#.#..','#######','.#####.','..###..'],['..###..','.##....','##.....','.##..#.','..###..'],['....#..','..##.#.','.#####.','.#####.','..###..']];
 /* tissu : indigo en cours, vert quand le repas est bon (_etatMoment), cuivre au-dessus de sa part */
 var ETAL_TISSU={'':['#1f2f74','#2c3f8c','#172358'],bon:['#256b38','#358549','#184d27'],haut:['#9a4a22','#b25d30','#7a3716']};
@@ -4968,7 +5097,7 @@ function _majChapeauKakin(){try{var m=_decorMaintenant();KAKIN_CHAPEAU=m.fete?'f
 const ETAL_MAX=216;
 function _largeurEtal(W){return W<=ETAL_MAX+24?{l:W,x:0}:{l:ETAL_MAX,x:Math.floor((W-ETAL_MAX)/2)};}
 var Etal=(function(){
-  var E={lv:[0,0,0,0],vise:[0,0,0,0],et:['','','',''],ouv:[1,1,1,1],t1:0,vent:0,humeur:'fourchette',v:null,t0:0,plats:[],pt:[],rev:0,revT:0,niv:0,dernClic:0,F:null,toc:-9,minuit:0,compte:0,joie:-1,raf:0,m:null,cle:''};
+  var E={lv:[0,0,0,0],vise:[0,0,0,0],et:['','','',''],ouv:[1,1,1,1],t1:0,vent:0,humeur:'fourchette',v:null,t0:0,plats:[],pt:[],rev:0,revT:0,niv:0,dernClic:0,F:null,toc:-9,minuit:0,compte:0,joie:-1,raf:0,m:null,cle:'',porte:null};   /* porte : ecran de connexion ({kana,...}), sinon null = onglet Jour */
   var rc=null,rx=null,toile=null,ecriteau=null;   /* le grand rideau, son tissu et son ecriteau */
   var cv=null,ctx=null,fond=null,kc=null,kx=null,W=195,H=182,y0=58,yC=164,L=195,X0=0,dern=0,verif=0;   /* L, X0 : largeur et bord gauche de l'etal (_largeurEtal) */
   var calme=false;try{calme=window.matchMedia('(prefers-reduced-motion: reduce)').matches;}catch(e){}
@@ -4976,10 +5105,10 @@ var Etal=(function(){
   function maintenant(){return performance.now()/1000;}
   function cleDecor(m){return m.ciel+'|'+m.astre+'|'+Math.round(m.u*W)+'|'+m.saison+'|'+m.noel+'|'+m.fete+'|'+W+'x'+H;}
   function mesurer(){
-    var h=document.getElementById('etal-hero');cv=document.getElementById('etal-decor');
+    var P=E.porte,h=document.getElementById(P?'porte-scene':'etal-hero');cv=document.getElementById(P?'porte-decor':'etal-decor');
     if(!h||!cv||!cv.getContext||!h.clientWidth){cv=null;return false;}
-    W=Math.ceil(h.clientWidth/2);H=Math.ceil(h.clientHeight/2);cv.width=W;cv.height=H;ctx=cv.getContext('2d');if(!ctx){cv=null;return false;}
-    y0=H-123;yC=H-11;rc=document.getElementById('etal-rideau');rx=rc&&rc.getContext?rc.getContext('2d'):null;if(rx){rc.width=W;rc.height=H-y0;}toile=null;var g=_largeurEtal(W);L=g.l;X0=g.x;document.documentElement.style.setProperty('--x0',X0*2+'px');
+    W=Math.ceil(h.clientWidth/2);H=Math.ceil((P?cv.offsetHeight:h.clientHeight)/2);cv.width=W;cv.height=H;ctx=cv.getContext('2d');if(!ctx){cv=null;return false;}
+    y0=H-123;yC=H-11;rc=P?null:document.getElementById('etal-rideau');rx=rc&&rc.getContext?rc.getContext('2d'):null;if(rx){rc.width=W;rc.height=H-y0;}toile=null;var g=_largeurEtal(W);L=g.l;X0=g.x;document.documentElement.style.setProperty('--x0',X0*2+'px');
     if(!kc){kc=document.createElement('canvas');kc.width=KAKIN_L;kc.height=KAKIN_H;kx=kc.getContext('2d');}
     var p=(L-48)/4;[].forEach.call(document.querySelectorAll('.pan'),function(b,i){b.style.left=(X0+24+i*p)*2+'px';b.style.width=(p-1)*2+'px';});
     if(!E.pt.length)for(var i=0;i<72;i++)E.pt.push([Math.random(),Math.random(),0.5+Math.random(),Math.random()*6]);
@@ -4988,7 +5117,7 @@ var Etal=(function(){
   function decorer(force){
     var m=_decorMaintenant(),k=cleDecor(m);E.minuit=m.fete==='reveillon'?Date.now()+_msAvantMinuit():0;if(!force&&k===E.cle)return;E.cle=k;E.m=m;_majChapeauKakin();
     fond=document.createElement('canvas');fond.width=W;fond.height=H;peindreFond(fond.getContext('2d'),m);
-    var h=document.getElementById('etal-hero');if(h)h.classList.toggle('ciel-clair',!!ETAL_CIELS[m.ciel].clair);
+    var h=document.getElementById(E.porte?'porte-scene':'etal-hero');if(h)h.classList.toggle('ciel-clair',!!ETAL_CIELS[m.ciel].clair);
   }
   function peindreFond(c,m){
     var S0=ETAL_CIELS[m.ciel],Z=ETAL_SAISONS[m.saison],R=function(x,y,w,h,k){c.fillStyle=k;c.fillRect(x,y,w,h);},hiver=m.saison==='hiver';
@@ -4996,9 +5125,10 @@ var Etal=(function(){
     for(y=0;y<yT;y++){var v=Math.min(n-0.001,y/yT*n),i=v|0,f=v-i;for(x=0;x<W;x++)R(x,y,1,1,S0.c[f>bayer(x,y)?i+1:i]);}
     if(m.ciel==='nuit')for(var s=0;s<40;s++)R((_bruit(s,3)*W)|0,(_bruit(s,9)*yT*0.8)|0,1,1,s%5?'#6d5c92':'#c9bfe0');
     /* l'astre suit un arc : il se leve a gauche derriere les collines et se couche a droite */
-    var ax=Math.round(8+m.u*(W-16)),ay=Math.round(yT-4-(yT-16)*Math.sin(Math.PI*m.u)),lune=m.astre==='lune',co=lune?'#fdf3d0':S0.soleil;
-    for(y=-7;y<=7;y++)for(x=-7;x<=7;x++)if(x*x+y*y<46&&ay+y<yT)R(ax+x,ay+y,1,1,co);
-    if(lune)[[-2,-2],[-1,-2],[2,1],[2,2],[1,2],[-3,2]].forEach(function(p){R(ax+p[0],ay+p[1],1,1,'#e2d3a4');});
+    var ax=Math.round(8+m.u*(W-16)),haut=E.porte?Math.max(90,Math.min(112,yT-34)):16,ay=Math.round(yT-4-(yT-haut)*Math.sin(Math.PI*m.u)),lune=m.astre==='lune',co=lune?'#fdf3d0':S0.soleil;
+    var place=!E.porte||yT>=100;   /* ecran de connexion : jamais derriere le nom et l'accroche ; ciel trop bas, pas d'astre */
+    if(place)for(y=-7;y<=7;y++)for(x=-7;x<=7;x++)if(x*x+y*y<46&&ay+y<yT)R(ax+x,ay+y,1,1,co);
+    if(lune&&place)[[-2,-2],[-1,-2],[2,1],[2,2],[1,2],[-3,2]].forEach(function(p){R(ax+p[0],ay+p[1],1,1,'#e2d3a4');});
     for(x=0;x<W;x++){
       var a=Math.round(9+3.4*Math.sin(x*0.045+1)+1.6*Math.sin(x*0.11)),b=Math.round(6+2.4*Math.sin(x*0.07+3)+1.2*Math.sin(x*0.23)+(hiver?0:1.4*Math.abs(Math.sin(x*0.42))));
       R(x,yT-a,1,a,M2[0]);if(hiver)R(x,yT-a,1,3+((x*7)&1),S0.clair?'#ffffff':'#e9dcf0');else if(S0.clair)R(x,yT-a,1,1,Z.cr);
@@ -5053,7 +5183,7 @@ var Etal=(function(){
         if(E.rev===3?E.F.fini:e>[0,2.6,3.2][E.rev]){if(E.rev===3)E.niv=0;E.t0=E.rev===3?t-7-e+FERME_BAS:t-7;E.rev=0;E.F=null;}
         else if(E.rev===3&&e>=FERME_BAS)_kakinScene(kx,'nuit',calme?6.2:7+e-FERME_BAS);   /* derriere le rideau, il s'est rendormi */
         else _kakinReveil(kx,E.rev,calme?0.8:e);}
-      if(!E.rev)_kakinScene(kx,E.humeur,calme?(E.humeur==='nuit'?6.2:1.2):Math.max(0,t-E.t0),E.v);
+      if(!E.rev)_kakinScene(kx,E.humeur,calme?({nuit:6.2,ardoise:4}[E.humeur]||1.2):Math.max(0,t-E.t0),E.v);
     }catch(er){}
     var W0=W,feux=E.F?E.F.feux:[true,true,true];
     c.save();c.translate(X0,0);W=L;   /* l'etal, dans son propre repere */
@@ -5073,7 +5203,8 @@ var Etal=(function(){
         R(X,Y,w,1,T[0]);R(X+1,Y,2,1,T[1]);R(X+w-2,Y,2,1,T[2]);R(X+(w>>1)+Math.round(Math.sin(y*0.09+i)*1.5),Y,1,1,T[2]);R(X+(w>>2),Y,1,1,T[1]);
         if(dy>=-2&&dy<2&&E.lv[i]>0)for(x=0;x<w;x++)if((dy+2)/4+0.18*Math.sin(x*0.55+t*1.2)>bayer(X+x,Y))R(X+x,Y,1,1,Q[0]);
         if(y===h-1)R(X,Y,w,1,T[2]);
-        if(y>=6&&y<16&&o>0.9){var s=ETAL_SYMB[i][(y-6)>>1],mg=(w-14)>>1;for(x=0;x<7;x++)if(s[x]==='#')R(X+mg+x*2,Y,2,1,'#ffffff');}
+        if(E.porte&&E.porte.kana){if(y>=3&&y<35&&o>0.9){var ke=w>=32?2:1,kl=ke===2?(y-3)>>1:y-11,kg=kl>=0&&kl<16?parseInt(ETAL_KANA[i].substr(kl*4,4),16):0;for(x=0;x<16;x++)if(kg>>(15-x)&1)R(X+((w-16*ke)>>1)+x*ke,Y,ke,1,'#ffffff');}}
+        else if(y>=6&&y<16&&o>0.9){var s=ETAL_SYMB[i][(y-6)>>1],mg=(w-14)>>1;for(x=0;x<7;x++)if(s[x]==='#')R(X+mg+x*2,Y,2,1,'#ffffff');}
       }
     }
     var fil=E.rev===3&&!calme?_cordon(t-E.revT):null;   /* le cordon, au ras du 2e pan */
@@ -5179,9 +5310,10 @@ var Etal=(function(){
     E.raf=requestAnimationFrame(boucle);
     if(now-dern<31||document.hidden)return;
     var dt=Math.min(0.1,(now-dern)/1000);dern=now;
-    if(E.minuit&&compter())return;
-    if(E.joie>0&&now/1000>E.joie){E.joie=-1;var cj=_coachDuJour(S.displayDate||S.today);humeur(cj.humeur||'pouce',cj.variante);}   /* la fete retombe : il reprend l'humeur du jour */
-    if(now-verif>20000){verif=now;decorer(false);if(_kakinDort()!==(E.humeur==='nuit'))humeur(_kakinDort()?'nuit':'fourchette');if(E.m&&(E.m.fete==='minuit'||E.m.fete==='an'))_souhaiterAn();}
+    if(E.porte){if(now-verif>20000){verif=now;_refreshToday();decorer(false);}}   /* personne n'est connecte : ni compte a rebours, ni sommeil, ni coach */
+    else if(E.minuit&&compter())return;
+    if(!E.porte&&E.joie>0&&now/1000>E.joie){E.joie=-1;var cj=_coachDuJour(S.displayDate||S.today);humeur(cj.humeur||'pouce',cj.variante);}   /* la fete retombe : il reprend l'humeur du jour */
+    if(!E.porte&&now-verif>20000){verif=now;decorer(false);if(_kakinDort()!==(E.humeur==='nuit'))humeur(_kakinDort()?'nuit':'fourchette');if(E.m&&(E.m.fete==='minuit'||E.m.fete==='an'))_souhaiterAn();}
     if(cv.getBoundingClientRect().bottom<0)return;
     for(var i=0;i<4;i++){E.lv[i]+=(E.vise[i]-E.lv[i])*Math.min(1,dt*2.6);if(calme)E.lv[i]=E.vise[i];}
     E.vent*=Math.pow(0.35,dt);
@@ -5189,18 +5321,30 @@ var Etal=(function(){
     dessiner(now);
   }
   function humeur(h,v){
-    if(_kakinDort())h='nuit';
-    if((maintenant()<E.joie&&h!=='saut')||(E.compte&&h!=='victoire'))return;   /* il fete la nouvelle annee : rien ne l'interrompt */
+    if(!E.porte&&_kakinDort())h='nuit';   /* a la porte, il accueille a toute heure */
+    if(!E.porte&&((maintenant()<E.joie&&h!=='saut')||(E.compte&&h!=='victoire')))return;   /* il fete la nouvelle annee : rien ne l'interrompt */
     if(h==='nuit'){if(E.humeur!=='nuit'){E.humeur='nuit';E.v=null;E.t0=maintenant();}return;}
     if(HUMEURS_KAKIN.indexOf(h)<0)h='pouce';
     E.rev=0;E.F=null;E.humeur=h;E.v=v||null;E.t0=maintenant();
   }
-  return {etat:E,humeur:humeur,
+  return {etat:E,humeur:function(h,v){if(!E.porte)humeur(h,v);},
     /* apres chaque rendu de l'onglet Jour : niveaux, couleurs et bols du jour affiche */
     monter:function(d){
+      if(E.porte)return;   /* l'ecran de connexion est devant */
       E.vise=d.niveaux;E.et=d.etats;E.plats=d.plats;
       if(!mesurer())return;
       if(calme)E.lv=d.niveaux.slice();
+      try{dessiner(performance.now());}catch(e){}
+      if(!E.raf)E.raf=requestAnimationFrame(boucle);
+    },
+    /* ecran de connexion : d={niveaux,etats,plats,kana,humeur,v} ; la scene n'est remesuree que si elle est neuve ou a change de taille */
+    porte:function(d){
+      var av=E.porte,pose=d.humeur+'|'+(d.v||'');E.porte=d;E.vise=d.niveaux;E.et=d.etats;E.plats=d.plats;
+      var c=document.getElementById('porte-decor'),neuf=!av||!cv||cv!==c||!cv.isConnected;
+      if((neuf||Math.ceil(c.offsetHeight/2)!==H||Math.ceil(c.offsetWidth/2)!==W)&&!mesurer()){E.porte=av;return;}   /* scene absente : l'etal reste ou il etait */
+      if(neuf||calme)E.lv=d.niveaux.slice();
+      if(neuf)E.ouv=[1,1,1,1];else if(!!av.kana!==!!d.kana&&!calme){E.t1=performance.now();E.ouv=[0,0,0,0];}   /* un autre rideau se deroule */
+      if(neuf||E.pose!==pose){E.pose=pose;humeur(d.humeur,d.v);E.vent=0.6;}
       try{dessiner(performance.now());}catch(e){}
       if(!E.raf)E.raf=requestAnimationFrame(boucle);
     },
@@ -9067,7 +9211,7 @@ function _kcalParMoment(dd){
 var _etalKcal=null,_etalHumeurCle='',_etalOuvert=false,_kakinTid=null,_criTid=null,_bulleNeuve=false;
 /* apres chaque rendu de Jour : niveaux du rideau, humeur, chiffre qui defile */
 function _monterEtal(){
-  var hero=document.getElementById('etal-hero');if(!hero||S.mainTab!=='accueil')return;
+  var hero=document.getElementById('etal-hero');if(!hero||S.mainTab!=='accueil'||Etal.etat.porte)return;   /* ecran de connexion devant : un rendu de l'appli derriere ne change pas la scene */
   var dd=S.displayDate||S.today,pm=_kcalParMoment(dd);
   Etal.monter({
     niveaux:MOMENTS.map(function(mo){var x=pm[mo.id];return x.partK>0?x.k/x.partK:0;}),
@@ -9278,7 +9422,7 @@ function _copierVers(day,idx,cible){
 (function(){
   var g=null,x=0,s=0,m=false,bloque=0;
   try{
-    document.addEventListener('pointerdown',function(e){if(e.pointerType!=='mouse'||!e.target.closest)return;g=e.target.closest('.k-glisse,.k-rang,.k-puces');if(g){x=e.clientX;s=g.scrollLeft;m=false;}});
+    document.addEventListener('pointerdown',function(e){if(e.pointerType!=='mouse'||!e.target.closest)return;g=e.target.closest('.k-glisse,.k-rang,.k-puces,.po-icones');if(g){x=e.clientX;s=g.scrollLeft;m=false;}});
     document.addEventListener('pointermove',function(e){if(!g)return;var d=e.clientX-x;if(!m&&Math.abs(d)>6){m=true;g.classList.add('drag');}if(m)g.scrollLeft=s-d;});
     document.addEventListener('pointerup',function(){if(g&&m){bloque=Date.now()+80;var k=g;if(k.classList.contains('k-glisse'))k.scrollTo({left:k.scrollLeft>50?148:0,behavior:'smooth'});setTimeout(function(){k.classList.remove('drag');},260);}g=null;});
     document.addEventListener('click',function(e){if(Date.now()<bloque){e.preventDefault();e.stopPropagation();}},true);
@@ -11547,6 +11691,7 @@ function loginValide(s){return estEmail(s)||/^[a-z0-9][a-z0-9._-]{2,29}$/.test(_
 // 11/10/2026) n'est plus essaye : plus aucun compte ne l'utilisait (verifie le 18/10/2026).
 const DOMAINE_TECH='dorayaki.invalid';
 function _emailDe(login){var l=_loginNorm(login);return estEmail(l)?l:(l+'@'+DOMAINE_TECH);}
+var _ERR_RESEAU=/Failed to fetch|Load failed|NetworkError|network|DELAI_DEPASSE|abort/i;   /* « Load failed » : Safari, donc l'iPhone */
 function _msgErreurAuth(code){
   code=String(code||'');
   if(/EMAIL_EXISTS/.test(code))return 'Cet identifiant est déjà pris.';
@@ -11558,7 +11703,8 @@ function _msgErreurAuth(code){
   if(/IDENTIFIANT_INVALIDE/.test(code))return 'Identifiant invalide : 3 à 30 caractères (lettres, chiffres, point, tiret), ou une adresse e-mail.';
   if(/RESET_SANS_EMAIL/.test(code))return 'La récupération n\'est possible qu\'avec une adresse e-mail. Avec un identifiant simple, le mot de passe ne peut pas être réinitialisé.';
   if(/CREDENTIAL_TOO_OLD|TOKEN_EXPIRED/.test(code))return 'Pour cette modification, déconnecte-toi puis reconnecte-toi, et réessaie.';
-  if(/Failed to fetch|NetworkError|network/i.test(code))return 'Pas de connexion réseau.';
+  if(/DELAI_DEPASSE/.test(code))return 'Le serveur ne répond pas. Vérifie ta connexion et réessaie.';
+  if(_ERR_RESEAU.test(code))return 'Pas de connexion réseau.';
   return 'Erreur : '+code;
 }
 function sessionActive(){
@@ -11570,15 +11716,20 @@ function _poserSession(d,login){
   _fbTok=d.idToken;_fbTokExp=Date.now()+(parseInt(d.expiresIn,10)||3600)*1000;
   return s;
 }
-async function _appelAuth(point,corps){
-  var r=await fetch('https://identitytoolkit.googleapis.com/v1/accounts:'+point+'?key='+_FBK.key,
-    {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(corps)});
-  var d={};try{d=await r.json();}catch(e){}
+/* delai : au-dela, erreur claire au lieu de « Connexion… » sans fin. Jamais pour une creation : le compte peut exister sans qu'on le sache. */
+async function _appelAuth(point,corps,delai){
+  var ctrl=delai&&typeof AbortController==='function'?new AbortController():null,tid=ctrl?setTimeout(function(){ctrl.abort();},delai):0,r,d={};
+  try{
+    r=await fetch('https://identitytoolkit.googleapis.com/v1/accounts:'+point+'?key='+_FBK.key,
+      Object.assign({method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(corps)},ctrl?{signal:ctrl.signal}:{}));
+    try{d=await r.json();}catch(e){if(ctrl&&ctrl.signal.aborted)throw e;}
+  }catch(e){throw ctrl&&ctrl.signal.aborted?new Error('DELAI_DEPASSE'):e;}
+  finally{if(tid)clearTimeout(tid);}
   if(!r.ok)throw new Error((d&&d.error&&d.error.message)||('HTTP '+r.status));
   return d;
 }
 async function connexion(login,mdp){
-  var d=await _appelAuth('signInWithPassword',{email:_emailDe(login),password:String(mdp||''),returnSecureToken:true});
+  var d=await _appelAuth('signInWithPassword',{email:_emailDe(login),password:String(mdp||''),returnSecureToken:true},DELAI_DEMARRAGE);
   return _poserSession(d,login);
 }
 async function creerCompte(login,mdp){
@@ -11596,7 +11747,7 @@ async function changerIdentifiant(nouveau){
 }
 async function motDePasseOublie(login){
   if(!estEmail(login))throw new Error('RESET_SANS_EMAIL');
-  await _appelAuth('sendOobCode',{requestType:'PASSWORD_RESET',email:_emailDe(login)});
+  await _appelAuth('sendOobCode',{requestType:'PASSWORD_RESET',email:_emailDe(login)},DELAI_DEMARRAGE);
 }
 async function changerMotDePasse(nouveau){
   var s=sessionActive();if(!s)throw new Error('Non connecté');
@@ -11742,24 +11893,35 @@ function calculerCibles(p){
 // Explication des cibles en clair (06/10/2026) : depense estimee, ecart, rythme
 // et date estimee du poids vise. Remise a jour quand on modifie les calories.
 var _pCibles=null;
+function _virg1(x){return String(Math.round(x*10)/10).replace('.',',');}
+/* depense estimee (d), ecart avec la cible, kilos par semaine et mois du poids vise ; null s'il manque une information */
+function _rythmeCible(p,kcal){
+  var d=_depenseEstimee(p);kcal=+kcal;if(!d||!(kcal>0))return null;
+  d=Math.round(d/10)*10;
+  var R={d:d,ecart:d-kcal,o:p.objectif||'perte',kg:Math.abs(d-kcal)*7/7700,quand:''},w=+p.poids,pv=+p.poidsVise;
+  if(R.o==='perte'&&R.ecart>=50&&pv>0&&pv<w&&R.kg>0.05)
+    R.quand=new Date(shiftDate((S&&S.today)||getToday(),Math.round((w-pv)/R.kg*7))+'T00:00:00').toLocaleDateString('fr-FR',{month:'long',year:'numeric'});
+  return R;
+}
+/* la meme chose en deux phrases courtes, sous le grand chiffre de l'inscription */
+function _phraseCible(p,kcal){
+  var R=_rythmeCible(p,kcal);if(!R)return 'Un repère calculé avec tes réponses, à ajuster si besoin.';
+  if(Math.abs(R.ecart)<50)return 'C’est à peu près ce que ton corps dépense. <strong>Ton poids devrait rester stable.</strong>';
+  var moins=R.ecart>0,t='Ton corps en dépense environ '+_nb(R.d)+' : tu manges '+_nb(Math.abs(R.ecart))+' kcal de '+(moins?'moins':'plus')+'. <strong>';
+  if(R.o==='maintien'||(R.o==='perte')!==moins)return t+'Ton poids devrait '+(moins?'baisser':'monter')+' doucement.</strong>';
+  return t+'Environ '+_virg1(R.kg)+' kg '+(moins?'perdus':'pris')+' par semaine'+(R.quand?', et '+_virg1(+p.poidsVise)+' kg vers '+R.quand:'')+'.</strong>';
+}
 function _texteCibles(p,kcal){
   var fin=' C’est un repère de départ, pas un avis médical : le Bilan l’affinera avec tes pesées.';
-  var d=_depenseEstimee(p);kcal=+kcal;
-  if(!d||!(kcal>0))return 'Repère calculé avec tes infos, à ajuster si besoin.'+fin;
-  d=Math.round(d/10)*10;
-  var ecart=d-kcal,o=(p&&p.objectif)||'perte',v=function(x){return String(Math.round(x*10)/10).replace('.',',');};
+  var R=_rythmeCible(p,kcal);kcal=+kcal;
+  if(!R)return 'Repère calculé avec tes infos, à ajuster si besoin.'+fin;
+  var d=R.d,ecart=R.ecart,o=R.o,v=_virg1;
   var t='Ton corps dépense environ <strong style="color:var(--text);">'+d+' kcal</strong> par jour (selon ton âge, ta taille, ton poids et ton activité).';
   if(o==='perte'&&ecart>=50){
-    var kg=ecart*7/7700;
-    t+=' En mangeant '+kcal+' kcal, tu manges <strong style="color:var(--text);">'+ecart+' kcal de moins</strong> que tu ne dépenses : environ <strong style="color:var(--green);">'+v(kg)+' kg perdus par semaine</strong>.';
-    var w=+p.poids,pv=+p.poidsVise;
-    if(pv>0&&pv<w&&kg>0.05){
-      var dt=shiftDate((S&&S.today)||getToday(),Math.round((w-pv)/kg*7));
-      var lib=new Date(dt+'T00:00:00').toLocaleDateString('fr-FR',{month:'long',year:'numeric'});
-      t+=' À ce rythme, '+v(pv)+' kg vers <strong style="color:var(--text);">'+lib+'</strong>.';
-    }
+    t+=' En mangeant '+kcal+' kcal, tu manges <strong style="color:var(--text);">'+ecart+' kcal de moins</strong> que tu ne dépenses : environ <strong style="color:var(--green);">'+v(R.kg)+' kg perdus par semaine</strong>.';
+    if(R.quand)t+=' À ce rythme, '+v(+p.poidsVise)+' kg vers <strong style="color:var(--text);">'+R.quand+'</strong>.';
   }else if(o==='prise'&&ecart<=-50){
-    t+=' En mangeant '+kcal+' kcal, tu manges <strong style="color:var(--text);">'+(-ecart)+' kcal de plus</strong> que tu ne dépenses : environ <strong style="color:var(--green);">'+v(-ecart*7/7700)+' kg pris par semaine</strong>.';
+    t+=' En mangeant '+kcal+' kcal, tu manges <strong style="color:var(--text);">'+(-ecart)+' kcal de plus</strong> que tu ne dépenses : environ <strong style="color:var(--green);">'+v(R.kg)+' kg pris par semaine</strong>.';
   }else if(ecart>=50){
     t+=' En mangeant '+kcal+' kcal, tu manges '+ecart+' kcal de moins que tu ne dépenses : ton poids devrait baisser doucement.';
   }else if(ecart<=-50){
@@ -11840,8 +12002,8 @@ function demarrerApp(){
 }
 
 // ═══ INTERFACE DES COMPTES ════════════════════════════════════════════════
-var _auth={mode:'accueil',err:'',occupe:false};
-var _ins={etape:0,login:'',mdp:'',p:{},groq:''};
+var _auth={mode:'accueil',err:'',faute:null,note:'',dit:null,saut:false,occupe:false,login:'',mdp:''};
+var _ins={etape:0,login:'',mdp:'',p:{},groq:'',gemini:''};
 var _pfChoix={allergies:[],equipement:[]},_pfEmoji='\ud83c\udfcb\ufe0f';
 var _LISTES={allergies:ALLERGENES,equipement:EQUIPEMENTS};
 var _ST_IN='width:100%;box-sizing:border-box;padding:10px 11px;background:var(--bg);border:0.5px solid color-mix(in srgb,var(--text) 15%,transparent);border-radius:9px;color:var(--text);font-size:14px;outline:none;font-family:inherit;';
@@ -11852,8 +12014,8 @@ function _champ(lbl,inner){return '<div style="margin-bottom:12px;"><div style="
 const ICONE_OEIL='<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>';
 const ICONE_OEIL_BARRE='<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/><path d="M3.5 3.5l17 17"/></svg>';
 /* champ mot de passe avec son bouton œil (masque par defaut) */
-function _inpMdp(id,val,ph,extra){
-  return '<div class="mdp-zone"><input id="'+id+'" type="password" value="'+_attr(val)+'" placeholder="'+_attr(ph||'')+'" style="'+_ST_IN+'padding-right:42px;" '+(extra||'')+'>'
+function _inpMdp(id,val,ph,extra,nu){   /* nu : habille par sa boite (ecran de connexion) */
+  return '<div class="mdp-zone"><input id="'+id+'" type="password" value="'+_attr(val)+'" placeholder="'+_attr(ph||'')+'" '+(nu?'':'style="'+_ST_IN+'padding-right:42px;" ')+(extra||'')+'>'
     +'<button type="button" class="mdp-oeil" onclick="basculerMdp(\''+id+'\',this)" aria-label="Afficher le mot de passe" title="Afficher le mot de passe" aria-pressed="false">'+ICONE_OEIL+'</button></div>';
 }
 function basculerMdp(id,b){
@@ -11959,173 +12121,407 @@ function _chargerChoix(p){
   _pfEmoji=(p&&EMOJIS_PROFIL.indexOf(p.emoji)>=0)?p.emoji:'\ud83c\udfcb\ufe0f';
 }
 
-// ── Ecran de connexion ──
+// ── Ecran de connexion (01/01/2027, maquette validee par Liam) ──
+// En haut la scene : le meme etal que l'onglet Jour (Etal.porte), donc les memes ciels, saisons et fetes ; la camera
+// descend d'ecran en ecran. En bas le panneau, seul redessine par renderAuth : la scene et la frappe ne sautent pas.
 function afficherEcranConnexion(mode){
   _fermerChargement(true);   /* session expirée pendant le chargement : l'écran de connexion passe devant */
-  _auth.mode=mode||'accueil';_auth.err='';
+  _auth.mode=mode||'accueil';_poOublier();_poVu='';
   var ps=document.getElementById('profile-screen');if(!ps)return;
-  ps.style.display='flex';ps.style.alignItems='flex-start';ps.style.overflowY='auto';
+  ps.style.display='flex';
   try{document.body.classList.add('auth-ouvert');}catch(e){}
+  _poEcouter(ps);
   renderAuth();
 }
-function _authMode(m){_auth.mode=m;_auth.err='';if(m==='inscription'){_ins={etape:0,login:'',mdp:'',p:{},groq:''};_chargerChoix(null);}renderAuth();}
+function _authMode(m){
+  if(_auth.occupe)return;
+  _auth.mode=m;_auth.mdp='';_poOublier();
+  /* les reponses deja donnees restent quand on revient en arriere ou qu'on passe par la connexion ; jamais le mot de passe */
+  if(m==='inscription'){_ins={etape:0,login:_ins.login||'',mdp:'',p:_ins.p||{},groq:'',gemini:''};_chargerChoix(_ins.p);}
+  renderAuth();
+}
+/* ce que l'ecran retient d'un essai a l'autre : err (texte), faute ({champ:message}), note (information), dit (reaction de Kakin) */
+function _poOublier(){_auth.err='';_auth.faute=null;_auth.note='';_auth.dit=null;_auth.saut=false;}
+/* refus : un message par champ en faute (sinon un message general), et la reaction de Kakin */
+function _poRefuser(err,faute,h,t,v){_auth.err=err||Object.keys(faute||{}).map(function(k){return faute[k];}).join(' ');_auth.faute=faute||null;_auth.note='';_auth.dit=h?{h:h,t:t,v:v}:null;renderAuth();}
+var _poVu='';   /* dernier ecran dessine : l'entree en douceur et le retour en haut, seulement quand il change */
+var _PO_PLATS=['#c9824a','#8fb84f','#f0cb73','#d8342c'],_PO_PANS=['Compte','Toi','Objectif','Cuisine'];
+function _poEcran(){return _auth.mode!=='inscription'?_auth.mode:(_ins.etape===4?'cible':'etape');}
 function renderAuth(){
   var ps=document.getElementById('profile-screen');if(!ps)return;
-  var err=_auth.err?'<div style="font-size:12.5px;color:var(--red);background:color-mix(in srgb,var(--accent) 10%,transparent);border:0.5px solid color-mix(in srgb,var(--accent) 35%,transparent);border-radius:9px;padding:9px 11px;margin-bottom:12px;">'+_auth.err+'</div>':'';
-  var dis=_auth.occupe?' disabled':'';
-  var tete='<div style="text-align:center;margin-bottom:22px;"><img src="icon-192.png?v=3" alt="" style="width:74px;height:74px;border-radius:20px;margin-bottom:10px;box-shadow:0 6px 18px rgba(0,0,0,.4);"><div style="font-size:22px;font-weight:700;color:var(--text);">Dorayaki</div>'+(_auth.mode==='accueil'?'<div style="font-size:13px;color:var(--text2);margin-top:6px;line-height:1.45;">Compte tes calories et cuisine avec ce que tu as déjà.</div>':'')+'</div>';
-  var retour='<button onclick="_authMode(\'accueil\')" style="background:none;border:0;color:var(--text3);font-size:13px;cursor:pointer;margin-top:12px;width:100%;">\u2190 Retour</button>';
-  var h='';
-  if(_auth.mode==='accueil'){
-    h=tete+'<button onclick="_authMode(\'connexion\')" style="'+_ST_BTN+'background:var(--or);border:0;color:var(--sur-or);margin-bottom:10px;">Se connecter</button>'
-      +'<button onclick="_authMode(\'inscription\')" style="'+_ST_BTN+'background:transparent;border:0.5px solid color-mix(in srgb,var(--text) 25%,transparent);color:var(--text);">Créer un compte</button>';
-  }else if(_auth.mode==='connexion'){
-    h=tete+err+_champ('E-mail ou identifiant',_inp('au-login','text',_auth.login||'','ex. prenom@exemple.fr','autocomplete="username" autocapitalize="none"'))
-      +_champ('Mot de passe',_inpMdp('au-mdp','','','autocomplete="current-password"'))
-      +'<button onclick="validerConnexion()"'+dis+' style="'+_ST_BTN+'background:var(--or);border:0;color:var(--sur-or);">'+(_auth.occupe?'Connexion\u2026':'Se connecter')+'</button>'
-      +'<button onclick="demanderReinitialisation()" style="background:none;border:0;color:var(--text3);font-size:11.5px;cursor:pointer;margin-top:12px;width:100%;text-decoration:underline;">Mot de passe oublié ?</button>'+retour;
-  }else{
-    h=_renderInscription(err,dis,retour);
+  var cle=_auth.mode+(_auth.mode==='inscription'?_ins.etape:''),neuf=cle!==_poVu,v=_auth.mode==='accueil'?_poAccueil():(_auth.mode==='connexion'?_poConnexion():_renderInscription());
+  var dedans='<div class="po-corps'+(neuf?' entree':'')+'"><div class="po-col">'+v.corps+'</div></div>'+(v.barre?'<div class="po-barre"><div>'+v.barre+'</div></div>':''),cls='po-panneau'+(v.barre?' po-avec-barre':'');
+  if(!(ps.querySelector&&ps.querySelector('#porte-scene')))ps.innerHTML=_htmlPorte()+'<form id="porte-panneau" class="'+cls+'" novalidate onsubmit="return _poValider()">'+dedans+'</form>';
+  else{var pn=document.getElementById('porte-panneau');pn.className=cls;pn.innerHTML=dedans;}
+  _poVu=cle;
+  _poHauteurs();_majKakinPorte(neuf);
+  try{
+    var ic=ps.querySelector('.po-icones [aria-pressed="true"]');if(ic)ic.parentNode.scrollLeft=ic.offsetLeft-ic.parentNode.clientWidth/2+24;
+    var f=ps.querySelector('.po-faute,.po-note');if(f&&!neuf)_poMontrer(f.closest('.po-champ')||f);
+  }catch(e){/* mise en place seulement : l'ecran est deja utilisable */}
+}
+/* bouton principal, ou « Entree » au clavier */
+function _poValider(){
+  if(_auth.mode==='connexion')validerConnexion();else if(_auth.mode==='inscription')etapeInscription(1);
+  return false;
+}
+var _PO_RETOUR='<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>';
+function _htmlPorte(){
+  return '<section id="porte-scene" aria-label="L’étal de Kakin"><canvas id="porte-decor" aria-hidden="true"></canvas>'
+    +'<div class="po-ciel"><h1>Dorayaki</h1><p>Compte tes calories et cuisine avec ce que tu as déjà.</p></div>'
+    +'<ol id="porte-pans" class="po-pans" aria-label="Étapes de l’inscription"></ol>'
+    +'<button type="button" id="porte-kakin" aria-label="Kakin" onclick="toucherPorte()"></button><div id="porte-bulle" role="status"></div>'
+    +'<button type="button" id="porte-retour" aria-label="Retour" onclick="_authMode(\'accueil\')">'+_PO_RETOUR+'</button></section>';
+}
+// ── La scene : hauteurs, pans, Kakin ──
+/* Le clavier de l'iPhone recouvre la page et la pousse vers le haut : Kakin sortait de l'ecran au moment ou il se
+   cache les yeux. L'ecran se cale donc sur la partie visible (visualViewport) et la scene se tasse pendant la frappe. */
+var _poPlein=0,_poLarg=0,_poClavier=false;
+function _poAjuster(){
+  var ps=document.getElementById('profile-screen');if(!ps||ps.style.display==='none')return;
+  var vv=window.visualViewport,lg=window.innerWidth||0,ht=window.innerHeight||0,h=vv?vv.height:ht,a=document.activeElement,doigt=false;
+  try{doigt=window.matchMedia('(pointer: coarse)').matches;}catch(e){}
+  if(lg!==_poLarg||!doigt){_poLarg=lg;_poPlein=0;}
+  _poPlein=Math.max(_poPlein,ht,h);
+  var cl=doigt&&!!vv&&(vv.scale||1)<1.1&&_poPlein-h>150&&!!a&&a.tagName==='INPUT'&&ps.contains(a);
+  ps.style.top=cl?Math.round(vv.offsetTop)+'px':'0';ps.style.bottom=cl?'auto':'0';ps.style.height=cl?Math.round(h)+'px':'';
+  if(ps.classList)ps.classList.toggle('clavier',cl);
+  var change=cl!==_poClavier;_poClavier=cl;
+  _poHauteurs();_majKakinPorte();
+  if(change&&cl)setTimeout(function(){_poMontrer(document.activeElement);},260);
+}
+function _poHauteurs(){
+  var ps=document.getElementById('profile-screen');if(!ps||!ps.style.setProperty)return;
+  var H=_poPlein||window.innerHeight||844,e=_poEcran(),borne=function(v,mx){return Math.max(150,Math.min(mx,v));};
+  var ciel=Math.max(150,Math.floor((H-204)/2)*2),hs=_poClavier?136:(e==='accueil'?ciel:(e==='connexion'?borne(H-392,356):(e==='cible'?borne(H-480,272):(H<620?150:180))));
+  ps.style.setProperty('--ht',Math.max(264,ciel)+'px');ps.style.setProperty('--hs',hs+'px');
+  var sc=document.getElementById('porte-scene');if(sc&&sc.setAttribute)sc.setAttribute('data-ecran',e);
+}
+function _poMontrer(el){
+  var ps=document.getElementById('profile-screen'),c=ps&&ps.querySelector?ps.querySelector('.po-corps'):null;if(!c||!el||!el.closest||!c.contains(el))return;
+  var d=(el.closest('.po-champ')||el).getBoundingClientRect(),z=c.getBoundingClientRect();
+  if(d.top<z.top+6||d.bottom>z.bottom-6)c.scrollTop+=d.top-z.top-Math.max(8,(z.height-d.height)/2);
+}
+/* ce que Kakin fait et dit, selon l'ecran, le champ en cours et ce qui vient de se passer */
+function _poKakin(){
+  var a=_auth,p=_ins.p,e=_ins.etape,ins=a.mode==='inscription',nom=String(p.prenom||'').trim(),foc=(document.activeElement||{}).id,vis=function(id){var x=document.getElementById(id);return !!x&&x.type==='text';};
+  if(a.saut)return {h:'saut',t:'Hop !'};
+  if(a.occupe)return ins?{h:'ardoise',t:e===5?'Je range tes clés…':'J’écris ton nom\nsur l’ardoise…'}:{h:'loupe',t:'Une seconde,\nje te cherche…'};
+  if(a.dit)return a.dit;
+  if(a.mode==='accueil'){var f=_decorMaintenant().fete;return {h:'coucou',t:f==='minuit'||f==='an'?'Bonne année '+_anFete()+' !\nInstalle-toi.':'Bienvenue ! Installe-toi.'};}
+  if(!ins||e===0){
+    if(vis('au-mdp')||vis('au-mdp2'))return {h:'cache',v:'oeil',t:'Bon… juste un œil.'};
+    if(foc==='au-mdp'||foc==='au-mdp2')return {h:'cache',t:'Promis,\nje ne regarde pas.'};
+    return ins?{h:'ardoise',t:'Je t’ouvre une ardoise.'}:{h:'coucou',t:'Content de te revoir !'};
   }
-  // margin:auto centre le bloc dans les deux sens ; si l'inscription deborde
-  // de l'ecran, les marges automatiques tombent a zero et rien n'est coupe.
-  ps.innerHTML='<div style="width:100%;max-width:420px;margin:auto;padding:calc(24px + env(safe-area-inset-top, 0px)) 20px calc(30px + env(safe-area-inset-bottom, 0px));box-sizing:border-box;">'+h+'</div>';
+  if(e===1)return nom?{h:'coucou',t:'Enchanté, '+nom+' !'}:{h:'loupe',t:'À qui ai-je\nl’honneur ?'};
+  if(e===2)return {perte:{h:'marche',t:'Doucement,\nmais sûrement.'},prise:{h:'biceps',t:'On va gonfler\ntout ça !'}}[p.objectif]||{h:'funambule',t:'L’équilibre,\ntout un art.'};
+  if(e===3){var al=_pfChoix.allergies[_pfChoix.allergies.length-1];return {h:'fourchette',t:al?al+' :\njamais, promis.':'Qu’est-ce que je ne\ndois jamais te servir ?'};}
+  if(e===4)return {h:'victoire',t:'Ta journée est prête'+(nom?',\n'+nom:'')+' !'};
+  return {h:'loupe',t:'Une dernière chose,\nsi tu veux.'};
+}
+var _PO_COCHE='<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 8.5l3.5 3.5 7.5-8"/></svg>';
+function _majKakinPorte(neuf){
+  var ins=_auth.mode==='inscription',n=_ins.etape,pans=document.getElementById('porte-pans'),b=document.getElementById('porte-bulle'),k=_poKakin();
+  if(!b)return;   /* scene pas encore posee */
+  if(pans){
+    var av=pans.innerHTML,dep=_poPremiere();
+    var hp=!ins||n===4?'':_PO_PANS.map(function(nom,i){var fait=i<n;
+      return '<li><button type="button" class="po-pan" onclick="allerEtape('+i+')"'+(i===n?' aria-current="step"':'')+(fait&&n<5&&i>=dep?'':' disabled')+' aria-label="'+nom+(fait?', fait':(i===n?', en cours':', à venir'))+'">'+(fait?_PO_COCHE:'')+'<span>'+nom+'</span></button></li>';}).join('');
+    if(neuf){pans.innerHTML=hp;pans.className='po-pans'+(hp&&!av?' entree':'');}
+  }
+  if(b.textContent!==k.t){
+    b.textContent=k.t;
+    if(b.animate&&!_mouvementReduit())b.animate([{opacity:0,scale:0.8},{opacity:1,scale:1}],{duration:380,easing:'cubic-bezier(.2,1.25,.4,1)'});
+  }
+  try{Etal.porte({niveaux:[0,1,2,3].map(function(i){return !ins||i<n?1:(i===n?0.34:0);}),etats:[0,1,2,3].map(function(i){return ins&&i<n?'bon':'';}),
+    plats:ins?_PO_PLATS.slice(0,Math.min(4,n)):[],kana:!ins,humeur:k.h,v:k.v});}
+  catch(e){_noterErreur('affichage','decor de connexion : '+(e&&e.message));}   /* une panne du decor ne bloque jamais la connexion */
+}
+var _poSautTid=null;
+function toucherPorte(){
+  if(_auth.occupe)return;
+  clearTimeout(_poSautTid);_auth.saut=true;_majKakinPorte();
+  _poSautTid=setTimeout(function(){_auth.saut=false;_majKakinPorte();},2100);
+}
+function _poEcouter(ps){
+  if(ps._porte||!ps.addEventListener)return;ps._porte=true;
+  var suivre=function(){setTimeout(function(){_majKakinPorte();_poAjuster();},50);};
+  ps.addEventListener('focusin',function(e){
+    if(!e.target||e.target.tagName!=='INPUT')return;
+    _auth.dit=null;_auth.saut=false;suivre();if(_poClavier)setTimeout(function(){_poMontrer(e.target);},80);   /* d'un champ a l'autre, clavier ouvert */
+  });
+  ps.addEventListener('focusout',suivre);
+  ps.addEventListener('click',function(e){if((e.composedPath?e.composedPath():[]).some(function(x){return x.classList&&x.classList.contains('mdp-oeil');})){_auth.dit=null;_majKakinPorte();}});   /* composedPath : le dessin de l'oeil vient d'etre remplace, il n'est plus dans la page */
+  /* un champ corrige n'est plus en faute */
+  ps.addEventListener('input',function(e){
+    var i=e.target,c=i&&i.closest?i.closest('.po-champ'):null;if(!c)return;
+    if(i.id==='pf-prenom'){_ins.p.prenom=i.value;_majKakinPorte();}
+    var f=c.querySelector('.po-faute');if(f){f.remove();c.querySelector('.po-boite').classList.remove('faux');i.removeAttribute('aria-invalid');}
+  });
+  /* « Entree » passe au champ vide suivant ; elle ne valide que s'il n'en reste pas */
+  ps.addEventListener('keydown',function(e){
+    if(e.key!=='Enter'||!e.target||e.target.tagName!=='INPUT')return;
+    var l=[].slice.call(ps.querySelectorAll('.po-champ input')),r=l.slice(l.indexOf(e.target)+1).filter(function(x){return !x.value&&x.offsetWidth>0;})[0];
+    if(r){e.preventDefault();r.focus();}
+  });
+  try{
+    if(window.visualViewport){window.visualViewport.addEventListener('resize',_poAjuster);window.visualViewport.addEventListener('scroll',_poAjuster);}
+    window.addEventListener('resize',_poAjuster);
+  }catch(e){/* vieux navigateur : la scene garde sa taille */}
+  _poAjuster();
+}
+// ── Les pieces du panneau ──
+function _poFaute(id){return (_auth.faute&&_auth.faute[id])||'';}
+function _poErr(){   /* message general : ce qui ne se rattache pas a un champ */
+  if(_auth.note)return '<p class="po-note" role="status">'+_auth.note+'</p>';
+  return _auth.err&&!_auth.faute?'<p class="po-note rate" role="alert">'+_attr(_auth.err)+'</p>':'';
+}
+function _poTitre(t,s){return '<div class="po-titre">'+(s?'<small>'+s+'</small>':'')+'<h1>'+t+'</h1></div>';}
+function _poBoite(id,inp,unite){return '<div class="po-boite'+(_poFaute(id)||_auth.faute&&_auth.faute[id]===''?' faux':'')+'">'+inp+(unite?'<span>'+unite+'</span>':'')+'</div>';}
+function _poChamp(lbl,id,inp,o){
+  o=o||{};var f=_poFaute(id);
+  return '<div class="po-champ"><label for="'+id+'">'+lbl+'</label>'+_poBoite(id,inp,o.unite)+(f?'<p class="po-faute" role="alert">'+_attr(f)+'</p>':'')+(o.aide&&!f?'<p class="po-aide">'+o.aide+'</p>':'')+'</div>';
+}
+function _poIn(id,type,val,ph,extra){return '<input id="'+id+'" type="'+type+'" value="'+_attr(val)+'"'+(ph?' placeholder="'+_attr(ph)+'"':'')+(_poFaute(id)?' aria-invalid="true"':'')+(extra?' '+extra:'')+'>';}
+function _poNb(id,val,ph,mode,extra){return _poIn(id,'text',String(val==null?'':val).replace('.',','),ph,'inputmode="'+(mode||'numeric')+'" autocomplete="off" maxlength="6"'+(extra?' '+extra:''));}
+/* choix unique : boutons et champ cache, relu par les memes _lire… que « Modifier le profil » */
+function _poUn(id,val,cls,opts,html){
+  return '<input type="hidden" id="'+id+'" value="'+_attr(val)+'"><div class="'+cls+'" role="group">'+opts.map(function(o){
+    return '<button type="button"'+(cls==='po-choix'?' class="po-puce"':'')+' aria-pressed="'+(String(o[0])===String(val))+'" onclick="choisirPo(\''+id+'\','+_attr(JSON.stringify(o[0]))+',this)">'+(html?html(o):o[1])+'</button>';}).join('')+'</div>';
+}
+function _poPresse(b){[].forEach.call(b.parentNode.children,function(x){x.setAttribute('aria-pressed',x===b?'true':'false');});}
+function choisirPo(id,v,b){
+  var e=document.getElementById(id);if(e)e.value=v;
+  _ins.p[id.slice(3)]=v;_poPresse(b);_auth.dit=null;_majKakinPorte();
+}
+function choisirIcone(e,b){if(EMOJIS_PROFIL.indexOf(e)<0)return;_pfEmoji=e;_poPresse(b);}
+function _poPlusieurs(grp){
+  return '<div class="po-choix" role="group">'+_LISTES[grp].map(function(x){return '<button type="button" class="po-puce" aria-pressed="'+(_pfChoix[grp].indexOf(x)>=0)+'" onclick="basculerPo(\''+grp+'\','+_attr(JSON.stringify(x))+',this)">'+x+'</button>';}).join('')+'</div>';
+}
+function basculerPo(grp,x,b){basculerChoix(grp,x);b.setAttribute('aria-pressed',_pfChoix[grp].indexOf(x)>=0?'true':'false');_auth.dit=null;_majKakinPorte();}
+function _poPrincipal(lib,enCours){return '<button type="submit" class="po-or"'+(_auth.occupe?' disabled':'')+'>'+(_auth.occupe?enCours:lib)+'</button>';}
+// ── Les ecrans ──
+function _poAccueil(){
+  return {corps:'<button type="button" class="po-or" onclick="_authMode(\'connexion\')">Se connecter</button>'
+    +'<button type="button" class="po-vide" style="margin-top:-4px;" onclick="_authMode(\'inscription\')">Créer un compte</button>'};
+}
+function _poConnexion(){
+  return {corps:_poTitre('Connexion')+_poErr()
+    +_poChamp('E-mail ou identifiant','au-login',_poIn('au-login','text',_auth.login||'','ex. prenom@exemple.fr','autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false"'))
+    +_poChamp('Mot de passe','au-mdp',_inpMdp('au-mdp',_auth.mdp||'','','autocomplete="current-password"',true))
+    +_poPrincipal('Se connecter','Connexion…')
+    +'<button type="button" class="po-lien" style="margin-top:-8px;" onclick="demanderReinitialisation()"'+(_auth.occupe?' disabled':'')+'>Mot de passe oublié ?</button>'};
 }
 /* Inscription par adresse e-mail seulement (06/11/2026, demande de Liam) : sans elle, un mot de passe oublie
    = compte perdu. Les comptes deja crees avec un simple identifiant se connectent toujours avec lui. */
 var MSG_EMAIL_REQUIS='Indique une adresse e-mail valide : c\'est elle qui te permettra de récupérer ton compte si tu oublies ton mot de passe.';
-var _ETAPES=['Ton compte','Toi','Ton objectif','Ton alimentation','Tes cibles','Les IA (facultatif)'];
+/* le compte est cree a la cinquieme etape (« Ta cible ») ; les cles IA viennent apres, facultatives */
+var _ETAPES=['Ton compte','Toi','Ton objectif','Ta cuisine','Ta cible du jour','Brancher les IA'];
 // Cle Groq : format gsk_ suivi de caracteres alphanumeriques (pas de verification en ligne)
 function _cleGroqValide(k){return /^gsk_[A-Za-z0-9]{20,}$/.test(String(k||''));}
-function _secCleGroq(){
-  var li='style="margin-bottom:5px;"',ol='style="font-size:12.5px;color:var(--text2);line-height:1.45;margin:0 0 12px;padding-left:20px;"';
-  var titre=function(t,s){return '<div style="display:flex;align-items:baseline;gap:8px;margin:4px 0 8px;"><span style="font-size:14px;font-weight:600;color:var(--text);">'+t+'</span><span style="font-size:11px;color:var(--text3);">'+s+'</span></div>';};
+function _insCompte(){
+  return _poChamp('Adresse e-mail','au-login',_poIn('au-login','email',_ins.login,'ex. prenom@exemple.fr','autocomplete="username" autocapitalize="none" inputmode="email"'),{aide:'Elle sert à te connecter et à récupérer ton mot de passe. Dorayaki ne t’envoie rien d’autre.'})
+    +(_ins.existe?'<button type="button" class="po-lien g" style="margin:-10px 0 -6px;" onclick="_insVersConnexion()">Me connecter avec cette adresse</button>':'')
+    +_poChamp('Mot de passe','au-mdp',_inpMdp('au-mdp',_ins.mdp,'6 caractères minimum','autocomplete="new-password"',true))
+    +_poChamp('Encore une fois','au-mdp2',_inpMdp('au-mdp2',_ins.mdp2||'','','autocomplete="new-password"',true));
+}
+function _insToi(p){
+  return '<div class="po-deux">'+_poChamp('Prénom','pf-prenom',_poIn('pf-prenom','text',p.prenom,'Ton prénom','maxlength="30" autocomplete="given-name"'))
+      +_poChamp('Nom (facultatif)','pf-nom',_poIn('pf-nom','text',p.nom,'','maxlength="40" autocomplete="family-name"'))+'</div>'
+    +'<fieldset><legend>Ton icône</legend><div class="po-icones">'+EMOJIS_PROFIL.map(function(e){return '<button type="button" aria-pressed="'+(e===_pfEmoji)+'" onclick="choisirIcone('+_attr(JSON.stringify(e))+',this)">'+e+'</button>';}).join('')+'</div></fieldset>'
+    +'<fieldset><legend>Sexe</legend>'+_poUn('pf-sexe',p.sexe||'H','po-seg',[['H','Homme'],['F','Femme'],['A','Autre']])+'</fieldset>'
+    +_poChamp('Date de naissance','pf-naissance',_poIn('pf-naissance','date',p.naissance,''))
+    +'<div class="po-deux">'+_poChamp('Taille','pf-taille',_poNb('pf-taille',p.taille,'175'),{unite:'cm'})+_poChamp('Poids','pf-poids',_poNb('pf-poids',p.poids,'75','decimal'),{unite:'kg'})+'</div>';
+}
+function _insObjectif(p){
+  var deux=function(o){return '<b>'+o[1]+'</b>'+o[2];};
+  return '<fieldset><legend>Tu veux</legend>'+_poUn('pf-objectif',p.objectif||'maintien','po-seg',[['perte','Perdre','du poids'],['maintien','Maintenir','mon poids'],['prise','Prendre','de la masse']],deux)+'</fieldset>'
+    +'<div class="po-deux">'+_poChamp('Poids visé','pf-poidsvise',_poNb('pf-poidsvise',p.poidsVise,'facultatif','decimal'),{unite:'kg'})+_poChamp('Pas par jour','pf-pas',_poNb('pf-pas',p.pas,'8000'))+'</div>'
+    +'<fieldset><legend>Niveau d’activité</legend>'+_poUn('pf-activite',p.activite||'2','po-liste',
+      [['1','Sédentaire','Bureau, peu de marche'],['2','Légèrement actif','1 à 3 séances par semaine'],['3','Modérément actif','3 à 5 séances par semaine'],['4','Très actif','6 à 7 séances par semaine'],['5','Extrêmement actif','Métier physique et sport']],
+      function(o){return '<i aria-hidden="true"></i><span><b>'+o[1]+'</b><small>'+o[2]+'</small></span>';})+'</fieldset>';
+}
+function _insCuisine(p){
+  return '<fieldset><legend>Régime</legend>'+_poUn('pf-regime',p.regime||'omnivore','po-choix',REGIMES)+'</fieldset>'
+    +'<fieldset><legend>Allergies et intolérances</legend>'+_poPlusieurs('allergies')+'</fieldset>'
+    +_poChamp('Ce que tu n’aimes pas','pf-eviter',_poIn('pf-eviter','text',p.eviter,'coriandre, champignons…','maxlength="120"'))
+    +'<fieldset><legend>Dans ta cuisine, tu as</legend>'+_poPlusieurs('equipement')+'</fieldset>'
+    +'<fieldset><legend>Temps de cuisine, au plus</legend>'+_poUn('pf-temps',p.temps==null?'30':p.temps,'po-seg',[['15','15 min'],['30','30 min'],['45','45 min'],['60','1 h'],['','Libre']])+'</fieldset>';
+}
+var _PO_MACROS=[['prot','Protéines','--bon-f'],['gluc','Glucides','--blue'],['lip','Lipides','--accent2']];
+function _insCible(p){
+  /* une cible deja ajustee est gardee, sauf si les reponses ont change depuis (avant : elle restait perimee) */
+  var calc=calculerCibles(p)||CIBLES_PAR_DEFAUT,k=JSON.stringify(calc);
+  if(_ins.base!==undefined&&_ins.base!==k){p.cibles=null;_ins.ajuste=false;}_ins.base=k;
+  var c=p.cibles&&(_ins.ajuste||_ciblesValides(p.cibles))?p.cibles:calc,aj=!!_ins.ajuste,f=_phraseCible(p,c.kcal);
+  _pCibles=p;
+  return '<div class="po-cible"><b id="ins-kcal">'+_nb(c.kcal)+'</b><small>kcal par jour</small></div><p id="ins-phrase">'+f+'</p>'
+    +'<div class="po-trois" id="ins-tuiles"'+(aj?' hidden':'')+'>'+_PO_MACROS.map(function(m){return '<div class="po-tuile"><small>'+m[1]+'</small><b id="ins-'+m[0]+'">'+_nb(c[m[0]])+' g</b><i style="background:var('+m[2]+');"></i></div>';}).join('')+'</div>'
+    +'<div class="po-deux" id="ins-ajuste"'+(aj?'':' hidden')+'>'+[['kcal','Calories']].concat(_PO_MACROS).map(function(m){return _poChamp(m[1],'pf-'+m[0],_poNb('pf-'+m[0],c[m[0]],'','numeric','oninput="majCibleIns()"'),{unite:m[0]==='kcal'?'kcal':'g'});}).join('')+'</div>'
+    +'<button type="button" class="po-lien g" id="ins-lien" style="margin:-8px 0 -8px;" aria-expanded="'+aj+'" onclick="ajusterCibleIns()">'+(aj?'C’est bon':'Ajuster les chiffres')+'</button>'
+    +'<p class="po-aide">Un point de départ, pas un avis médical. Le Bilan l’affine ensuite avec tes pesées.</p>';
+}
+function majCibleIns(){
+  var c=_lireCibles(),x=function(id,v){var e=document.getElementById(id);if(e)e.innerHTML=v;};
+  x('ins-kcal',_nb(c.kcal||0));x('ins-phrase',c.kcal>=800?_phraseCible(_pCibles,c.kcal):'Il faut au moins 800 kcal.');
+  _PO_MACROS.forEach(function(m){x('ins-'+m[0],_nb(c[m[0]]||0)+' g');});
+}
+function ajusterCibleIns(){
+  _ins.ajuste=!_ins.ajuste;
+  var a=document.getElementById('ins-ajuste'),t=document.getElementById('ins-tuiles'),b=document.getElementById('ins-lien');
+  if(a)a.hidden=!_ins.ajuste;if(t)t.hidden=_ins.ajuste;
+  if(b){b.textContent=_ins.ajuste?'C’est bon':'Ajuster les chiffres';b.setAttribute('aria-expanded',String(_ins.ajuste));}
+  if(_ins.ajuste)_poMontrer(a);
+}
+function _insIA(){
   var attrs=function(n){return 'class="champ-cle" name="'+n+'" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" data-lpignore="true" data-1p-ignore data-bwignore';};
-  return '<div style="background:color-mix(in srgb,var(--gold) 8%,transparent);border:0.5px solid color-mix(in srgb,var(--gold) 30%,transparent);border-radius:10px;padding:11px 12px;margin-bottom:16px;font-size:12.5px;color:var(--text2);line-height:1.5;">'
-    +'<div style="color:var(--gold);font-weight:600;margin-bottom:4px;">Pourquoi deux services ?</div>'
-    +'Dorayaki s\'appuie sur deux IA gratuites, chacune pour ce qu\'elle fait le mieux :'
-    +'<div style="margin-top:6px;"><strong style="color:var(--text);">Groq</strong> : très rapide. Analyse les repas décrits en quelques mots, crée des recettes avec ce que tu as et estime la dépense d\'une activité. C\'est la clé principale.</div>'
-    +'<div style="margin-top:4px;"><strong style="color:var(--text);">Gemini</strong> (Google) : plus précis pour reconnaître un plat en <strong style="color:var(--text);">photo</strong>. Facultatif : sans lui, les photos passent par Groq.</div>'
-    +'<div style="margin-top:6px;">Les deux sont <strong style="color:var(--text);">gratuits</strong>, sans carte bancaire. Tu peux aussi passer cette étape et les ajouter plus tard dans les Réglages.</div></div>'
-    // 1. Groq
-    +titre('1. Clé Groq','recommandée')
-    +'<ol '+ol+'>'
-    +'<li '+li+'>Ouvre <a href="https://console.groq.com/keys" target="_blank" rel="noopener" style="color:var(--blue);">console.groq.com</a> et crée un compte (Google ou e-mail).</li>'
-    +'<li '+li+'>Dans <strong style="color:var(--text);">API Keys</strong>, touche <strong style="color:var(--text);">Create API Key</strong> et donne-lui un nom, par exemple « Dorayaki ».</li>'
-    +'<li '+li+'>Copie la clé (elle commence par <span style="font-family:monospace;color:var(--text);">gsk_</span>) : elle ne s\'affiche qu\'une fois.</li>'
-    +'<li>Colle-la ci-dessous.</li></ol>'
-    +_champ('Clé API Groq',_inp('au-groq','text',_ins.groq,'gsk_…',attrs('groq-api-key')))
-    // 2. Gemini
-    +titre('2. Clé Gemini','facultative, pour les photos')
-    +'<ol '+ol+'>'
-    +'<li '+li+'>Ouvre <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener" style="color:var(--blue);">aistudio.google.com</a> et connecte-toi avec un compte Google.</li>'
-    +'<li '+li+'>Touche <strong style="color:var(--text);">Create API key</strong>.</li>'
-    +'<li>Touche <strong style="color:var(--text);">Copier la clé</strong> (elle commence par <span style="font-family:monospace;color:var(--text);">AQ.</span> ou <span style="font-family:monospace;color:var(--text);">AIza</span>) et colle-la ci-dessous.</li></ol>'
-    +_champ('Clé Gemini',_inp('au-gemini','text',_ins.gemini||'','AQ.… ou AIza… (facultatif)',attrs('gemini-api-key')))
-    +'<div style="font-size:11px;color:var(--text3);line-height:1.45;margin:-4px 0 12px;">Tes clés restent liées à ton compte et ne sont jamais incluses dans les exports. Tu pourras les ajouter ou les changer plus tard dans les Réglages.</div>';
+  var carte=function(nom,sous,quoi,id,val,ph,cle,etapes){var ouv=!!_ins['aide_'+id];
+    return '<div class="po-carte"><h2>'+nom+' <small>'+sous+'</small></h2><p class="po-aide">'+quoi+'</p>'
+      +'<div class="po-champ">'+_poBoite(id,_poIn(id,'text',val,ph,attrs(cle)+' aria-label="Clé '+nom+'"'))+(_poFaute(id)?'<p class="po-faute" role="alert">'+_poFaute(id)+'</p>':'')+'</div>'
+      +'<button type="button" class="po-lien g" aria-expanded="'+ouv+'" onclick="_insAide(\''+id+'\',this)">Où trouver ma clé ?</button>'
+      +'<ol id="aide_'+id+'"'+(ouv?'':' hidden')+'>'+etapes.map(function(x){return '<li>'+x+'</li>';}).join('')+'</ol></div>';};
+  return '<p class="po-aide" style="font-size:14px;">Deux services gratuits, sans carte bancaire. Tu peux aussi le faire plus tard dans les Réglages.</p>'
+    +carte('Groq','recommandé','Comprend les repas que tu décris et invente des recettes avec ton stock.','au-groq',_ins.groq,'gsk_…','groq-api-key',
+      ['Ouvre <a href="https://console.groq.com/keys" target="_blank" rel="noopener">console.groq.com</a> et crée un compte.','Dans <b>API Keys</b>, touche <b>Create API Key</b> et donne-lui un nom.','Copie la clé (elle commence par gsk_) : elle ne s’affiche qu’une fois.'])
+    +carte('Gemini','pour les photos','Reconnaît mieux un plat en photo. Sans lui, Groq s’en charge.','au-gemini',_ins.gemini||'','AQ.… ou AIza…','gemini-api-key',
+      ['Ouvre <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">aistudio.google.com</a> avec ton compte Google.','Touche <b>Create API key</b>, puis <b>Copier la clé</b>.'])
+    +'<p class="po-aide">Tes clés restent dans ton compte et ne partent jamais dans les exports.</p>';
 }
-function passerCleGroq(){if(_auth.occupe)return;_ins.groq='';_ins.gemini='';_auth.err='';return finaliserInscription();}
-function _renderInscription(err,dis,retour){
+function _insAide(id,b){_ins['aide_'+id]=!_ins['aide_'+id];var o=document.getElementById('aide_'+id);if(o)o.hidden=!_ins['aide_'+id];b.setAttribute('aria-expanded',String(_ins['aide_'+id]));}
+function _renderInscription(){
   var e=_ins.etape,p=_ins.p;
-  var barre='<div style="display:flex;gap:4px;margin-bottom:14px;">'+_ETAPES.map(function(x,i){
-    return '<div style="flex:1;height:4px;border-radius:99px;background:'+(i<=e?'var(--gold)':'var(--bg3)')+';"></div>';}).join('')+'</div>';
-  var t='<div style="font-size:13px;font-weight:700;color:var(--text2);">Étape '+(e+1)+' / '+_ETAPES.length+'</div>'
-    +'<div style="font-size:19px;font-weight:600;color:var(--text);margin:3px 0 14px;">'+_ETAPES[e]+'</div>';
-  var corps='';
-  if(e===0){
-    corps=_champ('Adresse e-mail',_inp('au-login','email',_ins.login,'ex. prenom@exemple.fr','autocomplete="username" autocapitalize="none" inputmode="email"'))
-      +'<div style="font-size:11px;color:var(--text3);margin:-6px 0 12px;line-height:1.45;">Elle sert à te connecter et à <strong style="color:var(--text2);">récupérer ton mot de passe</strong> en cas d\'oubli. Dorayaki ne t\'envoie rien d\'autre.</div>'
-      +_champ('Mot de passe',_inpMdp('au-mdp',_ins.mdp,'6 caractères minimum','autocomplete="new-password"'))
-      +_champ('Confirmation',_inpMdp('au-mdp2',_ins.mdp,'','autocomplete="new-password"'));
-  }else if(e===1)corps=_secToi(p);
-  else if(e===2)corps=_secObjectif(p);
-  else if(e===3)corps=_secAlim(p);
-  else if(e===5)corps=_secCleGroq();
-  else{
-    var c=calculerCibles(p)||CIBLES_PAR_DEFAUT;
-    if(p.cibles&&_ciblesValides(p.cibles))c=p.cibles;
-    _pCibles=p;corps=_secCibles(c,_texteCibles(p,c.kcal));
-  }
-  var nav='<div style="display:flex;gap:8px;margin-top:6px;">'
-    +(e>0?'<button onclick="etapeInscription(-1)" style="'+_ST_BTN+'flex:1;background:transparent;border:0.5px solid color-mix(in srgb,var(--text) 20%,transparent);color:var(--text2);">Précédent</button>':'')
-    +'<button onclick="etapeInscription(1)"'+dis+' style="'+_ST_BTN+'flex:2;background:var(--or);border:0;color:var(--sur-or);">'
-    +(e===_ETAPES.length-1?(_auth.occupe?'Création\u2026':'Créer mon compte'):'Suivant')+'</button></div>';
-  if(e===_ETAPES.length-1)nav+='<button onclick="passerCleGroq()"'+dis+' style="background:none;border:0;color:var(--text3);font-size:12.5px;cursor:pointer;margin-top:12px;width:100%;text-decoration:underline;">Passer cette étape</button>';
-  return barre+t+err+corps+nav+(e===0?retour:'');
+  var titre=_poTitre(_ETAPES[e],e<4?'Étape '+(e+1)+' sur 4':(e===5?'Facultatif, ton compte est déjà créé':''));
+  var corps=e===0?_insCompte():(e===1?_insToi(p):(e===2?_insObjectif(p):(e===3?_insCuisine(p):(e===4?_insCible(p):_insIA()))));
+  var gauche=e===5?'<button type="button" class="po-vide" onclick="passerCleGroq()"'+(_auth.occupe?' disabled':'')+'>Plus tard</button>'
+    :(e>_poPremiere()||e===0?'<button type="button" class="po-vide rond" aria-label="'+(e===0?'Retour':'Étape précédente')+'" onclick="'+(e===0?'_authMode(\'accueil\')':'etapeInscription(-1)')+'"'+(_auth.occupe?' disabled':'')+'>'+_PO_RETOUR+'</button>':'');
+  return {corps:titre+_poErr()+corps,barre:gauche+_poPrincipal(e===3?'Voir ma cible':(e===4?'Créer mon compte':(e===5?'Terminer':'Suivant')),e===5?'Un instant…':'Création…')};
 }
+/* compte deja cree chez Firebase mais profil pas encore enregistre (reseau coupe) : on ne revient plus sur l'adresse ni le mot de passe */
+function _poPremiere(){return _ins.uid?1:0;}
+function allerEtape(i){
+  if(_auth.occupe||_ins.etape>4||i>=_ins.etape||i<_poPremiere())return;
+  _memoriserEtape();_poOublier();_ins.etape=i;renderAuth();
+}
+function _insVersConnexion(){_auth.login=_loginNorm(_ins.login);_authMode('connexion');}
 function _memoriserEtape(){
   var e=_ins.etape;
-  if(e===0){_ins.login=_val('au-login');_ins.mdp=(document.getElementById('au-mdp')||{}).value||'';}
+  if(e===0){_ins.login=_val('au-login');_ins.mdp=(document.getElementById('au-mdp')||{}).value||'';_ins.mdp2=(document.getElementById('au-mdp2')||{}).value||'';}
   else if(e===1)Object.assign(_ins.p,_lireToi());
   else if(e===2)Object.assign(_ins.p,_lireObjectif());
   else if(e===3)Object.assign(_ins.p,_lireAlim());
   else if(e===5){_ins.groq=_val('au-groq').replace(/\s+/g,'');_ins.gemini=_val('au-gemini').replace(/\s+/g,'');}
   else _ins.p.cibles=_lireCibles();
 }
+/* ce qui manque dans « Toi », champ par champ (memes bornes que validerProfil) */
+function _fautesToi(p){
+  var f={};validerProfil(Object.assign({},p,{poidsVise:''})).forEach(function(x){
+    if(/prénom/.test(x))f['pf-prenom']='Indique ton prénom.';else if(/taille/.test(x))f['pf-taille']='Entre 100 et 250 cm.';
+    else if(/le poids/.test(x))f['pf-poids']='Entre 30 et 350 kg.';else f['pf-naissance']=p.naissance?'Vérifie l’année : il faut avoir au moins 13 ans.':'Indique ta date de naissance.';});
+  return Object.keys(f).length?f:null;
+}
 async function etapeInscription(sens){
   if(_auth.occupe)return;
-  var e=_ins.etape;
+  var e=_ins.etape,f;
   _memoriserEtape();
-  _auth.err='';
+  _poOublier();
   if(sens>0){
     if(e===0){
-      var m2=(document.getElementById('au-mdp2')||{}).value||'';
-      if(!loginValide(_ins.login)||!estEmail(_loginNorm(_ins.login))){_auth.err=MSG_EMAIL_REQUIS;return renderAuth();}
-      if(String(_ins.mdp).length<6){_auth.err='Mot de passe trop court : 6 caractères minimum.';return renderAuth();}
-      if(m2!==_ins.mdp){_auth.err='Les deux mots de passe ne correspondent pas.';return renderAuth();}
+      _ins.existe=false;
+      if(!loginValide(_ins.login)||!estEmail(_loginNorm(_ins.login)))return _poRefuser('',{'au-login':MSG_EMAIL_REQUIS},'loupe',_ins.login?'C’est bien une\nadresse e-mail ?':'Il me faut\nton e-mail.');
+      if(String(_ins.mdp).length<6)return _poRefuser('',{'au-mdp':'Mot de passe trop court : 6 caractères minimum.'},'oups','Un peu court…\n6 caractères, au moins.');
+      if(_ins.mdp2!==_ins.mdp)return _poRefuser('',{'au-mdp2':_ins.mdp2?'Les deux mots de passe ne correspondent pas.':'Écris-le une deuxième fois, pour être sûr.'},'oups',_ins.mdp2?'Hmm… ce n’est pas\nle même.':'Encore une fois,\npour être sûr.');
     }
-    if(e===1){var er=validerProfil(Object.assign({},_ins.p,{poidsVise:''}));
-      if(er.length){_auth.err='À vérifier : '+er.join(', ')+'.';return renderAuth();}}
-    if(e===5&&_ins.gemini&&!_cleGeminiValide(_ins.gemini)){_auth.err='La clé Gemini ne ressemble pas à une clé Google : elle commence par AQ. ou AIza. Vérifie le copier-coller, ou laisse le champ vide.';return renderAuth();}
-    if(e===5&&_ins.groq&&!_cleGroqValide(_ins.groq)){_auth.err='Cette clé ne ressemble pas à une clé Groq : elle commence par gsk_. Vérifie le copier-coller, ou passe cette étape.';return renderAuth();}
-    if(e===_ETAPES.length-1)return finaliserInscription();
+    if(e===1&&(f=_fautesToi(_ins.p)))return _poRefuser('',f,'loupe','Il me manque\nencore un détail.');
+    if(e===2&&_ins.p.poidsVise!==''&&!(_ins.p.poidsVise>=30&&_ins.p.poidsVise<=350))return _poRefuser('',{'pf-poidsvise':'Entre 30 et 350 kg.'},'loupe','Tu es sûr\nde ce poids ?');
+    if(e===4&&_ins.ajuste&&!_ciblesValides(_ins.p.cibles)){
+      var c=_ins.p.cibles,fc={};if(!(c.kcal>=800))fc['pf-kcal']='Au moins 800 kcal.';_PO_MACROS.forEach(function(m){if(!(typeof c[m[0]]==='number'&&c[m[0]]>=0))fc['pf-'+m[0]]='Indique un nombre.';});
+      return _poRefuser('',fc,'oups','Un chiffre\nm’échappe.');
+    }
+    if(e===5&&_ins.groq&&!_cleGroqValide(_ins.groq))return _poRefuser('',{'au-groq':'Une clé Groq commence par gsk_. Vérifie le copier-coller, ou laisse le champ vide.'},'loupe','Cette clé-là\nn’ouvre rien.');
+    if(e===5&&_ins.gemini&&!_cleGeminiValide(_ins.gemini))return _poRefuser('',{'au-gemini':'Une clé Gemini commence par AQ. ou AIza. Vérifie le copier-coller, ou laisse le champ vide.'},'loupe','Cette clé-là\nn’ouvre rien.');
+    if(e===4)return finaliserInscription();
+    if(e===5)return terminerInscription();
   }
-  _ins.etape=Math.max(0,Math.min(_ETAPES.length-1,e+sens));
+  _ins.etape=Math.max(_poPremiere(),Math.min(_ETAPES.length-1,e+sens));
   renderAuth();
 }
+/* ce que Kakin dit d'une erreur venue du serveur */
+function _ditErreur(code){
+  code=String(code||'');
+  if(_ERR_RESEAU.test(code))return ['oups','Pas de réseau…\non réessaie ?'];
+  if(/TOO_MANY/.test(code))return ['oups','Doucement !\nAttends un peu.'];
+  if(/INVALID|NOT_FOUND/.test(code))return ['oups','Hmm…\nça ne correspond pas.'];
+  return ['oups','Aïe,\nça a coincé.'];
+}
+/* « Ta cible » → le compte est cree et le profil enregistre : meme si l'appli est fermee a l'etape des IA, tout est la */
 async function finaliserInscription(){
-  var p=_ins.p;
-  var er=validerProfil(p);
-  if(er.length){_auth.err='À vérifier : '+er.join(', ')+'.';return renderAuth();}
+  if(_auth.occupe)return;
+  var p=_ins.p,f=_fautesToi(p);
+  if(f){_ins.etape=1;return _poRefuser('',f,'loupe','Il me manque\nencore un détail.');}
   if(!_ciblesValides(p.cibles))p.cibles=calculerCibles(p)||CIBLES_PAR_DEFAUT;
-  _auth.occupe=true;renderAuth();
+  _poOublier();_auth.occupe=true;renderAuth();
   try{
-    var uid=await creerCompte(_ins.login,_ins.mdp);
-    var cle='users/'+uid;
+    if(!_ins.uid)_ins.uid=await creerCompte(_ins.login,_ins.mdp);   /* nouvel essai apres une coupure : le compte existe deja, on ne recree que le profil */
     var profil=_neutre(Object.assign({},p,{login:_loginNorm(_ins.login),creeLe:new Date().toISOString()}));
-    var _cg=_cleGroqValide(_ins.groq)?_ins.groq:'';
-    await _initNouveauProfil(cle,profil,_cg,_cleGeminiValide(_ins.gemini)?_ins.gemini:'');
-    /* La cle d'un compte precedent ne doit pas suivre le nouveau */
-    try{if(_cg)localStorage.setItem('anthropic_key',_cg);else localStorage.removeItem('anthropic_key');}catch(e){}
-    try{if(_cleGeminiValide(_ins.gemini))localStorage.setItem('gemini_key',_ins.gemini);else localStorage.removeItem('gemini_key');}catch(e){}
+    await _initNouveauProfil('users/'+_ins.uid,profil);
+    /* les cles d'un compte precedent ne doivent pas suivre le nouveau */
+    try{localStorage.removeItem('anthropic_key');localStorage.removeItem('gemini_key');}catch(e){}
     try{localStorage.setItem('dz_nouveautes',BUILD_ID);}catch(e){}   /* tout est nouveau : pas de liste de changements */
-    try{location.reload();}catch(e){}
-  }catch(e){
-    _auth.occupe=false;
-    _auth.err=_msgErreurAuth(e&&e.message)+(sessionActive()?' Ton compte est créé : connecte-toi, puis termine depuis Réglages \u203a Modifier le profil.':'');
+    _ins.mdp=_ins.mdp2='';_auth.occupe=false;_ins.etape=5;
     renderAuth();
+  }catch(e){
+    var code=String((e&&e.message)||''),d=_ditErreur(code);
+    _auth.occupe=false;
+    /* l'adresse n'est verifiee qu'ici : retour a la premiere etape, sans rien effacer du reste */
+    if(/EMAIL_EXISTS/.test(code)){_ins.etape=0;_ins.existe=true;_ins.mdp2=_ins.mdp;return _poRefuser('',{'au-login':'Un compte existe déjà avec cette adresse. Connecte-toi, ou choisis-en une autre : tes réponses sont gardées.'},'coucou','Mais… on se\nconnaît déjà !');}
+    if(_ins.uid)return _poRefuser('Ton compte est créé, mais tes réponses ne sont pas encore enregistrées. Vérifie ta connexion, puis touche à nouveau « Créer mon compte ».',null,d[0],d[1]);
+    if(/WEAK_PASSWORD/.test(code)){_ins.etape=0;return _poRefuser('',{'au-mdp':_msgErreurAuth(code)},'oups','Un peu court…\n6 caractères, au moins.');}
+    _poRefuser(_msgErreurAuth(code),null,d[0],d[1]);
   }
 }
+/* derniere etape : les cles IA (facultatives), puis l'appli s'ouvre */
+async function terminerInscription(){
+  if(_auth.occupe)return;
+  var g=_cleGroqValide(_ins.groq)?_ins.groq:'',m=_cleGeminiValide(_ins.gemini)?_ins.gemini:'';
+  _poOublier();_auth.occupe=true;renderAuth();
+  if(g||m){
+    try{if(g)localStorage.setItem('anthropic_key',g);if(m)localStorage.setItem('gemini_key',m);}catch(e){}
+    ACTIVE_PROFILE='users/'+((sessionActive()||{}).uid||_ins.uid);
+    if(!await _ecrireCles()){_auth.occupe=false;return _poRefuser('Tes clés n’ont pas pu être enregistrées. Vérifie ta connexion et réessaie, ou touche « Plus tard » : tu pourras les ajouter dans les Réglages.',null,'oups','Pas de réseau…\non réessaie ?');}
+  }
+  try{location.reload();}catch(e){}
+}
+function passerCleGroq(){if(_auth.occupe)return;_ins.groq='';_ins.gemini='';return terminerInscription();}
 async function validerConnexion(){
   if(_auth.occupe)return;
-  var l=_val('au-login'),m=(document.getElementById('au-mdp')||{}).value||'';
-  if(!l||!m){_auth.err='Renseigne ton identifiant et ton mot de passe.';return renderAuth();}
-  _auth.occupe=true;renderAuth();
+  var l=_val('au-login'),m=(document.getElementById('au-mdp')||{}).value||'',f={};
+  _auth.login=l;_auth.mdp=m;
+  if(!l)f['au-login']='Écris ton e-mail ou ton identifiant.';if(!m)f['au-mdp']='Écris ton mot de passe.';
+  if(!l||!m)return _poRefuser('Renseigne ton identifiant et ton mot de passe.',f,'loupe','Il me manque\nquelque chose.');
+  _poOublier();_auth.occupe=true;renderAuth();
   // Reconnexion apres une session expiree : si c'est un autre compte, la cle
   // Groq du precedent ne doit pas le suivre (meme menage que deconnexion()).
   /* compare les comptes (uid) : un meme compte dont l'identifiant a change garde ses donnees */
   var _ancienUid=(sessionActive()||{}).uid||'';
   try{var _s2=await connexion(l,m);
     try{if(_ancienUid&&_s2&&_s2.uid&&_ancienUid!==_s2.uid){localStorage.removeItem('anthropic_key');localStorage.removeItem('gemini_key');_effacerDonneesLocales(_ancienUid);}}catch(e){}try{location.reload();}catch(e){}}
-  catch(e){_auth.occupe=false;_auth.err=_msgErreurAuth(e&&e.message);renderAuth();}
+  catch(e){
+    var code=String((e&&e.message)||''),t=_msgErreurAuth(code),d=_ditErreur(code);_auth.occupe=false;
+    _poRefuser(t,/INVALID|NOT_FOUND/.test(code)?{'au-login':'','au-mdp':t}:null,d[0],d[1]);
+  }
 }
 async function demanderReinitialisation(){
-  var l=_val('au-login');
-  if(!l){_auth.err='Entre d\'abord ton adresse e-mail dans le champ Identifiant.';return renderAuth();}
-  try{await motDePasseOublie(l);
-    _auth.err='';renderAuth();
-    _alerte('Si un compte existe pour cette adresse, un e-mail de réinitialisation vient d\'être envoyé. Pense à regarder les indésirables.');}
-  catch(e){_auth.err=_msgErreurAuth(e&&e.message);renderAuth();}
+  if(_auth.occupe)return;
+  var l=_val('au-login');_auth.login=l;_auth.mdp=(document.getElementById('au-mdp')||{}).value||'';
+  if(!l)return _poRefuser('',{'au-login':'Écris d’abord ton adresse e-mail ici.'},'loupe','Mets ton e-mail,\nje t’envoie un lien.');
+  if(!estEmail(l))return _poRefuser('',{'au-login':_msgErreurAuth('RESET_SANS_EMAIL')},'oups','Sans e-mail,\nje ne peux rien envoyer.');
+  _poOublier();_auth.occupe=true;renderAuth();
+  try{await motDePasseOublie(l);_auth.occupe=false;
+    /* Firebase ne dit pas si l'adresse a un compte (protection contre l'enumeration) : on ne promet donc rien */
+    _auth.note='Si un compte existe pour <b>'+_attr(_loginNorm(l))+'</b>, un lien pour choisir un nouveau mot de passe vient de partir. Il arrive souvent dans les <b>indésirables</b>.';
+    _auth.dit={h:'pouce',t:'Ça arrive !\nRegarde tes e-mails.'};renderAuth();}
+  catch(e){var d=_ditErreur(e&&e.message);_auth.occupe=false;_poRefuser(_msgErreurAuth(e&&e.message),null,d[0],d[1]);}
 }
 
 // ── Edition du profil (Reglages) ──

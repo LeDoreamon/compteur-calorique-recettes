@@ -44,7 +44,7 @@ async function contexte(b,auth,heure,clair){
   const connexion=async()=>{const ctx=await contexte(b,false);const page=await ctx.newPage();page.on('pageerror',e=>logs.push('ERR '+e.message));
    await page.goto(U);await page.waitForTimeout(2500);
    await prendre(page,'01-accueil-connexion',null);
-   await prendre(page,'02-connexion',`_authMode('connexion');var a=document.getElementById('au-login');if(a)a.value='alex@exemple.fr';var m=document.getElementById('au-mdp');if(m)m.value='motdepasse';`);
+   await prendre(page,'02-connexion',`_authMode('connexion');var a=document.getElementById('au-login');if(a)a.value='alex@exemple.fr';var m=document.getElementById('au-mdp');if(m){m.value='motdepasse';m.focus();}`);
    await prendre(page,'03-inscription-compte',`_authMode('inscription');`);
    await prendre(page,'04-inscription-toi',`_ins.etape=1;_ins.p={prenom:'Alex',sexe:'H',naissance:'1995-04-12',taille:178,poids:88.4};renderAuth();window.scrollTo(0,0);`);
    await prendre(page,'05-inscription-cibles',`_ins.etape=4;_ins.p={prenom:'Alex',emoji:'🏃',sexe:'H',naissance:'1995-04-12',taille:178,poids:88.4,poidsVise:80,objectif:'perte',activite:'2',pas:8000,regime:'omnivore',allergies:[],equipement:[]};renderAuth();var ps=document.getElementById('profile-screen');if(ps)ps.scrollTop=0;`);

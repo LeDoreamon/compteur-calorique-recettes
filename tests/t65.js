@@ -24,31 +24,32 @@ function prepa(groq){
 const ecran=()=>docEl('profile-screen').innerHTML;
 (async()=>{
 console.log('\n=== XV. Cle Groq a l\'inscription ===');
-await t('*** derniere etape : explications, lien Groq, champ et bouton Passer ***',()=>{
+await t('*** derniere etape : compte deja cree, explications, lien Groq, champ et bouton Plus tard ***',()=>{
   prepa();const h=ecran();
   eq(G('_ETAPES').length,6);
-  ['console.groq.com','API Keys','Create API Key','gsk_','Passer cette étape','Créer mon compte','au-groq'].forEach(x=>{if(h.indexOf(x)<0)throw new Error(x+' absent');});
+  ['console.groq.com','API Keys','Create API Key','gsk_','Plus tard','Terminer','ton compte est déjà créé','au-groq'].forEach(x=>{if(h.indexOf(x)<0)throw new Error(x+' absent');});
   if(!/target="_blank"/.test(h))throw new Error('lien pas dans un nouvel onglet');
 });
-await t('l\'etape des cibles propose maintenant Suivant',()=>{prepa();sb.window._ins.etape=4;G('renderAuth')();if(ecran().indexOf('Créer mon compte')>=0)throw new Error('encore Créer');});
+await t('*** le compte est cree a l\'etape des cibles, avant les cles ***',async()=>{prepa();sb.window._ins.etape=4;G('renderAuth')();if(ecran().indexOf('Créer mon compte')<0)throw new Error('bouton absent');
+  await G('etapeInscription')(1);if(!etat)throw new Error('compte non cree');eq(etat.groqKey,undefined,'cle dans l\'etat');eq(etat.profil.prenom,'Ana');eq(sb.window._ins.etape,5);eq(sb.window._ins.mdp,'','mot de passe garde en memoire');});
 await t('*** une cle mal copiee est refusee avec un message ***',async()=>{
   prepa('sk-abc123');await G('etapeInscription')(1);
-  eq(etat,null,'compte cree quand meme');if(!/gsk_/.test(G('_auth').err||ecran()))throw new Error('pas de message');
+  eq(cles,null,'cle enregistree quand meme');if(!/gsk_/.test(G('_auth').err||ecran()))throw new Error('pas de message');
 });
 await t('*** une cle valide part dans le noeud cles du compte (jamais dans l\'etat) et sur l\'appareil ***',async()=>{
   delete LS.anthropic_key;prepa(' '+CLE+' ');await G('etapeInscription')(1);
-  eq(cles&&cles.groq,CLE);eq(etat&&etat.groqKey,undefined,'cle dans l\'etat');eq(LS.anthropic_key,CLE);
+  eq(cles&&cles.groq,CLE);eq(etat,null,'etat touche');eq(LS.anthropic_key,CLE);
 });
-await t('*** Passer : compte cree sans cle, meme si un champ etait rempli ***',async()=>{
+await t('*** Plus tard : aucune cle enregistree, meme si un champ etait rempli ***',async()=>{
   prepa('gsk_nimportequoi');await G('passerCleGroq')();
-  if(!etat)throw new Error('compte non cree');eq(etat.groqKey,undefined);
+  eq(cles,null);eq(G('_auth').err,'');
 });
 await t('la cle d\'un compte precedent ne suit pas le nouveau',async()=>{
-  LS.anthropic_key='gsk_ancienneCleDunAutreCompte000';prepa('');await G('passerCleGroq')();
-  eq(LS.anthropic_key,undefined);
+  LS.anthropic_key='gsk_ancienneCleDunAutreCompte000';LS.gemini_key='AIza_ancienne';prepa('');sb.window._ins.etape=4;await G('etapeInscription')(1);
+  eq(LS.anthropic_key,undefined);eq(LS.gemini_key,undefined);
 });
-await t('champ vide + Créer mon compte = pas de cle, pas d\'erreur',async()=>{
-  prepa('');await G('etapeInscription')(1);if(!etat)throw new Error('compte non cree');eq(etat.groqKey,undefined);
+await t('champ vide + Terminer = pas de cle, pas d\'erreur',async()=>{
+  prepa('');await G('etapeInscription')(1);eq(cles,null);eq(G('_auth').err,'');eq(G('_auth').faute,null);
 });
 await t('format de cle',()=>{
   const v=G('_cleGroqValide');eq(v(CLE),true);eq(v('gsk_court'),false);eq(v('gsk_'+'a'.repeat(20)+'<x>'),false);eq(v(''),false);
