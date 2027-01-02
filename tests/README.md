@@ -175,6 +175,7 @@ noms, donc l'inventaire réel de production.
 | `t140.js` | 02/01/2027 : le grand chiffre de Jour suit la marge en maintien et en prise, plusieurs versions mises de côté (`filets`), tri de « À ranger », pesée isolée sans effet sur la dépense estimée ; s’appuie aussi sur `banc.js` |
 | `t141.js` | 02/01/2027 : bilan du lundi compté comme la marge, Recettes ouverte sur le prochain repas, ce qu’il reste dans « Qu’as-tu utilisé ? », coach de la semaine avec l’activité, grammes de l’IA convertis en pièces |
 | `t142.js` | 02/01/2027 : « Il ne manque qu’un ingrédient » (calcul, écran, « Aux courses » et son annulation), rayon deviné d’un article |
+| `t143.js` | 02/01/2027 : clavier du téléphone, les fenêtres se calent sur la partie visible de l’écran |
 
 ## Ce que les tests ne couvrent pas
 
