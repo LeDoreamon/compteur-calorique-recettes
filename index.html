@@ -732,6 +732,12 @@ body.k-plein #k-annuler { bottom: calc(140px + env(safe-area-inset-bottom, 12px)
 .k-petits { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 9px; margin-top: 14px; }
 .k-petits button { display: flex; align-items: center; justify-content: center; gap: 7px; min-height: 48px; padding: 4px; border: 0; border-radius: 18px; background: none; box-shadow: inset 0 0 0 2px var(--border); color: var(--text); font-size: 12.5px; font-weight: 700; }
 .k-petits .k-ic { width: 18px; height: 18px; color: var(--c, var(--accent2)); }
+/* clavier du telephone ouvert (_caleClavier) : les fenetres occupent la partie visible, rien ne passe dessous */
+html.clavier-la div[id$="-overlay"]:not(#scan-overlay), html.clavier-la #menu-ajout, html.clavier-la #dz-dlg, html.clavier-la #dz-suppr, html.clavier-la #recette-plein { top: var(--vue-y, 0px) !important; bottom: auto !important; height: var(--vue-h, 100%) !important; }
+html.clavier-la div[id$="-overlay"]:not(#scan-overlay), html.clavier-la #menu-ajout { box-shadow: 0 45vh 0 0 color-mix(in srgb, var(--sur-or) 62%, transparent); }
+html.clavier-la div[id$="-overlay"]:not(#scan-overlay) > div, html.clavier-la #menu-ajout > div { max-height: 100% !important; padding-bottom: 14px !important; }
+html.clavier-la .dz-dlg-carte { max-height: 100%; }
+html.clavier-la .k-bas { padding-bottom: 12px; }
 #menu-ajout .k-l { min-height: 56px; }
 #menu-ajout .k-vign { width: 42px; height: 42px; }
 /* boutons des fenetres : arrondis et gras partout */
@@ -800,7 +806,7 @@ div[id$="-overlay"] button:not([class*="k-"]):not(.inv-onglet):not(.mdp-oeil) { 
     <a id="set-guide" href="guide.pdf" target="_blank" rel="noopener" style="display:block;box-sizing:border-box;width:100%;margin-top:10px;padding:10px;background:transparent;border:0.5px solid var(--border);border-radius:8px;color:var(--text2);font-size:13px;text-align:center;text-decoration:none;">Guide d'utilisation (PDF)</a>
     <button onclick="closeSettings();deconnexion()" style="width:100%;margin-top:10px;padding:10px;background:transparent;border:0.5px solid color-mix(in srgb,var(--red) 40%,transparent);border-radius:8px;color:var(--red);font-size:13px;cursor:pointer;">Se déconnecter</button>
     <button onclick="closeSettings();demanderSuppressionCompte()" style="display:block;margin:14px auto 0;background:none;border:0;padding:6px 10px;color:var(--red);font-size:12px;cursor:pointer;font-family:inherit;text-decoration:underline;">Supprimer mon compte</button>
-    <div style="font-size:11px;color:var(--text3);text-align:center;margin-top:12px;">Dorayaki · build 2027-01-02 17h59 · <button class="k-touche" onclick="montrerNouveautes()" style="background:none;border:0;padding:0;color:var(--blue);font-size:11px;cursor:pointer;font-family:inherit;text-decoration:underline;">Quoi de neuf ?</button></div>
+    <div style="font-size:11px;color:var(--text3);text-align:center;margin-top:12px;">Dorayaki · build 2027-01-02 18h16 · <button class="k-touche" onclick="montrerNouveautes()" style="background:none;border:0;padding:0;color:var(--blue);font-size:11px;cursor:pointer;font-family:inherit;text-decoration:underline;">Quoi de neuf ?</button></div>
   </div>
 </div>
 
@@ -1078,12 +1084,15 @@ div[id$="-overlay"] button:not([class*="k-"]):not(.inv-onglet):not(.mdp-oeil) { 
     <button onclick="lookupBarcode(document.getElementById('scan-code').value)" style="padding:11px 17px;background:var(--or);border:none;border-radius:9px;color:var(--sur-or);font-size:14px;font-weight:700;cursor:pointer;">OK</button>
   </div>
 </div>
-<script src="catalogue.js?v=2027-01-02-1759"></script>
+<script src="catalogue.js?v=2027-01-02-1816"></script>
 <script>
 // Nouveautes : a chaque build, une entree en tete (BUILD_ID = sw.js CACHE sans
 // « macros- »). Montrees une fois par appareil, a la premiere ouverture qui suit.
-const BUILD_ID='2027-01-02-1759';
+const BUILD_ID='2027-01-02-1816';
 const NOUVEAUTES=[
+  {b:'2027-01-02-1816',points:[
+    'Sur téléphone, le clavier ne cache plus le champ ni le bouton : « Pesée du matin » et toutes les autres fenêtres remontent au-dessus.'
+  ]},
   {b:'2027-01-02-1759',points:[
     'Nouvelle section dans Recettes : « Il ne manque qu’un ingrédient ». Sous les recettes faisables, celles qu’un seul achat débloque ; un bouton met l’article sur ta liste de courses.',
     'Un article ajouté à la liste de courses tombe plus souvent dans le bon rayon (bœuf, chocolat, sauce soja…).',
@@ -11007,6 +11016,7 @@ function _majBarreReste(){
   _barreRaf=0;
   var b=document.getElementById('barre-reste'),hero=document.getElementById('etal-hero');
   if(!b||!hero)return;
+  var a=_champSaisi();if(a&&a.closest(FENETRES_CLAVIER))return;   /* le clavier pousse la page derriere une fenetre : ne rien afficher ni cacher pendant ce temps */
   var vis=hero.getBoundingClientRect().bottom<70;
   if(b.classList.contains('vis')!==vis)b.classList.toggle('vis',vis);
 }
@@ -11322,6 +11332,47 @@ function _clavierFenetre(ev){
   if(i<0||(ev.shiftKey?i===0:i===f.length-1)){ev.preventDefault();f[ev.shiftKey?f.length-1:0].focus();}
 }
 try{document.addEventListener('keydown',_clavierFenetre);}catch(e){}
+/* ── Clavier du telephone (02/01/2027, video d'une utilisatrice : « Pesée du matin » cachee sous le clavier) ──
+   L'iPhone pousse la page pour montrer le champ touche. Pour une fenetre fixe posee sur une page qui defile, il hesite (la
+   vue alterne entre les deux positions) et peut se figer sur la mauvaise. On ne compte donc plus sur lui : tant que le
+   clavier est la, les fenetres occupent exactement la partie visible (visualViewport), comme l'ecran de connexion
+   (_poAjuster). Rien d'autre ne bouge : ni la page derriere, ni son defilement. */
+var _clavPlein=0,_clavLarg=0,_clavOuvert=false;
+var FENETRES_CLAVIER='div[id$="-overlay"],#menu-ajout,#dz-dlg,#dz-suppr,#recette-plein';
+function _champSaisi(){   /* champ visible qui a le curseur (Safari garde parfois celui d'une fenetre refermee) */
+  var a=document.activeElement;
+  return a&&(a.tagName==='TEXTAREA'||(a.tagName==='INPUT'&&!/^(checkbox|radio|range|file|button|submit)$/.test(a.type)))&&a.getClientRects().length?a:null;
+}
+function _caleClavier(fin){   /* fin===true : plus aucun champ depuis un moment, le clavier est parti meme si l'iPhone ne l'a pas dit */
+  var vv=window.visualViewport,r=document.documentElement,doigt=false;if(!vv||!r||!r.classList)return;
+  try{doigt=window.matchMedia('(pointer: coarse)').matches;}catch(e){}
+  var lg=window.innerWidth||0,h=vv.height,avant=_clavOuvert;
+  if(lg!==_clavLarg||!doigt){_clavLarg=lg;_clavPlein=0;}   /* rotation : on repart de la nouvelle hauteur */
+  _clavPlein=Math.max(_clavPlein,window.innerHeight||0,h);
+  _clavOuvert=doigt&&(vv.scale||1)<1.1&&_clavPlein-h>150&&((avant&&fin!==true)||!!_champSaisi());
+  if(_clavOuvert){r.style.setProperty('--vue-y',Math.round(vv.offsetTop)+'px');r.style.setProperty('--vue-h',Math.round(h)+'px');}
+  if(_clavOuvert!==avant){
+    r.classList.toggle('clavier-la',_clavOuvert);
+    if(_clavOuvert)_montrerChamp();else _majBarreReste();
+  }
+}
+function _montrerChamp(){   /* dans une fenetre plus haute que la place restante, le champ remonte au milieu de ce qui se voit */
+  var a=_champSaisi(),f=a&&_clavOuvert?a.closest(FENETRES_CLAVIER):null;if(!f)return;
+  for(var p=a.parentElement;p;p=p===f?null:p.parentElement){
+    if(p.scrollHeight<=p.clientHeight+2||!/auto|scroll/.test(getComputedStyle(p).overflowY))continue;
+    var d=a.getBoundingClientRect(),z=p.getBoundingClientRect(),bas=f.id==='recette-plein'?80:10;   /* recette : la barre « C'est cuisiné » reste en bas */
+    if(d.top<z.top+10||d.bottom>z.bottom-bas)p.scrollTop+=d.top-z.top-Math.max(10,(z.height-bas-d.height)/2);
+    return;
+  }
+}
+try{
+  if(window.visualViewport){
+    window.visualViewport.addEventListener('resize',_caleClavier);window.visualViewport.addEventListener('scroll',_caleClavier);window.addEventListener('resize',_caleClavier);
+    /* le clavier met environ 0,3 s a monter et le dernier evenement peut manquer : on reverifie apres */
+    document.addEventListener('focusin',function(){[60,350,700].forEach(function(d){setTimeout(function(){_caleClavier();_montrerChamp();},d);});});
+    document.addEventListener('focusout',function(){setTimeout(_caleClavier,350);setTimeout(function(){_caleClavier(true);},900);});
+  }
+}catch(e){/* vieux navigateur : l'iPhone se debrouille comme avant */}
 function closeAddMeal() { _amGen++;   /* une analyse en cours est abandonnee */ document.getElementById('addmeal-overlay').style.display = 'none'; }
 
 /* ── Poids ou nombre (audit du 02/01/2027) ──
