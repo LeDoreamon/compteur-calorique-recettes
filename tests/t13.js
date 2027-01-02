@@ -20,7 +20,12 @@ S.inv={frigo:frigo,placards:[],congelateur:[],epices:[]};
 const liam=(sb.RCP||[]).filter(r=>r.profile==='liam'&&r.slots&&r.slots.length);
 
 console.log('\n=== AM. Le catalogue colle a l\'inventaire ===');
-t('77 recettes visibles pour Liam (catalogue v12 du 02/01/2027)',()=>eq(liam.length,77));
+t('84 recettes visibles pour Liam (catalogue v13 du 02/01/2027)',()=>eq(liam.length,84));
+t('*** galettes de riz : 8 recettes, des quatre moments, les nouvelles en tete de liste ***',()=>{
+  const l=liam.filter(r=>(r.used||[]).some(u=>u.id==='cx_myelu7cl'));eq(l.length,8);
+  eq(['breakfast','lunch','dinner','snack'].every(m=>l.some(r=>r.slots.includes(m))),true,'moments');
+  eq(liam.slice(0,7).every(r=>/^liam_v13_/.test(r.id)),true,'en tete');
+});
 t('*** chaque ingredient existe dans l\'inventaire ***',()=>{
   const manque=[];
   liam.forEach(r=>(r.used||[]).forEach(u=>{
@@ -44,7 +49,7 @@ t('*** les macros annoncees correspondent au calcul de l\'app ***',()=>{
 });
 /* depuis « Il ne manque qu'un ingredient » (02/01/2027), une recette a un seul article pres reste visible : elle sert a faire les courses */
 t('*** chaque recette est realisable avec le stock, ou a un seul article pres ; les nouvelles le sont toutes ***',()=>{
-  const ko=liam.filter(r=>sb._manquants(r).length>(/^liam_v12_/.test(r.id)?0:1)).map(r=>r.name);
+  const ko=liam.filter(r=>sb._manquants(r).length>(/^liam_v1[23]_/.test(r.id)?0:1)).map(r=>r.name);
   if(ko.length)throw new Error(ko.join(' | '));
 });
 t('chaque ingredient porte un nom de repli',()=>{
