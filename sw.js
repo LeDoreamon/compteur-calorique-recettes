@@ -53,9 +53,21 @@ function reseauOuCache(req){
     });
   });
 }
+/* Fichiers qui ne changent pas sous une meme adresse (catalogue.js?v=…, polices, lecteur de codes-barres, icones ?v=) : la
+   copie du telephone d'abord, le reseau rafraichit derriere. Sur une connexion faible, le catalogue attendait encore
+   DELAI_RESEAU apres la page (audit du 02/01/2027). */
+function _stable(u){return /\/(?:(?:catalogue|zxing\.min)\.js|icon-\d+\.png)\?v=|\/polices\/mplus-/.test(u);}
+function cacheOuReseau(req){
+  return caches.match(req).then(c=>{
+    const r=reseauOuCache(req);
+    if(c){r.catch(()=>{});return c;}
+    /* page deja a jour, son catalogue pas encore telecharge, et plus de reseau : celui d'avant vaut mieux qu'une appli bloquee */
+    return r.then(x=>(x&&x.type!=='error'&&x.ok)?x:caches.match(req,{ignoreSearch:true}).then(v=>v||x));
+  }).catch(()=>reseauOuCache(req));
+}
 self.addEventListener('fetch',e=>{
   const u=e.request.url;
   if(e.request.method!=='GET')return;
   if(u.includes('api.groq.com')||u.includes('firebasedatabase.app')||u.includes('openfoodfacts.org')||u.includes('googleapis.com'))return;
-  e.respondWith(reseauOuCache(e.request));
+  e.respondWith(_stable(u)?cacheOuReseau(e.request):reseauOuCache(e.request));
 });

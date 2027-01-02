@@ -935,7 +935,7 @@ div[id$="-overlay"] button:not([class*="k-"]):not(.inv-onglet):not(.mdp-oeil) { 
   <div style="background:var(--bg2);border-radius:20px;padding:18px;width:100%;max-width:440px;max-height:88vh;overflow-y:auto;">
     <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;">
       <div style="font-size:19px;font-weight:800;color:var(--text);line-height:1.2;">Dépense du jour</div>
-      <button onclick="closeBurnLog()" class="k-x" aria-label="Fermer"><svg class="k-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+      <button onclick="quitterBurnLog()" class="k-x" aria-label="Fermer"><svg class="k-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
     </div>
     <div style="font-size:13px;font-weight:700;color:var(--text2);margin-bottom:4px;">Jour</div>
     <input id="burn-date" type="date" onchange="burnDateChanged()" style="width:100%;box-sizing:border-box;padding:9px 10px;background:var(--bg);border:0.5px solid color-mix(in srgb,var(--text) 12%,transparent);border-radius:8px;color:var(--text);font-size:14px;outline:none;margin-bottom:14px;">
@@ -2257,7 +2257,7 @@ function toggleWaitPresent(){
   if(q){q.disabled=on;q.style.opacity=on?'.4':'1';}if(u){u.disabled=on;u.style.opacity=on?'.4':'1';}
 }
 async function aiWaitMacros(){
-  const nm=document.getElementById('wait-name').textContent;
+  const nm=document.getElementById('wait-name').textContent,_ref=_waitRef;
   if(_macSrc.wait!=='auto')return;
   const btn=document.getElementById('wait-ai-btn');if(btn){btn.textContent='\u23f3 Recherche…';btn.disabled=true;}
   try{
@@ -2266,8 +2266,8 @@ async function aiWaitMacros(){
     if(data.empty)throw new Error('réponse vide, réessaie');
     const p=extractJSON(data.content.map(i=>i.text||'').join(''));
     if(!p)throw new Error('réponse illisible, réessaie');
-    ['kcal','prot','gluc','lip'].forEach(k=>{const el=document.getElementById('wait-'+k);if(el)el.value=p[k]||0;});
-  }catch(e){_alerte('Erreur IA: '+(e.message||'').slice(0,50));}
+    if(_waitRef===_ref)['kcal','prot','gluc','lip'].forEach(k=>{const el=document.getElementById('wait-'+k);if(el)el.value=p[k]||0;});   /* un autre article a pu etre ouvert pendant l'attente */
+  }catch(e){if(_waitRef===_ref)_alerte('Recherche impossible\n\n'+_aiFriendlyErr(e));}
   if(btn){btn.textContent='Chercher via l\u2019IA';btn.disabled=false;}
 }
 function closeWaitingItem(){const o=document.getElementById('wait-overlay');if(o)o.style.display='none';_waitRef=null;}
@@ -2561,7 +2561,7 @@ async function aiLookupItemMacros(){
   if(_macSrc.item!=='auto')return;
   const btn=document.getElementById('item-ai-btn');if(btn){btn.textContent='Recherche…';btn.disabled=true;}
   try{
-    const _pp=_itemMacMode==='piece';
+    const _ref=_itemDetailRef,_pp=_itemMacMode==='piece';
     const sys=_pp
       ? `Base de données nutritionnelles fiable. Estime d'abord le poids moyen RÉALISTE d'UNE pièce de cet aliment (ex. 1 pané de poisson ≈ 70g, 1 œuf ≈ 55g, 1 gourde de compote ≈ 90g), puis donne les macros pour CETTE pièce. Retourne UNIQUEMENT un JSON: {"g":number,"kcal":integer,"prot":number,"gluc":number,"lip":number,"fib":number} où fib = fibres en g, et g = le poids d'une pièce en grammes. Reste cohérent et précis.`
       : `Base de données nutritionnelles fiable. Retourne UNIQUEMENT un JSON pour 100g/100ml: {"kcal":integer,"prot":number,"gluc":number,"lip":number,"fib":number} (fib = fibres en g). Si épice/sel: kcal proche de 0. Reste cohérent et précis.`;
@@ -2569,6 +2569,7 @@ async function aiLookupItemMacros(){
     if(data.empty)throw new Error('réponse vide, réessaie');
     const p=extractJSON(data.content.map(i=>i.text||'').join(''));
     if(!p)throw new Error('réponse illisible, réessaie');
+    if(_itemDetailRef!==_ref||(_itemMacMode==='piece')!==_pp){if(btn){btn.textContent='Chercher via l\u2019IA';btn.disabled=false;}return;}   /* autre fiche ouverte, ou autre base de calcul, pendant l'attente */
     const sv=(eid,v)=>{const e=document.getElementById(eid);if(e)e.value=(v===undefined||v===null)?'':v;};
     sv('item-kcal',Math.round(p.kcal)||0);sv('item-prot',p.prot||0);sv('item-gluc',p.gluc||0);sv('item-lip',p.lip||0);
     if(typeof p.fib==='number'&&p.fib>=0)sv('item-fib',Math.round(p.fib*10)/10);
@@ -2762,25 +2763,32 @@ function onAIUnit(){var u=document.getElementById('ai-unit').value;var countable
 function onAIName(){var u=document.getElementById('ai-unit').value;if(['pcs','pots','boîtes','tubes','packs'].indexOf(u)>=0)onAIUnit();}
 
 // ─── SCAN CODE-BARRES + OpenFoodFacts ───────────────────────────────────────
+/* _scanGen change a chaque ouverture et fermeture : une camera ou un produit qui arrive apres coup est ignore.
+   _scanRate : dernier code introuvable, pour ne pas le redemander en boucle (31 requetes en 5 s avant le 02/01/2027). */
+let _scanGen=0,_scanRate='';
 let _scanStream=null,_scanActive=false,_scanDetector=null,_zxReader=null,_scanMode='inv';
+function _codeNouveau(c){return String(c).replace(/\D/g,'')!==_scanRate;}
 function _scanTick(){
   if(!_scanActive||!_scanDetector)return;
   const v=document.getElementById('scan-video');if(!v){return;}
   _scanDetector.detect(v).then(codes=>{
     if(!_scanActive)return;
-    if(codes&&codes.length&&codes[0].rawValue){lookupBarcode(codes[0].rawValue);}
+    if(codes&&codes.length&&codes[0].rawValue&&_codeNouveau(codes[0].rawValue)){lookupBarcode(codes[0].rawValue);}
     else requestAnimationFrame(_scanTick);
   }).catch(()=>{if(_scanActive)requestAnimationFrame(_scanTick);});
 }
 function loadZXing(){return new Promise(function(resolve,reject){if(window.ZXing)return resolve();var s=document.createElement('script');s.src='zxing.min.js?v=1';s.onload=function(){window.ZXing?resolve():reject(new Error('zxing'));};s.onerror=function(){reject(new Error('load'));};document.head.appendChild(s);});}
-function startZXingSync(st){try{var v=document.getElementById('scan-video');_zxReader=new ZXing.BrowserMultiFormatReader();st.textContent='Vise le code-barres…';var _p=_zxReader.decodeFromConstraints({video:{facingMode:{ideal:'environment'}}},v,function(result,err){if(!_scanActive)return;if(result){lookupBarcode(result.getText?result.getText():(''+result));}});if(_p&&_p.catch)_p.catch(function(){if(_scanActive)st.textContent='Caméra refusée ou indisponible — tape le code à la main 👇';});}catch(e){st.textContent='Caméra indisponible — tape le code à la main 👇';}}
+function startZXingSync(st){try{var v=document.getElementById('scan-video');_zxReader=new ZXing.BrowserMultiFormatReader();st.textContent='Vise le code-barres…';var _p=_zxReader.decodeFromConstraints({video:{facingMode:{ideal:'environment'}}},v,function(result,err){if(!_scanActive)return;if(result){var _c=result.getText?result.getText():(''+result);if(_codeNouveau(_c))lookupBarcode(_c);}});var _rd=_zxReader;if(_p&&_p.then)_p.then(function(){if(_zxReader!==_rd)_rd.reset();},function(){});   /* fenetre fermee pendant la demande d'autorisation : camera rendue */
+  if(_p&&_p.catch)_p.catch(function(){if(_scanActive)st.textContent='Caméra refusée ou indisponible — tape le code à la main 👇';});}catch(e){st.textContent='Caméra indisponible — tape le code à la main 👇';}}
 async function openScanner(mode){_scanMode=mode||'inv';
   const ov=document.getElementById('scan-overlay');ov.style.display='flex';
   const st=document.getElementById('scan-status');const ci=document.getElementById('scan-code');if(ci)ci.value='';
-  _scanActive=true;_scanDetector=null;
+  _scanActive=true;_scanDetector=null;_scanRate='';const _g=++_scanGen;
   if(!('BarcodeDetector' in window)){if(window.ZXing){startZXingSync(st);}else{st.textContent='Préparation du scanner…';loadZXing().then(function(){if(_scanActive)startZXingSync(st);}).catch(function(){st.textContent='Scanner caméra indisponible — tape le code à la main 👇';});}return;}
   try{
-    _scanStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'}}});
+    const _flux=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:'environment'}}});
+    if(_g!==_scanGen||!_scanActive){_flux.getTracks().forEach(t=>t.stop());return;}   /* fenetre fermee pendant la demande d'autorisation */
+    _scanStream=_flux;
     const v=document.getElementById('scan-video');v.srcObject=_scanStream;await v.play();
     let fmts;try{fmts=await BarcodeDetector.getSupportedFormats();}catch(e){fmts=null;}
     const want=['ean_13','ean_8','upc_a','upc_e','code_128','code_39'].filter(f=>!fmts||fmts.indexOf(f)>=0);
@@ -2790,7 +2798,7 @@ async function openScanner(mode){_scanMode=mode||'inv';
   }catch(e){st.textContent='Caméra indisponible ('+(e&&e.name||'')+') — tape le code à la main 👇';}
 }
 function stopScanner(){
-  _scanActive=false;_scanDetector=null;
+  _scanGen++;_scanActive=false;_scanDetector=null;
   if(_zxReader){try{_zxReader.reset();}catch(e){}_zxReader=null;}
   if(_scanStream){_scanStream.getTracks().forEach(t=>t.stop());_scanStream=null;}
   const v=document.getElementById('scan-video');if(v)v.srcObject=null;
@@ -2801,20 +2809,26 @@ async function lookupBarcode(code){
   const st=document.getElementById('scan-status');
   if(code.length<6){if(st)st.textContent='Code invalide.';return;}
   _scanActive=false;if(st)st.textContent='Recherche du produit…';
+  const _g=_scanGen,_oc=new AbortController(),_ot=setTimeout(function(){_oc.abort();},10000);
   try{
-    const r=await fetch('https://world.openfoodfacts.org/api/v2/product/'+code+'.json?fields=product_name,product_name_fr,brands,nutriments,quantity,nova_group');
-    const d=await r.json();
-    if(d.status!==1||!d.product){if(st)st.textContent='Produit introuvable. Réessaie ou tape le code.';_scanActive=true;if(_scanDetector)requestAnimationFrame(_scanTick);return;}
+    const r=await fetch('https://world.openfoodfacts.org/api/v2/product/'+code+'.json?fields=product_name,product_name_fr,brands,nutriments,quantity,nova_group',{signal:_oc.signal});
+    const d=await r.json();clearTimeout(_ot);
+    if(_g!==_scanGen)return;                           /* scanner ferme pendant la recherche */
+    if(d.status!==1||!d.product){_scanRate=code;if(st)st.textContent='Produit introuvable ('+code+'). Vise un autre produit, ou tape son code.';_scanActive=true;if(_scanDetector)requestAnimationFrame(_scanTick);return;}
     const p=d.product,nu=p.nutriments||{};
     let kcal=nu['energy-kcal_100g'];if(kcal==null&&nu['energy_100g']!=null)kcal=nu['energy_100g']/4.184;
+    /* calories absentes : calculees depuis les macros si elles sont la ; sinon le produit est dit sans valeurs (avant : « importees », 0 kcal) */
+    const _sans=kcal==null&&nu.proteins_100g==null&&nu.carbohydrates_100g==null&&nu.fat_100g==null;
+    if(kcal==null&&!_sans)kcal=4*(+nu.proteins_100g||0)+4*(+nu.carbohydrates_100g||0)+9*(+nu.fat_100g||0);
     const macros={kcal:Math.round(kcal||0),prot:Math.round((+nu.proteins_100g||0)*10)/10,gluc:Math.round((+nu.carbohydrates_100g||0)*10)/10,lip:Math.round((+nu.fat_100g||0)*10)/10};
     if(nu.fiber_100g!=null&&!isNaN(+nu.fiber_100g))macros.fib=Math.round(+nu.fiber_100g*10)/10;   /* fibres, quand l'etiquette les donne */
+    if(_sans)macros.vide=true;
     // Donnees publiques modifiables par n'importe qui : neutralisees avant tout usage
     const name=_neutre(((p.product_name_fr||p.product_name||'')+'').trim())||('Produit '+code);
     p.quantity=_neutre((p.quantity||'')+'');
     _dernierNova=_novaValide(p.nova_group);
     stopScanner();if(_scanMode==='meal'){addScannedToMeal(name,macros,p.quantity||'');}else if(_scanMode==='shop'){addScannedToShop(name,macros,p.quantity||'');}else if(_scanMode==='item'){appliquerScanFiche(name,macros,p.quantity||'');}else{applyScannedProduct(name,macros,p.quantity||'');}
-  }catch(e){if(st)st.textContent='Erreur réseau — réessaie.';_scanActive=true;if(_scanDetector)requestAnimationFrame(_scanTick);}
+  }catch(e){clearTimeout(_ot);if(_g!==_scanGen)return;_scanRate=code;setTimeout(function(){if(_scanRate===code)_scanRate='';},5000);if(st)st.textContent='Pas de réponse du réseau — réessaie.';_scanActive=true;if(_scanDetector)requestAnimationFrame(_scanTick);}
 }
 // Fiche d'un article : le scan remplit les macros (OpenFoodFacts donne des
 // valeurs pour 100 g/ml ; converties en valeurs par piece si l'article se
@@ -2823,6 +2837,7 @@ function appliquerScanFiche(name,macros,qtyStr){
   if(!_itemDetailRef)return;
   var it=(S.inv[_itemDetailRef.cat]||[]).find(function(i){return i.id===_itemDetailRef.id;});if(!it)return;
   var ov=document.getElementById('item-overlay');if(ov)ov.style.display='flex';
+  if(macros.vide){var sv0=document.getElementById('item-scan-st');if(sv0){sv0.style.display='block';sv0.textContent='« '+name+' » est connu d\u2019OpenFoodFacts, mais sans ses valeurs : recopie celles de l\u2019étiquette.';}return;}
   var m={kcal:+macros.kcal||0,prot:+macros.prot||0,gluc:+macros.gluc||0,lip:+macros.lip||0},fib=(typeof macros.fib==='number')?macros.fib:null;
   var note='pour 100 g/ml';
   if(_itemMacMode==='piece'){
@@ -2843,13 +2858,13 @@ function applyScannedProduct(name,macros,qtyStr){
   const ov=document.getElementById('ai-overlay');if(ov)ov.style.display='flex';
   const _dl=document.getElementById('ai-dlc');if(_dl)_dl.value='';
   const nm=document.getElementById('ai-name');if(nm)nm.value=name;
-  ['kcal','prot','gluc','lip'].forEach(k=>{const el=document.getElementById('ai-m-'+k);if(el)el.value=macros[k];});
+  ['kcal','prot','gluc','lip'].forEach(k=>{const el=document.getElementById('ai-m-'+k);if(el)el.value=macros.vide?'':macros[k];});
   {const _ef=document.getElementById('ai-m-fib');if(_ef)_ef.value=(typeof macros.fib==='number')?macros.fib:'';}
   _novaAjout=_dernierNova;
   const mb=document.getElementById('ai-mbox');if(mb)mb.style.display='block';
   const note=document.getElementById('ai-mnote');if(note)note.textContent='Importé via OpenFoodFacts (pour 100 g/ml)'+(qtyStr?' — emballage : '+qtyStr:'')+(_novaAjout===4?' — produit très transformé':'');
   _macSrc.aim='manual';_macManual.aim={kcal:macros.kcal,prot:macros.prot,gluc:macros.gluc,lip:macros.lip};renderMacSrc('aim');
-  const stt=document.getElementById('ai-status');if(stt)stt.textContent='✓ Macros importées. Choisis la catégorie, la quantité et la DLC, puis Ajouter.';
+  const stt=document.getElementById('ai-status');if(stt)stt.textContent=macros.vide?'Produit trouvé, sans ses valeurs : recopie celles de l’étiquette.':'✓ Macros importées. Choisis la catégorie, la quantité et la DLC, puis Ajouter.';
   var _pq=_parseQty(qtyStr);var _pkg=document.getElementById('ai-pkg-on');
   if(_pq&&_pkg){_pkg.checked=true;var _ps=document.getElementById('ai-pkg-size');if(_ps)_ps.value=_pq.size;var _pc=document.getElementById('ai-pkg-count');if(_pc)_pc.value=_pq.count;var _pu=document.getElementById('ai-pkg-unit');if(_pu)_pu.value=_pq.unit;toggleAIPkg();}
 }
@@ -2866,12 +2881,13 @@ async function aiLookupMacros(){
     if(data.empty)throw new Error('réponse vide, réessaie');
     const p=extractJSON(data.content.map(i=>i.text||'').join(''));
     if(!p)throw new Error('réponse illisible, réessaie');
+    if(_saisie('ai-name')!==n){document.getElementById('ai-status').textContent='';return;}   /* le nom a change pendant l'attente */
     ['kcal','prot','gluc','lip'].forEach(k=>{const el=document.getElementById('ai-m-'+k);if(el)el.value=p[k]||0;});
     {const _ef=document.getElementById('ai-m-fib');if(_ef)_ef.value=(typeof p.fib==='number'&&p.fib>=0)?Math.round(p.fib*10)/10:'';}
     document.getElementById('ai-mnote').textContent=p.note||'';
     document.getElementById('ai-mbox').style.display='block';
     document.getElementById('ai-status').textContent='\u2713 V\u00e9rifie et ajuste si besoin.';
-  }catch(e){document.getElementById('ai-status').textContent='Erreur: '+e.message.slice(0,50);}
+  }catch(e){document.getElementById('ai-status').textContent=_aiFriendlyErr(e);}
 }
 function toggleAIPkg(){
   const on=document.getElementById('ai-pkg-on').checked;
@@ -3166,6 +3182,7 @@ function _burnLoadDay(day){
   document.getElementById('burn-steps').value=d.steps||'';
   document.getElementById('burn-act-name').value='';
   document.getElementById('burn-act-min').value='';
+  _burnJour=day;_burnGen++;_burnAvant=_burnSaisie();
   renderBurnActs();updateBurnTotals();renderActHistory();
 }
 function majPasBase(){
@@ -3190,9 +3207,19 @@ function majInfoPasBase(){
         : ('Sous ta routine de '+b.toLocaleString('fr-FR')+' pas : déjà compris dans ta cible.'))
     : ('Seuls les pas au-dessus de '+b.toLocaleString('fr-FR')+' comptent — les autres sont déjà dans ta cible.');
 }
-function burnDateChanged(){var de=document.getElementById('burn-date');if(de&&de.value)_burnLoadDay(de.value);}
+/* Une activite ajoutee puis la fenetre fermee (ou le jour change) sans « Enregistrer » se perdait sans un mot (audit du 02/01/2027) */
+var _burnJour='',_burnAvant='',_burnGen=0;
+function _burnSaisie(){var s=document.getElementById('burn-steps');return JSON.stringify([parseInt(s&&s.value,10)||0,_burnActs]);}
+function _burnLacher(quoi,ok){
+  if(_burnSaisie()===_burnAvant){ok();return;}
+  _confirmer(quoi+' sans enregistrer ?\n\nCe que tu viens de noter pour ce jour serait perdu.',{ok:quoi+' sans enregistrer',annuler:'Continuer',danger:true}).then(function(o){
+    if(o)ok();else{var de=document.getElementById('burn-date');if(de)de.value=_burnJour;}
+  });
+}
+function quitterBurnLog(){_burnLacher('Fermer',closeBurnLog);}
+function burnDateChanged(){var de=document.getElementById('burn-date');if(!de||!de.value||de.value===_burnJour)return;var v=de.value;_burnLacher('Changer de jour',function(){_burnLoadDay(v);});}
 function _burnCurDay(){var de=document.getElementById('burn-date');return (de&&de.value)||S.today;}
-function closeBurnLog(){document.getElementById('burn-overlay').style.display='none';_burnActs=[];}
+function closeBurnLog(){document.getElementById('burn-overlay').style.display='none';_burnActs=[];_burnGen++;}
 // ─── Seances du programme de musculation ──────────────────────────────────
 // Haut/Bas en roulement libre. Duree estimee a partir des series, repos et
 // echauffements prevus. La depense est NETTE : (MET - 1) x poids x heures,
@@ -3330,6 +3357,7 @@ async function estimerSeanceIA(){
       +'"min" = durée totale réaliste en minutes, échauffement et repos compris.';
     var q='Séance : '+(nom||'?')+'. Exercices : '+(exos||'non précisés')+'.'+(min>0?' Durée prévue : '+min+' min.':'');
     var rep=await callAI([{role:'user',content:q}],400,sys,null,0);
+    if(_champProg('prog-nom').trim()!==nom||_champProg('prog-exos').trim()!==exos)return;   /* autre seance a l'ecran depuis */
     if(rep.empty)throw new Error('Réponse vide, réessaie.');
     var j=extractJSON(rep.content.map(function(x){return x.text||'';}).join(''));
     var met=+j.met,dm=Math.round(+j.min);
@@ -3431,7 +3459,7 @@ async function burnEstimateActivity(){
   if(min<=0){_alerte('Indique une durée en minutes.');return;}
   var btn=document.getElementById('burn-est-btn');var old=btn?btn.textContent:'';
   if(btn){btn.textContent='Estimation…';btn.disabled=true;}
-  var kcal=null;
+  var kcal=null,_g=_burnGen;
   try{
     var w=_poidsDuJour(_burnCurDay());  // le poids du jour saisi (derniere pesee a cette date)
     var sys='Tu estimes les calories brûlées lors d\'une activité physique. Réponds UNIQUEMENT par un nombre entier (kcal), sans texte ni unité. Base-toi sur le poids et la durée. Sois réaliste (MET standards).';
@@ -3440,7 +3468,7 @@ async function burnEstimateActivity(){
     var txt='';
     if(data&&data.content)txt=Array.isArray(data.content)?data.content.map(function(p){return p.text||'';}).join(''):(''+data.content);
     else if(typeof data==='string')txt=data;
-    var m=(''+txt).match(/\d+/);
+    var m=(''+txt).replace(/(\d)[\s\u202f\u00a0.,](?=\d{3}(?!\d))/g,'$1').match(/\d+/);   /* « 1 250 » = 1250, pas 1 */
     if(m)kcal=parseInt(m[0],10);
     // L'IA donne la depense totale ; le repos (1 MET = poids x heures) est deja dans
     // la cible : on ne garde que le surplus, comme pour les seances du programme.
@@ -3448,6 +3476,7 @@ async function burnEstimateActivity(){
   }catch(e){}
   if(kcal===null||isNaN(kcal)){kcal=_burnFallbackKcal(name,min);}
   if(btn){btn.textContent=old;btn.disabled=false;}
+  if(_g!==_burnGen)return;   /* fenetre fermee ou autre jour affiche pendant l'attente */
   _burnActs.push({name:name,min:min,kcal:kcal});
   document.getElementById('burn-act-name').value='';
   document.getElementById('burn-act-min').value='';
@@ -3626,7 +3655,7 @@ const JOURNAL_MAX=30;
 function _sansSecret(s){
   return String(s==null?'':s)
     .replace(/gsk_[A-Za-z0-9]+/g,'gsk_…').replace(/AIza[\w-]{8,}/g,'AIza…').replace(/AQ\.[\w.-]{8,}/g,'AQ.…')
-    .replace(/eyJ[\w-]+\.[\w-]+\.[\w-]+/g,'(jeton)').replace(/([?&](?:auth|key)=)[^&\s"']+/g,'$1…')
+    .replace(/eyJ[\w-]+\.[\w-]+\.[\w-]+/g,'(jeton)').replace(/([?&](?:auth|key)=|refresh_token=)[^&\s"']+/g,'$1…')
     .replace(/[\w.+-]+@[\w-]+\.[\w.-]+/g,'(e-mail)').slice(0,300);
 }
 function _lireJournal(){try{var j=JSON.parse(localStorage.getItem('dz_journal')||'[]');return Array.isArray(j)?j:[];}catch(e){return [];}}
@@ -4240,7 +4269,7 @@ function _tutoDemoInv(){
 }
 function _tutoDemoCourses(){
   var it=function(id,n,ck){return {id:id,name:n,rayon:_guessRayon(n),checked:!!ck};};
-  return _tutoAvec({shop:{list:[it('tc1','Bananes',true),it('tc2','Brocolis'),it('tc3','Lait demi-écrémé'),it('tc4','Skyr nature'),it('tc5','Blanc de poulet'),it('tc6','Riz basmati')],graveyard:[]},coursesVoirAchetes:false},
+  return _tutoAvec({inv:{frigo:[],congelateur:[],placards:[],epices:[]},shop:{list:[it('tc1','Bananes',true),it('tc2','Brocolis'),it('tc3','Lait demi-écrémé'),it('tc4','Skyr nature'),it('tc5','Blanc de poulet'),it('tc6','Riz basmati')],graveyard:[]},coursesVoirAchetes:false},
     function(){return renderCoursesHTML();});
 }
 function _tutoDemoBilan(){
@@ -5825,7 +5854,7 @@ var Etal=(function(){
   function boucle(now){
     E.raf=0;if(!cv||!cv.isConnected)return;   /* onglet quitte : la boucle s'arrete, monter() la relance */
     E.raf=requestAnimationFrame(boucle);
-    if(now-dern<31||document.hidden)return;
+    if(now-dern<(calme?250:31)||document.hidden)return;   /* mouvement reduit : 4 images/s suffisent */
     var dt=Math.min(0.1,(now-dern)/1000);dern=now;
     if(E.porte){if(now-verif>20000){verif=now;_refreshToday();decorer(false);}}   /* personne n'est connecte : ni compte a rebours, ni sommeil, ni coach */
     else if(E.minuit&&compter())return;
@@ -6084,14 +6113,24 @@ function _idSur(s){return String(s).replace(/['"`\\<>&\s]/g,'_');}
 function _cleSure(k){return typeof k==='string'&&k.length>0&&k.length<40&&!/['"`\\<>&\s\/#$\[\].]/.test(k);}
 /* activite par jour (Firebase ou import) : cles sures, textes neutralises */
 function _burnSur(b){var o={};if(b&&typeof b==='object')Object.keys(b).forEach(function(k){if(_cleSure(k)&&b[k]&&typeof b[k]==='object')o[k]=_neutre(b[k]);});return o;}
+/* L'IA ecrit parfois un nombre en texte (« 260 kcal », « 5,5 ») : lu 0 sans cela */
+const _CLES_NB={kcal:1,prot:1,gluc:1,lip:1,fib:1,q:1,g:1,qty:1,met:1,min:1};
+function _nombresIA(v){
+  if(Array.isArray(v)){v.forEach(_nombresIA);return v;}
+  if(v&&typeof v==='object')Object.keys(v).forEach(function(k){
+    if(_CLES_NB[k]&&typeof v[k]==='string'){var m=v[k].replace(/(\d)[\s\u202f\u00a0](?=\d{3}(?!\d))/g,'$1').match(/\d+(?:[.,]\d+)?/);if(m)v[k]=parseFloat(m[0].replace(',','.'));}
+    else _nombresIA(v[k]);
+  });
+  return v;
+}
 function extractJSON(text){
   let t=text.replace(/<think>[\s\S]*?<\/think>/gi,'').replace(/```json/gi,'').replace(/```/g,'').trim();
   const brut=t,s=t.indexOf('{'),e=t.lastIndexOf('}');
   if(s>=0&&e>s)t=t.slice(s,e+1);
   _dernierJSONCoupe=false;
-  try{return _neutre(JSON.parse(t));}
+  try{return _nombresIA(_neutre(JSON.parse(t)));}
   catch(err){
-    try{const r=_jsonCoupe(brut);_dernierJSONCoupe=true;return _neutre(r);}catch(e2){}
+    try{const r=_jsonCoupe(brut);_dernierJSONCoupe=true;return _nombresIA(_neutre(r));}catch(e2){}
     throw err;
   }
 }
@@ -6116,7 +6155,7 @@ function _jsonCoupe(t){
   }
   throw new Error('JSON illisible');
 }
-function extractJSONArray(text){return _neutre(_extractJSONArrayBrut(text));}
+function extractJSONArray(text){return _nombresIA(_neutre(_extractJSONArrayBrut(text)));}
 function _extractJSONArrayBrut(text){
   const t=text.replace(/<think>[\s\S]*?<\/think>/gi,'').replace(/```json/gi,'').replace(/```/g,'').trim();
   const s=t.indexOf('[');
@@ -6165,7 +6204,10 @@ function _consigneNombre(b){
   var l=Object.keys(_LIB_REPAS).filter(function(s){return b.manque[s]>0;}).map(function(s){return b.manque[s]+' pour le '+_LIB_REPAS[s];});
   return 'Génère EXACTEMENT '+b.n+' recette'+(b.n>1?'s':'')+' au total'+(l.length?' : '+l.join(', '):'')+'. Une recette qui convient à plusieurs repas compte pour chacun.';
 }
+var _genEnCours='';   /* libelle du bouton pendant une generation ; il survit a un changement d'onglet */
+function _majGenBtn(t){_genEnCours=t||'';const b=document.getElementById('gen-recipes-btn');if(b){b.disabled=!!t;if(t)b.textContent=t;}}
 async function generateStockRecipes(){
+  if(_genEnCours)return;
   const allItems=Object.values(S.inv).flat();
   const foodItems=['frigo','congelateur','placards'].flatMap(c=>(S.inv[c]||[])).filter(i=>i.qty===null||i.qty>0);
   const spices=(S.inv.epices||[]).map(i=>i.name);
@@ -6186,8 +6228,6 @@ async function generateStockRecipes(){
   }else if(_remplacees){
     if(!await _confirmer((_remplacees>1?'Remplacer tes recettes IA ?':'Remplacer ta recette IA ?')+'\n\n'+_avert,{ok:'Générer',annuler:'Annuler'}))return;
   }
-  const btn=document.getElementById('gen-recipes-btn');
-  if(btn){btn.disabled=true;btn.textContent='Génération de '+besoin.n+' recette'+(besoin.n>1?'s':'')+'… (15-30s)';}
   const invList=foodItems.map(i=>{let m='';if(i.macPiece){m=`, PAR PIÈCE: ${i.macPiece.kcal}kcal ${i.macPiece.prot}P ${i.macPiece.gluc}G ${i.macPiece.lip}L (pièces ENTIÈRES)`;}else if(i.mac100){m=`, pour 100${i.unit==='ml'?'ml':'g'}: ${i.mac100.kcal}kcal ${i.mac100.prot}P ${i.mac100.gluc}G ${i.mac100.lip}L`;}if(i.pkg&&i.pkg.size>0){m+=`, EMBALLAGE ${i.pkg.size}${i.unit} (multiples de ${i.pkg.size}${i.unit})`;}return `${i.id} = ${i.name} (${i.qty===null?'en stock':i.qty+i.unit+' dispo'}${m})`;}).join('\n');
   const spiceList=spices.length?spices.join(', '):'aucune';
   const _soon=[];Object.values(S.inv).forEach(arr=>(arr||[]).forEach(it=>{const e=effDlc(it);if(!e)return;const dd=Math.round((new Date(e)-new Date(getToday()))/864e5);if(dd>=0&&dd<14&&(it.qty===null||it.qty>0))_soon.push(it.name+' ('+dd+'j)');}));
@@ -6227,6 +6267,7 @@ RÈGLES ABSOLUES:
 - Assaisonne les plats SALÉS avec l'épice PERTINENTE (curry sur un curry, paprika sur une viande, ail dans un wok...), mais JAMAIS de la salade au hasard. Les plats SUCRÉS (bowls sucrés, shakes, compotes, fruits) ne reçoivent PAS d'épices salées.
 - recettes vari\u00e9es, savoureuses et COH\u00c9RENTES : de vrais plats \u00e9quilibr\u00e9s, pas de simples assemblages. Associe intelligemment prot\u00e9ines + f\u00e9culents + l\u00e9gumes/sauce.
 - privil\u00e9gie la qualit\u00e9 \u00e0 la quantit\u00e9 : chaque recette doit \u00eatre excellente.`;
+  _majGenBtn('Génération de '+besoin.n+' recette'+(besoin.n>1?'s':'')+'… (15-30s)');
   try{
     // gpt-oss-120b avec un vrai temps de reflexion : recettes bien plus coherentes
     // (03/10/2026). Repli sur le 20b si le quota gratuit refuse une requete trop grosse.
@@ -6247,7 +6288,7 @@ RÈGLES ABSOLUES:
     try{recipes=extractJSONArray(att.raw);}catch(pe){recipes=null;}
     if((!recipes||!recipes.length)&&(att.d.truncated||att.d.empty)){
       // Reponse coupee ou vide : on redemande plus court
-      if(btn)btn.textContent='Nouvelle tentative…';
+      _majGenBtn('Nouvelle tentative…');
       att=await _ask(Math.max(1,Math.ceil(besoin.n/2)),3000);
       try{recipes=extractJSONArray(att.raw);}catch(pe2){recipes=null;}
     }
@@ -6265,17 +6306,19 @@ RÈGLES ABSOLUES:
       const m=matchIngToInventory(g.name||g.id||'');
       return m?m.id:null;
     };
-    const newRecipes=recipes.map((r,idx)=>{
-      const used=(r.ingredients||[]).map(g=>{
+    const newRecipes=recipes.filter(r=>r&&typeof r==='object').map((r,idx)=>{
+      const used=(Array.isArray(r.ingredients)?r.ingredients:[]).filter(g=>g&&typeof g==='object').map(g=>{
         const id=resolveId(g);
         if(!id)return null;
         const it=findItem(id);
-        let qty=parseFloat(g.qty)||50;
+        let qty=parseFloat(g.qty);
+        if(!(qty>0))qty=it&&!_itemAuPoids(it)?1:50;   /* quantite oubliee : 1 piece, ou 50 g */
+        else if(it&&g.unit){const c=_enUniteDe(it,qty,_uPoids(g.unit)?g.unit:'pc');if(c>0)qty=_itemAuPoids(it)?Math.round(c):_arrPieces(c);}   /* « 200 g » d'un article compte en pieces */
         // Clamp la quantité au stock dispo pour que canCook passe
         if(it&&it.qty!==null&&qty>it.qty)qty=it.qty;
         return{id,qty};
       }).filter(Boolean);
-      let steps=Array.isArray(r.steps)?r.steps.filter(s=>s&&s.trim()):[];
+      let steps=(Array.isArray(r.steps)?r.steps:(typeof r.steps==='string'?[r.steps]:[])).map(s=>String(s&&typeof s==='object'?(s.text||s.step||s.description||''):(s==null?'':s)).trim()).filter(Boolean);   /* une etape mal formee ne perd plus toute la serie */
       // Si une seule étape avec des séparateurs, la découper
       if(steps.length===1&&/[.;]\s+\S/.test(steps[0])){
         steps=steps[0].split(/(?<=[.;])\s+/).map(s=>s.trim()).filter(Boolean);
@@ -6299,9 +6342,9 @@ RÈGLES ABSOLUES:
     });
     S.aiRecipes=gardees.concat(newRecipes);
     S.aiRecipes.forEach(r=>{r.profile=ACTIVE_PROFILE;if(!RCP.find(x=>x.id===r.id))RCP.push(r);});
-    saveState();render();
+    _genEnCours='';saveState();render();
   }catch(e){
-    if(btn){btn.disabled=false;btn.innerHTML=_ic('relance')+'Inventer des recettes avec mon stock';}
+    _genEnCours='';const btn=document.getElementById('gen-recipes-btn');if(btn){btn.disabled=false;btn.innerHTML=_ic('relance')+'Inventer des recettes avec mon stock';}
     if(e.message!=='NO_KEY')_alerte('⚠ '+_aiFriendlyErr(e));
   }
 }
@@ -6478,7 +6521,7 @@ function _versMesRecettes(r){
 
 function _aiRetryNotice(sec){
   const t=Math.ceil(sec);
-  ['addmeal-textarea','photo-status','burn-est-btn'].forEach(function(id){
+  ['addmeal-analyzing-note','photo-status','burn-est-btn'].forEach(function(id){   /* la note de l'ecran d'analyse : la zone de texte est cachee a ce moment-la */
     const el=document.getElementById(id);if(!el)return;
     const msg='\u23f3 Quota IA atteint \u2014 nouvelle tentative dans '+t+' s\u2026';
     if(el.placeholder!==undefined&&el.tagName==='TEXTAREA')el.placeholder=msg;else el.textContent=msg;
@@ -6486,10 +6529,13 @@ function _aiRetryNotice(sec){
 }
 function _aiFriendly(msg){
   if(!msg)return 'Erreur \u2014 r\u00e9essaie';
+  if(msg==='NO_KEY'||msg==='NO_GEMINI_KEY')return 'Ajoute une cl\u00e9 d\u2019IA dans les R\u00e9glages';
   if(/rate.?limit/i.test(msg)){
-    const m=msg.match(/try again in ([\d.]+)\s*s/i);
-    return '\u23f3 Quota IA atteint \u2014 patiente '+(m?Math.ceil(parseFloat(m[1]))+' s':'une minute')+' puis r\u00e9essaie.';
+    /* Groq ecrit « 7.66s », « 14m7.2s » ou « 2h3m0s » */
+    const m=msg.match(/try again in (?:(\d+)h)?(?:(\d+)m)?(?:([\d.]+)\s*s)?/i),s=m?(+m[1]||0)*3600+(+m[2]||0)*60+(+m[3]||0):0;
+    return '\u23f3 Quota IA atteint \u2014 patiente '+(!s?'une minute':s<90?Math.ceil(s)+' s':s<5400?Math.ceil(s/60)+' min':Math.ceil(s/3600)+' h')+' puis r\u00e9essaie.';
   }
+  const _ht=msg.match(/HTTP (\d{3})/);if(_ht)return 'Service indisponible en ce moment (erreur '+_ht[1]+'), r\u00e9essaie dans quelques minutes';
   if(msg.indexOf('NETWORK:timeout')>=0)return 'Trop long \u2014 r\u00e9seau lent, r\u00e9essaie';
   if(msg.indexOf('NETWORK:')===0)return 'Pas de connexion \u2014 r\u00e9essaie';
   if(/Request too large|reduce your message size/i.test(msg))return 'photo trop lourde pour le quota gratuit de Groq';
@@ -6518,7 +6564,8 @@ async function callAI(messages,maxTokens=300,system=null,modelOverride=null,temp
   const hasImg=messages.some(m=>Array.isArray(m.content)&&m.content.some(p=>p.type==='image'));
   if(!gq&&!gm){openSettings();throw new Error('NO_KEY');}
   const parGemini=async()=>{const g=await _callGemini(messages,maxTokens,system,temperature);_derniereIA='gemini';return g;};
-  const parGroq=async()=>{const r=await _callGroq(messages,maxTokens,system,modelOverride,temperature,seed,_retried,opts);_derniereIA='groq';return r;};
+  /* quota Groq atteint et Gemini disponible : on ne patiente pas plus de 4 s, Gemini prend la suite (avant : jusqu'a 50 s d'attente muette) */
+  const parGroq=async()=>{const r=await _callGroq(messages,maxTokens,system,modelOverride,temperature,seed,_retried,gmOk&&!hasImg?Object.assign({attenteMax:4},opts):opts);_derniereIA='groq';return r;};
   /* opts.sansGemini : Groq seul (s'il y a une cle Groq), l'appelant gere lui-meme la suite (recettes : 120b, puis 20b, puis Gemini) */
   const gmOk=gm&&!(opts&&opts.sansGemini&&gq);
   const ordre=(hasImg?[gmOk&&parGemini,gq&&parGroq]:[gq&&parGroq,gmOk&&parGemini]).filter(Boolean);
@@ -6595,12 +6642,12 @@ async function _callGroq(messages,maxTokens=300,system=null,modelOverride=null,t
       headers:{'Content-Type':'application/json','Authorization':`Bearer ${key}`},
       body:JSON.stringify(_body),signal:_ctrl.signal
     });
-    data=await resp.json();
+    try{data=await resp.json();}catch(e){if(e&&e.name==='AbortError')throw e;data={error:{message:'HTTP '+(resp.status||'?')}};}   /* page d'erreur (502, 503) : c'est le service, pas le reseau */
   }catch(netErr){throw new Error(netErr.name==='AbortError'?'NETWORK:timeout':'NETWORK:'+netErr.message);}finally{clearTimeout(_tid);}
   if(data.error){
     const _em=data.error.message||JSON.stringify(data.error);
     const _wm=_em.match(/try again in ([\d.]+)\s*s/i);
-    if(!_retried&&!(opts&&opts.sansAttente)&&/rate.?limit/i.test(_em)&&_wm){
+    if(!_retried&&!(opts&&opts.sansAttente)&&!(opts&&opts.attenteMax&&parseFloat((_wm||[])[1])>opts.attenteMax)&&/rate.?limit/i.test(_em)&&_wm){
       const _w=Math.min(50,parseFloat(_wm[1])+1.5);
       if(typeof _aiRetryNotice==='function')_aiRetryNotice(_w);
       await new Promise(r=>setTimeout(r,_w*1000));
@@ -6669,7 +6716,7 @@ async function _callGemini(messages,maxTokens,system,temperature,_modele,_sansBo
   try{
     resp=await fetch('https://generativelanguage.googleapis.com/v1beta/models/'+modele+':generateContent',
       {method:'POST',headers:{'Content-Type':'application/json','x-goog-api-key':key},body:JSON.stringify(body),signal:ctrl.signal});
-    data=await resp.json();
+    try{data=await resp.json();}catch(e){if(e&&e.name==='AbortError')throw e;data={error:{code:resp.status,message:'HTTP '+(resp.status||'?')}};}
   }catch(e){throw new Error(e.name==='AbortError'?'NETWORK:timeout':'NETWORK:'+e.message);}finally{clearTimeout(tid);}
   if(data&&data.error){
     if(body.generationConfig.thinkingConfig&&/thinking/i.test(data.error.message||''))return _callGemini(messages,maxTokens,system,temperature,_modele,true);
@@ -7444,7 +7491,7 @@ function renderRecettes(){
   return _tetePage('Recettes')
     +renderNightModal()
     +_htmlPourJour(urg?'':(fais?(fais>1?fais+' recettes faisables':'Une recette faisable')+' avec ton stock. ':''))
-    +(!getApiKey()?'<div class="k-avis" style="margin:0 0 12px;"><b>Sans clé d\u2019IA</b>Pas d\u2019analyse des repas décrits ou photographiés, ni de recettes inventées. Le reste marche.<div class="b"><button class="k-pt" onclick="openSettings()">Configurer</button></div></div>':'')
+    +(!_iaPrevue(false)?'<div class="k-avis" style="margin:0 0 12px;"><b>Sans clé d\u2019IA</b>Pas d\u2019analyse des repas décrits ou photographiés, ni de recettes inventées. Le reste marche.<div class="b"><button class="k-pt" onclick="openSettings()">Configurer</button></div></div>':'')
     +'<div class="k-puces" style="margin:0 -16px;padding:2px 16px;">'+MEAL_TABS.map(function(t){return '<button data-action="meal-tab" data-val="'+t.k+'" aria-pressed="'+(S.mealTab===t.k)+'">'+t.l+'</button>';}).join('')+'</div>'
     +(urg?renderDLCSection()+(l.length?'<div class="k-h2"><h2>À cuisiner sans attendre</h2></div>':''):'')
     +(urg&&!l.length?'':renderRecTri())
@@ -7452,9 +7499,9 @@ function renderRecettes(){
       :(urg?'':'<div class="k-vide">'+(S.mealTab==='favs'?'Touche l\u2019étoile d\u2019une recette pour la retrouver ici.'
         :(mine?'Tes recettes maison vivront ici : ingrédients de ton stock, tes étapes, tes moments. Elles se cuisinent comme les autres.'
         :(_catalogue()?'Aucune recette faisable pour ce moment.':'Pas encore de recettes. Remplis ton stock, puis « Inventer des recettes » te propose des plats faits avec ce que tu as'+(_iaPrevue(false)?'':' (il faut une clé d\u2019IA, voir Réglages)')+'.')))+'</div>'))+'</div>'
-    +'<button id="gen-recipes-btn" class="k-ajout" style="margin-top:24px;" onclick="generateStockRecipes()">'+_ic('relance')+'Inventer des recettes avec mon stock</button>'
+    +'<button id="gen-recipes-btn" class="k-ajout" style="margin-top:24px;"'+(_genEnCours?' disabled':'')+' onclick="generateStockRecipes()">'+(_genEnCours||_ic('relance')+'Inventer des recettes avec mon stock')+'</button>'
     +'<button class="k-ajout" style="margin-top:9px;" onclick="openCustRec()">'+_ic('plus')+'Écrire la mienne</button>'
-    +(ia?'<button class="k-lien" style="margin-top:8px;color:var(--red);" onclick="clearAIRecipes()">'+(ia>1?'Effacer les '+ia+' recettes de l\u2019IA':'Effacer la recette de l\u2019IA')+'</button>':'');
+    +(ia?'<button class="k-lien" style="margin-top:8px;color:var(--red);" onclick="clearAIRecipes()">'+(ia>1?'Effacer les recettes de l\u2019IA':'Effacer la recette de l\u2019IA')+'</button>':'');
 }
 // La recette en plein ecran. Rendue dans #root, hors de #tabpane : les clics (data-action) y passent
 // comme ailleurs, et chaque rendu garde sa position (_avantRendu / _apresRendu).
@@ -8077,7 +8124,7 @@ function _guessRayon(name){
   return 'divers';
 }
 function addScannedToShop(name,macros,qtyStr){
-  var _ex={mac100:macros||null,pkg:qtyStr||''};if(_dernierNova)_ex.nova=_dernierNova;
+  var _ex={mac100:(macros&&!macros.vide)?macros:null,pkg:qtyStr||''};if(_dernierNova)_ex.nova=_dernierNova;
   var id=_ajouterAuxCourses(name,_guessRayon(name),_ex);
   saveState();
   S.mainTab='courses';
@@ -8135,7 +8182,7 @@ function _virg(v,n){return (+v).toFixed(n).replace('.',',');}
 function _signe(v){return v>0?'+':(v<0?'−':'');}
 function _fmtKg(v){return _signe(v)+_virg(Math.abs(v),1)+' kg';}
 function _wDateLabel(d){var p=(d||'').split('-');return p.length===3?p[2]+'/'+p[1]:d;}
-function addWeight(){var el=document.getElementById('weight-input');if(!el)return;var w=parseFloat((el.value||'').replace(',','.'));if(!w||w<30||w>400){el.style.borderColor='var(--red)';el.focus();return;}S.weights=S.weights||[];var i=S.weights.findIndex(function(x){return x.d===S.today;});if(i>=0)S.weights[i].w=w;else S.weights.push({d:S.today,w:w});S.weights.sort(function(a,b){return a.d<b.d?-1:1;});_fermerFeuille('pesee');saveState();render();_annulable('Pesée notée : '+_virg(w,1)+' kg');}
+function addWeight(){var el=document.getElementById('weight-input');if(!el)return;var w=parseFloat((el.value||'').replace(',','.'));if(!w||w<30||w>400){el.style.borderColor='var(--red)';var er=document.getElementById('pesee-ecart');if(er){er.style.color='var(--red)';er.textContent='Indique un poids entre 30 et 400 kg.';}el.focus();return;}S.weights=S.weights||[];var i=S.weights.findIndex(function(x){return x.d===S.today;});if(i>=0)S.weights[i].w=w;else S.weights.push({d:S.today,w:w});S.weights.sort(function(a,b){return a.d<b.d?-1:1;});_fermerFeuille('pesee');saveState();render();_annulable('Pesée notée : '+_virg(w,1)+' kg');}
 function delWeight(d){
   var l=S.weights||[],x=l.find(function(e){return e.d===d;});if(!x)return;
   S.weights=l.filter(function(e){return e.d!==d;});saveState();render();
@@ -8905,6 +8952,7 @@ function _pasPesee(p){var e=document.getElementById('weight-input');if(!e)return
 function _ecartPesee(){
   var e=document.getElementById('weight-input'),n=document.getElementById('pesee-ecart');if(!e||!n)return;
   var v=parseFloat(String(e.value).replace(',','.')),a=parseFloat(e.getAttribute('data-avant'));
+  n.style.color='';
   n.textContent=!(v>0)||!(a>0)?'À jeun, avant de boire : c\u2019est là que le chiffre est le plus stable.':(Math.abs(v-a)<0.05?'Comme la dernière fois':_fmtKg(v-a)+' depuis la dernière pesée');
 }
 /* le chemin vers l'objectif : Kakin marche jusqu'ou tu en es ; arrive, il fete ca au pied du drapeau */
@@ -9123,8 +9171,10 @@ function addScannedToMeal(name,mac100,qtyStr){
   var _fs=(typeof mac100.fib==='number')?mac100.fib:null;
   _scanBase={kcal:+mac100.kcal||0,prot:+mac100.prot||0,gluc:+mac100.gluc||0,lip:+mac100.lip||0,fib:_fs,unit:(pq&&pq.unit)||'g',qty:q};
   _pendingMeal={name:name,kcal:Math.round((mac100.kcal||0)*f),prot:Math.round((mac100.prot||0)*f),gluc:Math.round((mac100.gluc||0)*f),lip:Math.round((mac100.lip||0)*f),fib:(_fs===null?null:Math.round(_fs*f*10)/10)};
+  _addMealFreeItems=[];_addMealInvSuggestions=[];   /* rien du repas precedent */
   var ov=document.getElementById('addmeal-overlay');if(ov)ov.style.display='flex';
   applyPendingMealToConfirm();
+  if(mac100.vide)_alerte('Produit trouvé, sans ses valeurs\n\nOpenFoodFacts ne donne pas les calories de « '+name+' ». Recopie celles de l’étiquette.');
 }
 
 
@@ -9763,7 +9813,7 @@ function _vignetteLibre(m){
 // Reglages : roue dentee (23/12/2026, demande de Liam : l'icone du profil ne disait pas que c'etait un menu).
 // Point dore : cle d'IA a configurer. L'icone du profil reste dans le resume, en tete des Reglages.
 function _btnReglages(){
-  var sansCle=!getApiKey();
+  var sansCle=!_iaPrevue(false);   /* une cle Gemini seule suffit */
   return '<button id="btn-reglages" class="k-rond k-reglages" onclick="openSettings()" title="Réglages" aria-label="Réglages'+(sansCle?' : clé d\u2019IA à configurer':'')+'">'
     +_ic('roue')+(sansCle?'<i></i>':'')+'</button>';
 }
@@ -10379,7 +10429,8 @@ function _motSeche(){return _catalogue()===PROFIL_HERITE?'sèche':'perte de poid
 function _phaseJournee(day){
   if(day&&day!==S.today)return 'close';
   var h=heureProfil();
-  if(h<4)return 'fin';          // garde nocturne : on est encore sur la veille
+  /* entre minuit et 4 h, S.today est deja la nouvelle journee : elle commence (audit du 02/01/2027 ; avant, « fin » :
+     a 1 h du matin, le coach jugeait « tres basse » une journee d'une heure) */
   if(h<14)return 'debut';
   if(h<20)return 'milieu';
   return 'fin';
@@ -10870,6 +10921,9 @@ function openAddMeal(type,slot) {_scanBase=null;_erreurAjout('');
   _majFibAjout(null,false);
   document.getElementById('addmeal-title').textContent = 'Ajouter un repas';
   _addMealInvSuggestions = [];
+  _addMealFreeItems = [];   /* sinon les aliments estimes du repas precedent s'ajoutaient au suivant (audit du 02/01/2027) */
+  _pendingMeal = null;
+  {var _vf=document.getElementById('addmeal-verify');if(_vf)_vf.style.display='none';}
   _addMealBase = null;
   _addMealInvMode = false;
   _addMealDay = S.displayDate || S.today;
@@ -10974,7 +11028,7 @@ function overlayBackdrop(ev,el,closeFn){
 /* Clavier, sur PC (audit du 02/01/2027) : Echap ferme la fenetre du dessus comme un toucher sur le fond (meme question
    si une saisie serait perdue), Tab ne part plus derriere elle. Les dialogues ont leur propre Echap. */
 function _fenetreDevant(){
-  var l=[].slice.call(document.querySelectorAll('div[id$="-overlay"],#recette-plein,#cuisine-plein')).filter(function(o){return getComputedStyle(o).display!=='none'&&o.getClientRects().length>0;});
+  var l=[].slice.call(document.querySelectorAll('div[id$="-overlay"],#recette-plein,#cuisine-plein,#menu-ajout')).filter(function(o){return getComputedStyle(o).display!=='none'&&o.getClientRects().length>0;});
   var z=function(o){return +getComputedStyle(o).zIndex||0;};
   return l.sort(function(a,b){return z(a)-z(b);}).pop()||null;
 }
@@ -10983,9 +11037,9 @@ function _clavierFenetre(ev){
   var tu=document.getElementById('tuto');if(tu&&tu.getClientRects().length)return;
   var o=_fenetreDevant();if(!o)return;
   if(ev.key==='Escape'){
-    var b=o.querySelector('[data-action="fermer-recette"],.k-x,[aria-label="Fermer"]');if(!b)return;
+    var b=o.querySelector('[data-action="fermer-recette"],.k-x,[aria-label^="Fermer"]');if(!b)return;
     ev.preventDefault();
-    if(!(o.dataset&&o.dataset.touche==='1')){b.click();return;}
+    if(o.id==='burn-overlay'||!(o.dataset&&o.dataset.touche==='1')){b.click();return;}   /* Depense du jour pose sa propre question */
     _confirmer('Fermer sans enregistrer ?\n\nLa saisie en cours sera perdue.',{ok:'Fermer sans enregistrer',annuler:'Continuer',danger:true}).then(function(ok){if(ok){o.dataset.touche='';b.click();}});
     return;
   }
@@ -10995,7 +11049,7 @@ function _clavierFenetre(ev){
   if(i<0||(ev.shiftKey?i===0:i===f.length-1)){ev.preventDefault();f[ev.shiftKey?f.length-1:0].focus();}
 }
 try{document.addEventListener('keydown',_clavierFenetre);}catch(e){}
-function closeAddMeal() { document.getElementById('addmeal-overlay').style.display = 'none'; }
+function closeAddMeal() { _amGen++;   /* une analyse en cours est abandonnee */ document.getElementById('addmeal-overlay').style.display = 'none'; }
 
 /* ── Poids ou nombre (audit du 02/01/2027) ──
    Un article se compte au poids (g, ml) ou en nombre (pieces, pots, parts…). Compte au poids, ses macros « par piece »
@@ -11093,6 +11147,8 @@ function setInvMode(yes) {
   const inactiveStyle = 'padding:5px 12px;border-radius:6px;font-size:12px;cursor:pointer;background:transparent;border:0.5px solid color-mix(in srgb,var(--text) 12%,transparent);color:var(--text2);';
   if (yBtn) yBtn.style.cssText = yes ? activeStyle : inactiveStyle;
   if (nBtn) nBtn.style.cssText = !yes ? activeStyle : inactiveStyle;
+  if (yBtn) yBtn.textContent = yes ? 'Oui \u2713' : 'Oui';
+  if (nBtn) nBtn.textContent = yes ? 'Non' : 'Non \u2713';
   const sec = document.getElementById('inv-items-section');
   // Les lignes estimees par l'IA vivent dans cette section : elles doivent
   // rester visibles meme sans deduction d'inventaire, sinon elles disparaissent
@@ -11389,10 +11445,14 @@ async function reestimerLigne(i){
     var u=(p.u==='ml'||p.u==='pc'||p.u==='pcs')?p.u:(f.unit||'g');
     var m={kcal:+p.kcal||0,prot:+p.prot||0,gluc:+p.gluc||0,lip:+p.lip||0};
     if(typeof p.fib==='number'&&p.fib>=0)m.fib=p.fib;
+    _lireLignesEstimees();                 /* ce qui a ete corrige sur les autres lignes pendant l'attente */
+    i=(_addMealFreeItems||[]).indexOf(f);
+    if(i<0)return;                         /* ligne retiree, ou autre repas ouvert depuis */
     _addMealFreeItems[i]={n:p.n||nom,qty:q,baseQty:q,unit:(q>0?u:''),m:m,gPc:_poidsPiece(p,q,u),
       pu:(q>0?{kcal:m.kcal/q,prot:m.prot/q,gluc:m.gluc/q,lip:m.lip/q,fib:(typeof m.fib==='number'?m.fib/q:undefined)}:null)};
   }catch(e){
-    _alerte('Recalcul impossible : '+((e&&e.message)||e));
+    _lireLignesEstimees();
+    if((_addMealFreeItems||[]).indexOf(f)>=0)_alerte('Recalcul impossible\n\n'+_aiFriendlyErr(e));
   }finally{
     _ligneEnCours=-1;
     renderInvSuggestions(_addMealInvSuggestions);
@@ -13262,7 +13322,14 @@ function enregistrerProfil(){
   /* la repartition par defaut n'est pas recopiee dans le profil */
   if(rp&&MOMENTS.some(function(mo){return rp[mo.id]!==REPARTITION_DEFAUT[mo.id];}))p.repartition=rp;else delete p.repartition;
   var c=_lireCibles();
-  p.cibles=_ciblesValides(c)?c:(calculerCibles(p)||TARGETS);
+  /* un champ vide ou illisible remplacait en silence les quatre cibles par un calcul (audit du 02/01/2027) */
+  if(!_ciblesValides(c)){
+    _errProfil('Cibles du jour : indique les quatre valeurs (800 kcal au moins), ou touche « Recalculer ».');
+    var _mq=['kcal','prot','gluc','lip'].filter(function(k){return typeof c[k]!=='number'||!(c[k]>=(k==='kcal'?800:0));})[0],_mf=document.getElementById('pf-'+_mq);
+    if(_mf){_mf.style.borderColor='var(--red)';try{_mf.focus();}catch(e){}}
+    return;
+  }
+  p.cibles=c;
   S.profil=_neutre(p);
   if(+p.poidsVise>=30&&+p.poidsVise<=400)S.weightGoal=Math.round(+p.poidsVise*10)/10;   /* un seul poids vise */
   if(typeof p.pas==='number'&&p.pas>=0)S.pasBase=Math.round(p.pas);
@@ -13527,7 +13594,7 @@ async function ajouterIngLibrePlat(){
   var m100={kcal:lire('kcal'),prot:lire('prot'),gluc:lire('gluc'),lip:lire('lip')};
   if(m100.kcal===null){
     if(!getApiKey()&&!getGeminiKey()){if(st){st.style.color='var(--red)';st.textContent='Renseigne au moins les kcal, ou ajoute une clé Groq ou Gemini dans les Réglages pour l’estimation.';}return;}
-    var btn=document.getElementById('plat-l-btn');if(btn)btn.disabled=true;
+    var _pl=_plat,btn=document.getElementById('plat-l-btn');if(btn)btn.disabled=true;
     if(st){st.style.color='var(--text3)';st.textContent='Estimation en cours…';}
     try{
       var sys="Base de données nutritionnelles. Retourne UNIQUEMENT un JSON pour 100g: {\"kcal\":integer,\"prot\":number,\"gluc\":number,\"lip\":number,\"fib\":number} (fib = fibres en g).";
@@ -13539,10 +13606,11 @@ async function ajouterIngLibrePlat(){
       if(typeof p.fib==='number'&&p.fib>=0)m100.fib=_r1(p.fib);
     }catch(e){
       if(btn)btn.disabled=false;
-      if(st){st.style.color='var(--red)';st.textContent='Estimation impossible : '+String((e&&e.message)||'').slice(0,60)+'. Saisis les macros à la main.';}
+      if(st){st.style.color='var(--red)';st.textContent='Estimation impossible : '+_aiFriendlyErr(e).replace(/[.\s]+$/,'')+'. Saisis les macros à la main.';}
       return;
     }
-    if(!_plat)return;   // fenetre fermee pendant l'attente
+    if(_plat!==_pl)return;   // fenetre fermee, ou autre plat, pendant l'attente
+    _lireSaisiesPlat();
   }else{
     ['prot','gluc','lip'].forEach(function(k){if(m100[k]===null)m100[k]=0;});
     var fn=_fibParNom(nom);if(fn!==null)m100.fib=fn;
@@ -13996,6 +14064,7 @@ Réponds UNIQUEMENT en JSON sans markdown:
         return {id:s.id,name:s.name||(it&&it.name)||'?',qty:g,unit:(it&&it.unit==='ml')?'ml':'g',baseQty:g,m};
       });
       if(!_addMealInvSuggestions.length)_addMealInvSuggestions=_invFallbackSuggestion();
+      _addMealFreeItems=[];
       _addMealBase={kcal:0,prot:0,gluc:0,lip:0};
       document.getElementById('addmeal-analyzing').style.display = 'none';
       document.getElementById('addmeal-confirm').style.display = 'block';
@@ -14041,10 +14110,13 @@ Réponds UNIQUEMENT en JSON sans markdown:
 function confirmAddMealFinal() {
   if(!moment(_amSlot)){_alerte(MSG_MOMENT_REQUIS);return;}   /* avant toute deduction du stock */
   const name = _saisie('addmeal-name') || 'Repas libre';
-  const kcal = parseInt(document.getElementById('addmeal-kcal').value)||0;
-  const prot = parseInt(document.getElementById('addmeal-prot').value)||0;
-  const gluc = parseInt(document.getElementById('addmeal-gluc').value)||0;
-  const lip  = parseInt(document.getElementById('addmeal-lip').value)||0;
+  const _nb0 = function(i){return Math.max(0,Math.round(parseFloat(String(document.getElementById(i).value||'').replace(',','.'))||0));};   /* ni negatif, ni tronque */
+  const kcal = _nb0('addmeal-kcal'), prot = _nb0('addmeal-prot'), gluc = _nb0('addmeal-gluc'), lip = _nb0('addmeal-lip');
+  /* formulaire laisse vide : rien a compter (avant : un « Repas libre » a 0 kcal) */
+  if(!_saisie('addmeal-name')&&!kcal&&!prot&&!gluc&&!lip&&!(_addMealFreeItems||[]).length
+     &&!(_addMealInvMode&&document.querySelector('#inv-items-section input[type="checkbox"]:checked'))){
+    _alerte('Ce repas est vide\n\nIndique au moins un nom ou des calories.');return;
+  }
   const fib  = _lireFib('addmeal-fib');
 
   const _ings=[],_pr={};   /* _pr.manque : ce que le stock n'a pas pu donner (voir _prendreStock) */
