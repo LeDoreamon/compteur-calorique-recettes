@@ -11,6 +11,8 @@ const ecran=a=>a.X('(S.dayMeals[S.today]||[]).map(m=>m.name).join()');
 const aj=(a,n)=>a.X("S.dayMeals[S.today]=(S.dayMeals[S.today]||[]).concat(["+repas(n)+"]);saveState()");
 const tel=async(s,o)=>{const a=new Appareil(s,'tel','UA',o).demarrer();ok(await a.pret(),'pas chargee');await attendre(7);return a;};
 const lire=(s,...p)=>s.lire(['users','UA'].concat(p));
+/* derniere version mise de cote (users/<uid>/filets/<date>) */
+const dernierFilet=s=>{const f=lire(s,'filets')||{},k=Object.keys(f).sort().pop();return f[k]||{state:'{}'};};
 /* l'autre appareil ecrit : revision, contenu, date */
 const pcEcrit=s=>{const e=s.arbre.users.UA.state;e.rev++;e.revOk=e.rev;e.savedAt='2027-05-05T11:30:00.000Z';e.dayMeals[J]={0:JSON.parse(repas('PC'))};};
 const jusqua=async(f,sec)=>{for(let i=0;i<(sec||25)*4;i++){if(f())return true;await attendre(0.25);}return false;};
@@ -44,8 +46,8 @@ t('deux appareils en meme temps : les deux repas survivent (a l\'ecran, dans le 
 t('*** « Recharger » : ce qui n\'etait qu\'ici est mis de cote avant ; filet refuse : rien n\'est remplace ***',async()=>{
   const s=monde(),a=await tel(s);a.net.coupe=true;aj(a,'TEL');await attendre(3);
   pcEcrit(s);
-  a.net.coupe=false;a.net.filtre=n=>/PUT filet/.test(n)?503:'';await a.X('_reloadFromServer()');await attendre(2);eq(ecran(a),'TEL','remplace sans filet');eq(a.X('_syncStatus'),'conflict');
-  a.net.filtre=null;await a.X('_reloadFromServer()');await attendre(2);eq(ecran(a),'PC');eq(noms(JSON.parse(lire(s,'filet','state'))),'TEL');
+  a.net.coupe=false;a.net.filtre=n=>/PUT filets/.test(n)?503:'';await a.X('_reloadFromServer()');await attendre(2);eq(ecran(a),'TEL','remplace sans filet');eq(a.X('_syncStatus'),'conflict');
+  a.net.filtre=null;await a.X('_reloadFromServer()');await attendre(2);eq(ecran(a),'PC');eq(noms(JSON.parse(dernierFilet(s).state)),'TEL');
   /* modification pas encore enregistree : mise de cote aussi */
   await attendre(4);s.filets.length=0;a.X("S.favs=['fav_ici']");await a.X('_reloadFromServer()');await attendre(2);ok(s.filets.length&&/fav_ici/.test(s.filets[0].state),'favori non enregistre perdu');a.tuer();
 });
@@ -75,8 +77,8 @@ t('*** sauvegarde quotidienne : une par jour, la plus ancienne part au-dela de 1
 });
 t('*** restaurer une sauvegarde : l\'etat actuel est mis de cote, le resultat part au cloud ; import : activites comprises ***',async()=>{
   const s=monde(),a=await tel(s);aj(a,'AVANT');await attendre(4);const st=JSON.parse(a.X('JSON.stringify(_etatPourEnvoi(1))'));st.dayMeals[J]=[JSON.parse(repas('SAUVE'))];s.ecrire(['users','UA','backups','2027-05-01'],{date:'2027-05-01',state:JSON.stringify(st)});
-  a.net.filtre=n=>/PUT filet/.test(n)?503:'';await a.X("restoreBackup('2027-05-01')");await attendre(3);eq(ecran(a),'AVANT','restauree sans filet');a.net.filtre=null;
-  await a.X("restoreBackup('2027-05-01')");await attendre(6);eq(ecran(a),'SAUVE');eq(noms(E(s)),'SAUVE','pas envoye');eq(noms(JSON.parse(lire(s,'filet','state'))),'AVANT','filet');
+  a.net.filtre=n=>/PUT filets/.test(n)?503:'';await a.X("restoreBackup('2027-05-01')");await attendre(3);eq(ecran(a),'AVANT','restauree sans filet');a.net.filtre=null;
+  await a.X("restoreBackup('2027-05-01')");await attendre(6);eq(ecran(a),'SAUVE');eq(noms(E(s)),'SAUVE','pas envoye');eq(noms(JSON.parse(dernierFilet(s).state)),'AVANT','filet');
   a.sb.__A.f={state:st,burn:{'2027-05-02':{steps:12345}}};a.sb.__A.f=JSON.stringify(Object.assign({app:'dorayaki',format:2},a.sb.__A.f));a.X('_exportFile=function(n,m,c){__A.exp=c;}');
   a.X("_burnData={'2027-05-02':{steps:12345}}");await a.X('exportBackup()');const f=a.sb.__A.exp;a.X('_burnData={}');a.sb.__A.f=f;await a.X('_restaurerSauvegarde(_lireSauvegarde(__A.f))');await attendre(4);eq((lire(s,'burn','2027-05-02')||{}).steps,12345,'activite importee');a.tuer();
 });

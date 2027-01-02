@@ -243,7 +243,8 @@ await t('l etat distant est mis de cote si l utilisateur force',async()=>{
   const src=require('fs').readFileSync('index.html','utf8');
   const i=src.indexOf('const _newRev=_rr+1;');
   const b=src.slice(i-1600,i);
-  if(!/'\/filet'/.test(b))throw new Error('aucune mise de cote avant ecrasement force');
+  if(!/_mis=!_aj\|\|await _ecrireFilet\('écrasement volontaire'/.test(b))throw new Error('aucune mise de cote avant ecrasement force');
+  if(!/if\(!_mis\)\{_envoiRate\([^)]*\);return;\}/.test(b))throw new Error('ecrase meme sans copie');
 });
 
 console.log('\n=== Z9. Enregistrement partiel et revision reservee (07/10/2026) ===');

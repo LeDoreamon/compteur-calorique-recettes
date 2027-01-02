@@ -562,7 +562,8 @@ body.k-plein { overflow: hidden; }
 .k-sw[aria-checked="true"]::after { background-color: var(--bon-f); background-image: radial-gradient(circle at 34px 50%, #fff 10px, transparent 10.5px); }
 .k-sw:active { transform: none; }
 .k-ranger { margin: 0 0 12px; padding: 12px 15px 5px; border-radius: 20px; background: var(--bg2); }
-.k-ranger h2 { font-size: 15.5px; }
+.k-ranger h2 { font-size: 15.5px; flex: 1; min-width: 0; }
+.kr-tete { display: flex; align-items: center; gap: 14px; }
 .k-l { display: flex; align-items: center; gap: 9px; min-height: 50px; padding: 5px 0; border-bottom: 1px solid var(--border); font-size: 14px; }
 .k-l:last-child { border-bottom: 0; }
 .k-l > .g { flex: 1; min-width: 0; padding: 0; border: 0; background: none; color: var(--text); font-size: 14px; font-weight: 700; line-height: 1.3; text-align: left; }
@@ -774,7 +775,7 @@ div[id$="-overlay"] button:not([class*="k-"]):not(.inv-onglet):not(.mdp-oeil) { 
     <a id="set-guide" href="guide.pdf" target="_blank" rel="noopener" style="display:block;box-sizing:border-box;width:100%;margin-top:10px;padding:10px;background:transparent;border:0.5px solid var(--border);border-radius:8px;color:var(--text2);font-size:13px;text-align:center;text-decoration:none;">Guide d'utilisation (PDF)</a>
     <button onclick="closeSettings();deconnexion()" style="width:100%;margin-top:10px;padding:10px;background:transparent;border:0.5px solid color-mix(in srgb,var(--red) 40%,transparent);border-radius:8px;color:var(--red);font-size:13px;cursor:pointer;">Se déconnecter</button>
     <button onclick="closeSettings();demanderSuppressionCompte()" style="display:block;margin:14px auto 0;background:none;border:0;padding:6px 10px;color:var(--red);font-size:12px;cursor:pointer;font-family:inherit;text-decoration:underline;">Supprimer mon compte</button>
-    <div style="font-size:11px;color:var(--text3);text-align:center;margin-top:12px;">Dorayaki · build 2027-01-02 13h01 · <button class="k-touche" onclick="montrerNouveautes()" style="background:none;border:0;padding:0;color:var(--blue);font-size:11px;cursor:pointer;font-family:inherit;text-decoration:underline;">Quoi de neuf ?</button></div>
+    <div style="font-size:11px;color:var(--text3);text-align:center;margin-top:12px;">Dorayaki · build 2027-01-02 16h09 · <button class="k-touche" onclick="montrerNouveautes()" style="background:none;border:0;padding:0;color:var(--blue);font-size:11px;cursor:pointer;font-family:inherit;text-decoration:underline;">Quoi de neuf ?</button></div>
   </div>
 </div>
 
@@ -1052,12 +1053,18 @@ div[id$="-overlay"] button:not([class*="k-"]):not(.inv-onglet):not(.mdp-oeil) { 
     <button onclick="lookupBarcode(document.getElementById('scan-code').value)" style="padding:11px 17px;background:var(--or);border:none;border-radius:9px;color:var(--sur-or);font-size:14px;font-weight:700;cursor:pointer;">OK</button>
   </div>
 </div>
-<script src="catalogue.js?v=2027-01-02-1301"></script>
+<script src="catalogue.js?v=2027-01-02-1609"></script>
 <script>
 // Nouveautes : a chaque build, une entree en tete (BUILD_ID = sw.js CACHE sans
 // « macros- »). Montrees une fois par appareil, a la premiere ouverture qui suit.
-const BUILD_ID='2027-01-02-1301';
+const BUILD_ID='2027-01-02-1609';
 const NOUVEAUTES=[
+  {b:'2027-01-02-1609',points:[
+    'Stock : « À ranger » est trié de A à Z, et tu peux le voir par rangement (frigo, congélateur, placards…), avec en bas ce que tu n’as encore jamais rangé.',
+    'Maintien et prise de masse : le grand chiffre de Jour tient compte de ton activité, comme la marge (« 400 kcal restantes » et plus « 100 au-dessus »). Le coach aussi, en maintien.',
+    'Bilan : une pesée isolée, après des fêtes par exemple, ne suffit plus à annoncer que tu stagnes ni à te proposer de baisser ta cible.',
+    'Réglages › Voir les sauvegardes : les 6 dernières versions mises de côté sont gardées, avec leur date, au lieu d’une seule.'
+  ]},
   {b:'2027-01-02-1301',points:[
     'Tes saisies sont mieux protégées : un repas, des pas ou une activité notés sans réseau, ou juste avant de fermer l’appli, ne se perdent plus, même si tu utilises deux appareils.',
     'Des aliments d’un repas abandonné en route pouvaient se glisser dans le repas suivant : c’est corrigé.',
@@ -3650,9 +3657,7 @@ async function _nettoyageDonnees(){
     var rs=await fetch(await fbUrl(ACTIVE_PROFILE+'/state'));if(!rs.ok)return;
     var brut=await rs.json();
     if(brut){
-      var rf=await fetch(await fbUrl(ACTIVE_PROFILE+'/filet'),{method:'PUT',headers:{'Content-Type':'application/json'},
-        body:JSON.stringify({at:new Date().toISOString(),remplacePar:'rangement des données ('+S.today+')',state:JSON.stringify(brut)})});
-      if(!rf.ok)return;                                  /* pas de filet : on ne touche a rien */
+      if(!(await _ecrireFilet('rangement des données ('+S.today+')',JSON.stringify(brut))))return;   /* pas de filet : on ne touche a rien */
     }
   }catch(e){_noterErreur('synchro','rangement : filet impossible');return;}
   if(libres)_migrerRepasLibres();
@@ -3949,6 +3954,7 @@ function _libErreurSynchro(m){
   if(/sans attendre/.test(m))return 'Ouverte sans attendre le cloud\n\nTu as choisi d\'ouvrir l\'appli pendant que la connexion traînait. '+suite;
   if(/AbortError|aborted|timeout/i.test(m))return 'Le cloud n\'a pas répondu à temps\n\nLe réseau est trop faible en ce moment. '+suite;
   if(/Load failed|Failed to fetch|NetworkError|Network request failed|TypeError/i.test(m))return 'Pas de connexion au cloud\n\nAucun réseau en ce moment. '+suite;
+  if(/^Écriture retardée/.test(m))return 'Envoi remis à plus tard\n\nLe cloud n\'a pas pu copier la version qu\'il contient, et l\'appli ne la remplace pas sans cette copie. '+suite;
   var ht=m.match(/^Lecture — HTTP (\d+)/);
   /* surtout pas « deconnecte-toi » : la deconnexion efface la copie du telephone, donc ce qui n'est pas encore parti */
   if(ht)return 'Le cloud n\'a pas donné tes données (erreur '+ht[1]+')\n\nFerme puis rouvre l\'appli. Si ça continue, ne te déconnecte pas et envoie le rapport à Liam (Réglages › Un souci ?). '+suite;
@@ -4121,26 +4127,53 @@ async function _cloudInchange(){
 }
 /* _empreinteRef et _toutRef = contenu que le cloud a confirme (null = inconnu) */
 function _modifsLocalesEnAttente(){return _empreinteRef===null?(_nonEnvoye||_toutRef===null):_empreinteEtat()!==_empreinteRef;}
-/* etat courant copie dans le filet ; true si le cloud l'a pris */
-async function _poserFilet(motif){
+// ── Copies de secours, « filets » (plusieurs depuis le 02/01/2027, accord de Liam) ──
+// Toute version remplacee part d'abord dans users/<uid>/filets/<date>, une cle par copie ; les
+// FILETS_MAX plus recentes sont gardees. Avant : une seule place (users/<uid>/filet), donc deux
+// remplacements d'affilee perdaient la premiere. L'ancienne place est encore lue (et ecrite par un
+// appareil reste sur une vieille version) ; elle compte comme les autres et part a son tour.
+const FILETS_MAX=6;
+function _dateFilet(cle){var m=/^(\d{4}-\d\d-\d\d)T(\d\d)-(\d\d)-(\d\d)-(\d{3})Z(-[a-z0-9]{1,8})?$/.exec(cle);return m?m[1]+'T'+m[2]+':'+m[3]+':'+m[4]+'.'+m[5]+'Z':'';}
+/* true seulement si le cloud l'a prise */
+async function _ecrireFilet(motif,texte){
   try{
-    var r=await fetch(await fbUrl(ACTIVE_PROFILE+'/filet'),{method:'PUT',headers:{'Content-Type':'application/json'},
-      body:JSON.stringify({at:new Date().toISOString(),remplacePar:motif,state:JSON.stringify(_assainirCles(_etatPourEnvoi(_stateRev)))})});
-    if(r&&r.ok){_nettoyageFait=true;return true;}
+    if(!texte)return false;
+    if(/groqKey|geminiKey/.test(texte))texte=JSON.stringify(_sansCles(JSON.parse(texte)));
+    var at=new Date().toISOString(),cle=at.replace(/[:.]/g,'-')+'-'+Math.floor(Math.random()*46656).toString(36);
+    var r=await fetch(await fbUrl(ACTIVE_PROFILE+'/filets/'+cle),{method:'PUT',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({at:at,remplacePar:motif,state:texte})});
+    if(!r||!r.ok)return false;
+    _elaguerFilets('/filets/'+cle);
+    return true;
+  }catch(e){return false;}
+}
+/* [{chemin,at}], la plus recente d'abord ; leve une erreur si le cloud ne repond pas */
+async function _listeFilets(){
+  var u=await fbUrl(ACTIVE_PROFILE+'/filets'),r=await fetch(u+(u.indexOf('?')>=0?'&':'?')+'shallow=true');
+  if(!r.ok)throw new Error('HTTP '+r.status);
+  var l=Object.keys((await r.json())||{}).filter(_dateFilet).map(function(k){return {chemin:'/filets/'+k,at:_dateFilet(k)};});
+  var ra=await fetch(await fbUrl(ACTIVE_PROFILE+'/filet/at')),a=ra.ok?await ra.json():null;
+  if(typeof a==='string'&&a)l.push({chemin:'/filet',at:a});
+  return l.sort(function(x,y){return x.at<y.at?1:(x.at>y.at?-1:0);});
+}
+/* la copie qui vient d'etre ecrite n'est jamais retiree, meme si l'horloge de l'appareil retarde */
+async function _elaguerFilets(neuve){
+  try{
+    var l=(await _listeFilets()).filter(function(f){return f.chemin!==neuve;}).slice(FILETS_MAX-1);
+    for(var i=0;i<l.length;i++)await fetch(await fbUrl(ACTIVE_PROFILE+l[i].chemin),{method:'DELETE'});
   }catch(e){}
-  return false;
+}
+/* etat courant mis de cote */
+async function _poserFilet(motif){
+  try{return await _ecrireFilet(motif,JSON.stringify(_assainirCles(_etatPourEnvoi(_stateRev))));}catch(e){return false;}
 }
 async function _mettreDeCoteLocal(texte){
-  try{
-    if(!texte||texte.length<200)return false;
-    var r=await fetch(await fbUrl(ACTIVE_PROFILE+'/filet'),{method:'PUT',headers:{'Content-Type':'application/json'},
-      body:JSON.stringify({at:new Date().toISOString(),remplacePar:MOTIF_AUTRE_APPAREIL,state:texte})});
-    if(r&&r.ok){_nettoyageFait=true;return true;}   /* le rangement du jour n'ecrasera pas ce filet */
-  }catch(e){}
-  return false;
+  if(!texte||texte.length<200)return false;
+  return _ecrireFilet(MOTIF_AUTRE_APPAREIL,texte);
 }
-var _rechDeCote=false;
+var _rechDeCote=false,_envoiForce=false;
 async function _reloadFromServer(silencieux){
+  _envoiForce=false;
   var _deCote=false;
   if(_loaded&&_modifsLocalesEnAttente()){
     _garderIci(true);
@@ -4229,7 +4262,7 @@ function _dlgSuivant(){
   };
   /* Echap repond a la question et s'arrete la (la fenetre dessous ne se ferme pas avec) ; Tab reste dans la boite */
   var clavier=function(e){
-    if(e.key==='Escape'){e.preventDefault();if(e.stopImmediatePropagation)e.stopImmediatePropagation();fermer(!o.annuler);return;}
+    if(e.key==='Escape'){e.preventDefault();if(e.stopImmediatePropagation)e.stopImmediatePropagation();fermer(o.echap===undefined?!o.annuler:o.echap);return;}
     if(e.key!=='Tab')return;
     var f=[].slice.call(fond.querySelectorAll('button,input,textarea')),i=f.indexOf(document.activeElement);if(!f.length)return;
     if(i<0||(e.shiftKey?i===0:i===f.length-1)){e.preventDefault();f[e.shiftKey?f.length-1:0].focus();}
@@ -4249,7 +4282,7 @@ function _dlgSuivant(){
 }
 // Question oui/non : resout true (bouton d'action) ou false (Annuler, Echap)
 function _confirmer(message,o){o=o||{};
-  return _dialogue({message:message,ok:o.ok||'Confirmer',annuler:o.annuler||'Annuler',danger:!!o.danger});}
+  return _dialogue({message:message,ok:o.ok||'Confirmer',annuler:o.annuler||'Annuler',danger:!!o.danger,echap:o.echap});}
 // Simple information, un seul bouton. Ne bloque pas : le code continue.
 function _alerte(message){return _dialogue({message:message,ok:'OK'});}
 function _texteNouveautes(liste){
@@ -4478,23 +4511,23 @@ async function _saveStateNow(){
   if(_rr!==null){
     var _volLocal=_volumeEtat(S), _volDist=await _remoteVol();
     if(_volDist!==null&&_volDist>20&&_volLocal<_volDist*0.6){
-      if(!(await _confirmer('\u26a0 Cet appareil s\'apprête à remplacer des données bien plus complètes.\n\n'
+      if(_envoiForce||!(await _confirmer('\u26a0 Cet appareil s\'apprête à remplacer des données bien plus complètes.\n\n'
         +'Ici : environ '+_volLocal+' éléments.\nSur le cloud : environ '+_volDist+' éléments.\n\n'
         +'Cela ressemble à un appareil resté en retard. Recharger la version du cloud est recommandé.',
-        {ok:'Recharger le cloud',annuler:'Envoyer quand même'}))){
-        // L'utilisateur choisit d'envoyer : on met l'etat distant de cote avant
+        {ok:'Recharger le cloud',annuler:'Envoyer quand même',echap:true}))){   /* Echap = le choix sans risque, pas l'envoi */
+        // L'utilisateur choisit d'envoyer : on met l'etat distant de cote avant ; sans cette copie, rien n'est ecrase
+        var _mis=false;
         try{
           var _av=await fetch(await fbUrl(ACTIVE_PROFILE+'/state'));
-          if(_av.ok){var _aj=await _av.json();
-            if(_aj)await fetch(await fbUrl(ACTIVE_PROFILE+'/filet'),{method:'PUT',
-              headers:{'Content-Type':'application/json'},
-              body:JSON.stringify({at:new Date().toISOString(),remplacePar:'écrasement volontaire',state:JSON.stringify(_aj)})});}
+          if(_av.ok){var _aj=await _av.json();_mis=!_aj||await _ecrireFilet('écrasement volontaire',JSON.stringify(_aj));}
         }catch(e){}
+        _envoiForce=!_mis;   /* deja repondu : le prochain essai retente la copie sans reposer la question */
+        if(!_mis){_envoiRate('Écriture retardée — version du cloud non mise de côté');return;}
       }else{
         await _reloadFromServer(false);
         return;
       }
-    }
+    }else _envoiForce=false;
   }
   const _newRev=_rr+1;
   /* Une seule cle invalide fait refuser tout l'etat par Firebase (HTTP 400) */
@@ -6943,7 +6976,7 @@ function ouvrirInfoMacro(cle){
   var inf=MACRO_INFOS[cle];if(!inf)return;
   var jour=S.displayDate||S.today;
   var repas=(S.dayMeals[jour]||[]);
-  var cible=(cle==='fib')?FIBRES_CIBLE:((TARGETS&&TARGETS[cle])||0);
+  var cible=(cle==='fib')?FIBRES_CIBLE:(cle==='kcal'?Math.round(_cibleDuJour(jour)):((TARGETS&&TARGETS[cle])||0));
   var inconnus=[];
   var lignes=repas.map(function(r){
     var _rc=findRecipe(r.rid),_nm=r.name||(_rc&&_rc.name)||'Repas';
@@ -6972,7 +7005,8 @@ function ouvrirInfoMacro(cle){
   }
   if(cle==='fib'&&inconnus.length)h+='<div style="margin-top:8px;font-size:11.5px;color:var(--gold);line-height:1.45;">Fibres inconnues pour : '+inconnus.join(', ')+'. Le total est un minimum ; tu peux renseigner les fibres dans la fiche de l\u2019article ou du repas.</div>';
   h+='<div style="margin-top:14px;padding-top:12px;border-top:0.5px solid var(--border);font-size:12px;color:var(--text2);line-height:1.5;">'+inf.texte+'</div>';
-  if(cible>0&&cle!=='fib')h+='<div style="margin-top:8px;font-size:11px;color:var(--text3);line-height:1.45;">Ta cible de '+cible+' '+inf.unite+" vient de ton profil : c'est un repère personnel, pas une norme.</div>";
+  var plus=cle==='kcal'?cible-Math.round(TARGETS.kcal):0;   /* maintien et prise : l'activite a compenser */
+  if(cible>0&&cle!=='fib')h+='<div style="margin-top:8px;font-size:11px;color:var(--text3);line-height:1.45;">Ta cible de '+(cible-plus)+' '+inf.unite+" vient de ton profil : c'est un repère personnel, pas une norme."+(plus>0?' Ce jour-là, '+plus+' kcal d\u2019activité à compenser s\u2019y ajoutent.':'')+'</div>';
   var t=document.getElementById('macroinfo-title');if(t)t.textContent=inf.titre;
   var b=document.getElementById('macroinfo-body');if(b)b.innerHTML=h;
   var o=document.getElementById('macroinfo-overlay');if(o)o.style.display='flex';
@@ -7246,7 +7280,7 @@ function _etatMoment(kcal,prot,partK,partP){
   return (prot>=partP*REPAS_PROT_OK)?'bien':'neutre';
 }
 function _carteMoment(mo,dd,lignes){
-  var part=_partMoment(mo.id),partK=Math.round(TARGETS.kcal*part),partP=Math.round(TARGETS.prot*part);
+  var part=_partMoment(mo.id),partK=Math.round(_cibleDuJour(dd)*part),partP=Math.round(TARGETS.prot*part);   /* hors seche, l'activite a compenser se repartit aussi */
   var k=0,p=0;lignes.forEach(function(l){k+=l.kcal;p+=l.prot;});
   var vide=!lignes.length,etat=vide?'vide':_etatMoment(k,p,partK,partP);
   var coul=etat==='dessus'?'var(--cuivre)':(etat==='bien'?'var(--green)':'');
@@ -7781,11 +7815,28 @@ function renderInv(){
   if(S.invDlcSort)return haut+'<div data-tri="1" style="margin-top:8px;">'+renderDlcSortedInventory()+'</div>';
   return haut+renderInvDiag()+renderConsommerVite()+renderPlatsMaison()+'<div id="inv-list">'+renderInvCats()+'</div>';
 }
-/* articles achetes, a ranger : en tete du stock */
+/* Articles achetes, a ranger : en tete du stock. De A a Z, ou par rangement (02/01/2027, demande de Liam ; avant : ordre des
+   courses) : celui ou l'article est deja range dans l'inventaire, meme epuise ; jamais range = groupe a part, en bas. */
+function _nomSing(s){return normMac(s).split(' ').map(function(m){return m.length>3?m.replace(/[sx]$/,''):m;}).join(' ');}   /* « Gnocchis » = « Gnocchi » */
+function _lieuDe(w){
+  var it=_articleDuStock(w),r=it?_catDe(it):null;
+  if(!r){var k=_nomSing(w&&w.name);
+    Object.keys(CINFO).forEach(function(c){if(!r&&k&&(S.inv[c]||[]).some(function(x){return x&&!x.plat&&_nomSing(x.name)===k;}))r=c;});
+    (S.deletedItems||[]).forEach(function(d){if(!r&&k&&d&&d.item&&!d.item.plat&&_nomSing(d.item.name)===k)r=d.cat;});}
+  return CINFO[r]?r:'';
+}
+function _triRanger(){try{return localStorage.getItem('dz_ranger_tri')==='lieu'?'lieu':'az';}catch(e){return 'az';}}
+function choisirTriRanger(t){if(_triRanger()===t)return;S._anim='tri';try{localStorage.setItem('dz_ranger_tri',t);}catch(e){}render();S._anim=null;}
 function _htmlARanger(){
   if(!S.waiting||!S.waiting.length)return '';
-  return '<div class="k-ranger"><h2>À ranger</h2>'+S.waiting.map(function(w){
-    return '<div class="k-l"><button class="g" onclick="openWaitingItem(\''+w.id+'\')">'+w.name+'</button><button class="k-pt" onclick="openWaitingItem(\''+w.id+'\')">Ranger</button><button class="k-x" style="margin:0 -10px 0 0;" onclick="deleteWaiting(\''+w.id+'\')" aria-label="Retirer">'+_ic('croix')+'</button></div>';}).join('')+'</div>';
+  var tri=_triRanger(),ordre=Object.keys(CINFO).concat(''),prec=null;
+  var l=S.waiting.filter(Boolean).map(function(w){return {w:w,c:tri==='lieu'?_lieuDe(w):''};}).sort(function(a,b){
+    return ordre.indexOf(a.c)-ordre.indexOf(b.c)||String(a.w.name||'').localeCompare(String(b.w.name||''),'fr',{sensitivity:'base',numeric:true});});
+  var bt=function(k,t){return '<button data-action="ranger-tri" data-val="'+k+'" class="rtri'+(tri===k?' on':'')+'" aria-pressed="'+(tri===k)+'">'+t+'</button>';};
+  return '<div class="k-ranger" data-tri="1"><div class="kr-tete"><h2>À ranger</h2>'+(l.length>1?bt('az','A à Z')+bt('lieu','Par rangement'):'')+'</div>'+l.map(function(x){
+    var w=x.w,tete='';
+    if(tri==='lieu'&&x.c!==prec){prec=x.c;tete='<div class="em-grp" style="color:'+(x.c?CINFO[x.c].coul:'var(--text3)')+';">'+(x.c?CINFO[x.c].label:'Jamais rangé')+'</div>';}
+    return tete+'<div class="k-l" data-cle="w-'+w.id+'"><button class="g" onclick="openWaitingItem(\''+w.id+'\')">'+w.name+'</button><button class="k-pt" onclick="openWaitingItem(\''+w.id+'\')">Ranger</button><button class="k-x" style="margin:0 -10px 0 0;" onclick="deleteWaiting(\''+w.id+'\')" aria-label="Retirer">'+_ic('croix')+'</button></div>';}).join('')+'</div>';
 }
 // Inventaire en onglets, une categorie a la fois (28/10/2026, demande de Liam : la liste
 // complete faisait 3 ecrans, 11 en mode Modifier). L'onglet est retenu par appareil.
@@ -8196,6 +8247,16 @@ function deleteShopItem(){
 // ─── SUIVI DU POIDS ─────────────────────────────────────────────────────────
 function _wMA(arr,idx,days){var endT=new Date(arr[idx].d).getTime();var startT=endT-(days-1)*864e5;var s=0,n=0;for(var j=0;j<=idx;j++){var t=new Date(arr[j].d).getTime();if(t>=startT&&t<=endT){s+=arr[j].w;n++;}}return n?s/n:arr[idx].w;}
 /* jour moyen (en jours) des pesees qui entrent dans _wMA */
+function _wNb(arr,idx,days){return arr.slice(0,idx+1).filter(function(x){return _wDays(arr[idx].d,x.d)<days;}).length;}   /* nombre de pesees dans cette moyenne */
+/* Fin de la periode dont on tire une tendance. Une pesee seule en 7 jours (retour de fetes, repas sale : surtout de l'eau) ne
+   decide de rien. Cas de Liam, 29/12/2026 : 98,7 kg apres 96,8 le 22, depense estimee de 3 067 a 2 281 kcal, « ta perte stagne »
+   et un bouton pour baisser la cible de 300 kcal. On s'arrete a la derniere semaine qui compte au moins deux pesees, si elle a
+   10 jours au plus ; qui ne se pese qu'une fois par semaine garde sa derniere pesee. */
+function _wFin(arr){
+  var f=arr.length-1;if(f<1||_wNb(arr,f,7)>=2)return f;
+  for(var e=f-1;e>0&&_wDays(arr[f].d,arr[e].d)<=10;e--)if(_wNb(arr,e,7)>=2)return e;
+  return f;
+}
 function _wMAjour(arr,idx,days){var endT=new Date(arr[idx].d).getTime(),startT=endT-(days-1)*864e5,s=0,n=0;for(var j=0;j<=idx;j++){var t=new Date(arr[j].d).getTime();if(t>=startT&&t<=endT){s+=t;n++;}}return (n?s/n:endT)/864e5;}
 function _wAgo(arr,days){if(!arr.length)return null;var tgt=new Date(arr[arr.length-1].d).getTime()-days*864e5;var best=null,bd=1e18;arr.forEach(function(x){var dd=Math.abs(new Date(x.d).getTime()-tgt);if(dd<bd){bd=dd;best=x;}});return{x:best,off:Math.round(bd/864e5)};}
 /* chiffres a virgule a l'ecran (« 102,8 kg », comme « 0,93 kg » de la marge) ; jamais pour un champ de saisie ou un export */
@@ -8561,7 +8622,7 @@ function avgMacrosOverDays(nDays){
 function estimateTDEE(){
   var arr=(S.weights||[]).slice().sort(function(a,b){return a.d<b.d?-1:1;});
   if(arr.length<2)return {ok:false,reason:'weights'};
-  var endIdx=arr.length-1;
+  var endIdx=_wFin(arr),isolee=endIdx<arr.length-1?arr[arr.length-1].d:'';
   var totalSpan=_wDays(arr[endIdx].d,arr[0].d);
   if(totalSpan<14)return {ok:false,reason:'span',span:totalSpan};
   var win=Math.min(28,totalSpan);
@@ -8591,7 +8652,7 @@ function estimateTDEE(){
   if(n<10)return {ok:false,reason:'logs',logs:n,need:10,ecartes:ecartes,seuil:Math.round(seuil)};
   var avgCal=sum/n;
   var deficitPerDay=deltaW*7700/days;
-  return {ok:true,tdee:Math.round(avgCal+deficitPerDay),avgCal:Math.round(avgCal),deltaW:deltaW,days:days,logs:n,perWeek:deltaW/days*7,ecartes:ecartes,seuil:Math.round(seuil)};
+  return {ok:true,tdee:Math.round(avgCal+deficitPerDay),avgCal:Math.round(avgCal),deltaW:deltaW,days:days,logs:n,perWeek:deltaW/days*7,ecartes:ecartes,seuil:Math.round(seuil),isolee:isolee};
 }
 function _statBox(lbl,val,tgt,unit,col){
   return '<div><b style="color:'+col+';">'+val+(unit?' '+unit:'')+'</b>'+lbl+'<br>cible '+tgt+unit+'</div>';
@@ -8641,6 +8702,7 @@ function renderTDEEBlock(t){
     '<div style="font-size:13px;font-weight:700;color:var(--text2);margin-bottom:5px;">Dépense réelle estimée</div>'+
     '<div style="display:flex;align-items:baseline;gap:8px;"><span style="font-size:27px;font-weight:700;color:var(--text);">'+t.tdee+'</span><span style="font-size:12px;color:var(--text3);">kcal/j</span></div>'+
     '<div style="font-size:11px;color:var(--text3);margin-top:4px;">Sur '+(t.days+1)+' jours : ~'+t.avgCal+' kcal/j mangées en moyenne ('+t.logs+' journée'+(t.logs>1?'s':'')+' complète'+(t.logs>1?'s':'')+'), poids '+perWeekTxt+'</div>'+
+    (t.isolee?'<div style="font-size:11px;color:var(--text3);margin-top:5px;line-height:1.4;">Ta pesée du '+_wDateLabel(t.isolee)+' est seule depuis 7 jours : elle ne compte pas encore ici, un seul chiffre bouge trop (eau, repas salé). Pèse-toi une autre fois et elle sera prise en compte.</div>':'')+
     ((t.ecartes&&t.ecartes.length)?'<div style="font-size:11px;color:var(--gold);margin-top:5px;line-height:1.4;">'+t.ecartes.length+' journée'+(t.ecartes.length>1?'s':'')+' écartée'+(t.ecartes.length>1?'s':'')+' (sous '+t.seuil+' kcal, saisie probablement incomplète) : '+t.ecartes.slice(0,6).join(', ')+(t.ecartes.length>6?'…':'')+'</div>':'')+
     '<div style="font-size:12px;color:var(--accent2);margin-top:9px;line-height:1.45;">'+tip+'</div>'+
     // Conseil chiffre : on peut l'appliquer d'un geste (cible modifiable ensuite dans le profil)
@@ -8890,7 +8952,7 @@ function renderCockpit(){
 function weightTrendPerWeek(){
   var w=(S.weights||[]).slice().sort(function(a,b){return a.d<b.d?-1:1;});
   if(w.length<2)return null;
-  var endIdx=w.length-1;
+  var endIdx=_wFin(w);
   if(_wDays(w[endIdx].d,w[0].d)<4)return null;
   var span=Math.min(28,_wDays(w[endIdx].d,w[0].d));
   var startTarget=shiftDate(w[endIdx].d,-span);
@@ -8899,7 +8961,7 @@ function weightTrendPerWeek(){
   var realSpan=_wDays(w[endIdx].d,w[startIdx].d);
   if(realSpan<3)return null;
   var ecartJ=_wMAjour(w,endIdx,7)-_wMAjour(w,startIdx,7);if(!(ecartJ>=3))ecartJ=realSpan;   /* entre les dates moyennes, comme estimateTDEE */
-  return {perWeek:(_wMA(w,endIdx,7)-_wMA(w,startIdx,7))/ecartJ*7,current:_wMA(w,endIdx,7)};
+  return {perWeek:(_wMA(w,endIdx,7)-_wMA(w,startIdx,7))/ecartJ*7,current:_wMA(w,w.length-1,7)};   /* rythme sans la pesee isolee ; position : la derniere moyenne, comme affichee */
 }
 
 function setWeightGoal(){
@@ -9297,7 +9359,8 @@ function renderCalendrier(){
 }
 /* Memes couleurs que le calendrier : bleu = en dessous, gris = journee non saisie ou incomplete */
 var _COUL_GRIS='rgba(140,151,171,.55)',_COUL_DESSOUS='color-mix(in srgb,var(--blue) 75%,transparent)';
-function _kcalColor(v){var t=TARGETS.kcal;if(!(v>=t*TDEE_SEUIL_JOUR))return _COUL_GRIS;if(v>t*1.1)return 'var(--orange)';if(v<t*0.9)return _COUL_DESSOUS;return 'var(--green)';}
+function _kcalColor(v,d){var t=TARGETS.kcal;if(!(v>=t*TDEE_SEUIL_JOUR))return _COUL_GRIS;if(d)t=_cibleDuJour(d);   /* hors seche, activite a compenser comprise, comme le calendrier */
+  if(v>t*1.1)return 'var(--orange)';if(v<t*0.9)return _COUL_DESSOUS;return 'var(--green)';}
 function _protColor(v){if(!(v>0))return _COUL_GRIS;return _protOk(v)?'var(--green)':_COUL_DESSOUS;}
 function _mtChart(hist,key,target,unit,colorFn){
   var W=320,H=92,padL=2,padR=36,top=8,bottom=18;
@@ -9315,7 +9378,7 @@ function _mtChart(hist,key,target,unit,colorFn){
     else{
       var bh=Math.max(2,v/maxV*chartH);
       var y=top+chartH-bh;
-      s+='<rect x="'+x.toFixed(1)+'" y="'+y.toFixed(1)+'" width="'+bw+'" height="'+bh.toFixed(1)+'" rx="2" fill="'+colorFn(v)+'"/>';
+      s+='<rect x="'+x.toFixed(1)+'" y="'+y.toFixed(1)+'" width="'+bw+'" height="'+bh.toFixed(1)+'" rx="2" fill="'+colorFn(v,hist[i].d)+'"/>';
     }
     if((n-1-i)%2===0){
       s+='<text x="'+(padL+i*slot+slot/2).toFixed(1)+'" y="'+(H-4)+'" font-size="11" fill="var(--text2)" text-anchor="middle">'+hist[i].d.slice(8)+'</text>';
@@ -9855,7 +9918,7 @@ function _htmlEtal(dd){
 /* par moment : kcal et proteines notees, nombre de repas, part de la cible, etat (_etatMoment) */
 function _kcalParMoment(dd){
   var o={};
-  MOMENTS.forEach(function(mo){var part=_partMoment(mo.id);o[mo.id]={k:0,p:0,n:0,partK:Math.round(TARGETS.kcal*part),partP:Math.round(TARGETS.prot*part)};});
+  MOMENTS.forEach(function(mo){var part=_partMoment(mo.id);o[mo.id]={k:0,p:0,n:0,partK:Math.round(_cibleDuJour(dd)*part),partP:Math.round(TARGETS.prot*part)};});
   (S.dayMeals[dd]||[]).forEach(function(m){var x=m&&o[m.slot],mc=_macrosRepas(m);if(!x||!mc)return;x.k+=mc.kcal;x.p+=mc.prot;x.n++;});
   MOMENTS.forEach(function(mo){var x=o[mo.id];x.etat=x.n?_etatMoment(x.k,x.p,x.partK,x.partP):'vide';});
   return o;
@@ -9874,8 +9937,8 @@ function _monterEtal(){
   if(cle!==_etalHumeurCle){_etalHumeurCle=cle;Etal.humeur(c.humeur||'pouce',c.variante);}
   if(!_etalOuvert&&typeof _loaded!=='undefined'&&_loaded){   /* l'ouverture de la boutique : le rideau se deroule, une fois par lancement */
     _etalOuvert=true;Etal.ouvrir();hero.classList.add('etal-ferme');setTimeout(function(){var h=document.getElementById('etal-hero');if(h)h.classList.remove('etal-ferme');},500);setTimeout(function(){_souhaiterAn();},1600);}
-  var m=getDayMacros(dd),r=Math.round(TARGETS.kcal-m.kcal),bt=document.getElementById('etal-reste');if(!bt)return;
-  bt.className=r<0?'trop':'';
+  var ra=_resteAffiche(dd),r=ra.r,bt=document.getElementById('etal-reste');if(!bt)return;
+  bt.className=ra.trop?'trop':'';
   bt.querySelector('span').textContent=r<0?'kcal au-dessus':(dd>S.today?'kcal à prévoir':(dd===S.today?'kcal restantes':'kcal sous la cible'));
   _roulerChiffre(bt.querySelector('b'),Math.abs(r));
 }
@@ -9946,8 +10009,8 @@ function _coachDuJour(dd){
   var m=getDayMacros(dd);
   if(dd>S.today){
     if(!(m.kcal>0))return {titre:'Demain est vide',corps:'Tu peux déjà y poser un repas, ou y copier un de ceux d\u2019aujourd\u2019hui.',humeur:'pouce'};
-    if(m.kcal>TARGETS.kcal)return {titre:'Demain est déjà plein',corps:_nb(m.kcal)+' kcal déjà posées, soit '+_nb(m.kcal-TARGETS.kcal)+' au-dessus de ta cible.',humeur:'pouce'};
-    return {titre:'Demain est lancé',corps:_nb(m.kcal)+' kcal déjà posées, il en restera '+_nb(Math.max(0,TARGETS.kcal-m.kcal))+'.',humeur:'pouce'};
+    var cd=_cibleDuJour(dd);if(m.kcal>cd)return {titre:'Demain est déjà plein',corps:_nb(m.kcal)+' kcal déjà posées, soit '+_nb(m.kcal-cd)+' au-dessus de ta cible.',humeur:'pouce'};
+    return {titre:'Demain est lancé',corps:_nb(m.kcal)+' kcal déjà posées, il en restera '+_nb(Math.max(0,cd-m.kcal))+'.',humeur:'pouce'};
   }
   if(!(m.kcal>0)){
     if(dd<S.today)return {titre:'Rien de noté',corps:'Si tu as mangé ce jour-là, tu peux encore compléter la journée.',humeur:'gargouille'};
@@ -10047,9 +10110,9 @@ function _fermerFeuille(id){var o=document.getElementById(id+'-overlay');if(o)o.
 // Le detail derriere la bulle : chiffres, marge, activite, proteines par repas, serie.
 function ouvrirJournee(){
   var dd=S.displayDate||S.today,r=resteDuJour(dd),b=null;try{b=getBurn(dd);}catch(e){}
-  var c=_coachDuJour(dd),pm=_kcalParMoment(dd),serie=_serieCible(),dep=_depenseDuJour(dd);
+  var c=_coachDuJour(dd),pm=_kcalParMoment(dd),serie=_serieCible(),dep=_depenseDuJour(dd),ra=_resteAffiche(dd);
   var h='<div style="font-size:17px;font-weight:800;line-height:1.3;">'+_sansEmoji(c.titre)+'</div><div style="font-size:13.5px;color:var(--text2);line-height:1.5;margin-top:4px;">'+_typo(c.corps)+'</div>'
-    +'<div class="k-tuiles"><div><b>'+_nb(TARGETS.kcal)+'</b>cible</div><div><b>'+(dep>0?'+'+_nb(dep):'0')+'</b>activité</div><button onclick="ouvrirInfoMacro(\'kcal\')" aria-label="D\u2019où viennent ces calories ?"><b>'+_nb(r.pris.kcal)+'</b><u>mangées</u></button><div><b>'+_nb(Math.abs(TARGETS.kcal-r.pris.kcal))+'</b>'+(r.pris.kcal>TARGETS.kcal?'au-dessus':'restantes')+'</div></div>'
+    +'<div class="k-tuiles"><div><b>'+_nb(TARGETS.kcal)+'</b>cible</div><div><b>'+(dep>0?'+'+_nb(dep):'0')+'</b>activité</div><button onclick="ouvrirInfoMacro(\'kcal\')" aria-label="D\u2019où viennent ces calories ?"><b>'+_nb(r.pris.kcal)+'</b><u>mangées</u></button><div><b>'+_nb(Math.abs(ra.r))+'</b>'+(ra.r<0?'au-dessus':(dd<S.today?'en dessous':'restantes'))+'</div></div>'
     +_htmlMarge(dd)
     +'<div class="k-h2" style="margin:20px 0 4px;"><h2 style="font-size:15.5px;">Protéines par repas</h2></div>'
     +MOMENTS.map(function(mo){var x=pm[mo.id];return '<div style="margin-top:8px;"><div style="display:flex;justify-content:space-between;font-size:13px;"><span>'+mo.nom+'</span><b class="k-n">'+Math.round(x.p)+' sur '+x.partP+' g</b></div>'+_jauge(x.partP>0?x.p/x.partP*100:0,x.p>=x.partP*REPAS_PROT_OK?'var(--bon-f)':'var(--text3)').replace('k-jauge"','k-jauge" style="height:8px;margin-top:3px;"')+'</div>';}).join('')
@@ -10316,7 +10379,7 @@ async function listBackups(){
   }catch(e){return [];}
 }
 async function restoreBackup(day){
-  if(!(await _confirmer('Restaurer la sauvegarde du '+day+' ?\n\nToutes les données actuelles seront remplacées.',{ok:'Restaurer',danger:true})))return;
+  if(!(await _confirmer('Restaurer la sauvegarde du '+_amLc(_libJourLong(day))+' ?\n\nToutes les données actuelles seront remplacées.',{ok:'Restaurer',danger:true})))return;
   try{
     var u=await fbUrl(ACTIVE_PROFILE+'/backups/'+day);
     var r=await fetch(u);
@@ -10329,25 +10392,31 @@ async function restoreBackup(day){
     _applyState(st);
     S.lastBackup=null;
     saveState();closeSettings();render();
-    _alerte('✓ Sauvegarde du '+day+' restaurée.');
+    _alerte('✓ Sauvegarde du '+_amLc(_libJourLong(day))+' restaurée.');
   }catch(e){_alerte('⚠ Restauration impossible : '+(e.message||e));}
 }
 // Libelle du filet selon ce qui l'a pose
-function _libFilet(fj){
-  var x=String((fj&&fj.remplacePar)||''),q='';
-  try{if(fj&&fj.at){var dt=new Date(fj.at);if(!isNaN(dt))q=' ('+dt.toLocaleDateString('fr-FR',{day:'numeric',month:'short'})+' à '+dt.toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'})+')';}}catch(e){}
-  if(x===MOTIF_AUTRE_APPAREIL)return 'Saisie de cet appareil mise de côté, remplacée par la version d’un autre appareil'+q;
-  if(/^\d{4}-\d\d-\d\d$/.test(x))return 'État mis de côté avant la restauration de la sauvegarde du '+x+q;
-  if(x==='import de sauvegarde')return 'État mis de côté avant l’import d’une sauvegarde'+q;
-  if(/^retour à un état/.test(x))return 'État mis de côté avant « Revenir à cet état »'+q;
-  if(x==='écrasement volontaire')return 'État du cloud mis de côté avant « Envoyer quand même »'+q;
-  if(/^rangement des donn/.test(x))return 'État mis de côté avant le rangement des données'+q;
-  return 'État mis de côté'+(x?' : '+_neutre(x):'')+q;
+function _dateHeure(iso){
+  try{if(iso){var dt=new Date(iso);if(!isNaN(dt))return dt.toLocaleDateString('fr-FR',{day:'numeric',month:'short'})+' à '+dt.toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'});}}catch(e){}
+  return '';
 }
-async function annulerRestauration(){
-  if(!(await _confirmer('Revenir à l\'état mis de côté ?\n\nLes données actuelles seront remplacées (elles-mêmes mises de côté à leur tour).',{ok:'Revenir à cet état',danger:true})))return;
+function _libFilet(fj){
+  var x=String((fj&&fj.remplacePar)||'');
+  if(x===MOTIF_AUTRE_APPAREIL)return 'Saisie d’un appareil, remplacée par la version d’un autre';
+  if(/^\d{4}-\d\d-\d\d$/.test(x))return 'Avant la restauration de la sauvegarde du '+_amLc(_libJourLong(x));
+  if(x==='import de sauvegarde')return 'Avant l’import d’une sauvegarde';
+  if(/^retour à un état/.test(x))return 'Avant « Revenir à cet état »';
+  if(x==='écrasement volontaire')return 'Version du cloud, avant « Envoyer quand même »';
+  if(/^rangement des donn/.test(x))return 'Avant le rangement des données';
+  return x?_neutre(x):'Raison inconnue';
+}
+async function annulerRestauration(chemin){
+  chemin=chemin||'/filet';
+  if(!/^\/(filet|filets\/[\w-]+)$/.test(chemin))return;
+  var quand=_dateHeure(_dateFilet(chemin.split('/')[2]||''));
+  if(!(await _confirmer('Revenir à '+(quand?'la version mise de côté le '+quand:'l\'état mis de côté')+' ?\n\nLes données actuelles seront remplacées (elles-mêmes mises de côté à leur tour).',{ok:'Revenir à cet état',danger:true})))return;
   try{
-    var r=await fetch(await fbUrl(ACTIVE_PROFILE+'/filet'));
+    var r=await fetch(await fbUrl(ACTIVE_PROFILE+chemin));
     if(!r.ok)throw new Error('lecture impossible');
     var b=await r.json();
     if(!b||!b.state)throw new Error('rien à restaurer');
@@ -10369,24 +10438,26 @@ function toggleBackupList(){
 async function renderBackupList(){
   var el=document.getElementById('set-backups');if(!el)return;
   el.innerHTML='<div style="font-size:11px;color:var(--text3);">Chargement…</div>';
-  var l=await listBackups();
-  if(!l.length){el.innerHTML='<div style="font-size:11px;color:var(--text3);">Aucune sauvegarde pour l\'instant — elle se crée à la première ouverture du jour.</div>';return;}
-  var _filet='';
+  var l=await listBackups(),_filet='';
   try{
-    var rf=await fetch(await fbUrl(ACTIVE_PROFILE+'/filet'));
-    if(rf.ok){var fj=await rf.json();
-      if(fj&&fj.state)_filet='<div style="padding:8px 10px;background:color-mix(in srgb,var(--gold) 12%,transparent);border:0.5px solid color-mix(in srgb,var(--gold) 40%,transparent);border-radius:8px;margin-bottom:8px;">'
-        +'<div style="font-size:11px;color:var(--gold);margin-bottom:6px;">'+_libFilet(fj)+'</div>'
-        +'<button onclick="annulerRestauration()" style="width:100%;padding:7px;background:transparent;border:0.5px solid color-mix(in srgb,var(--gold) 50%,transparent);border-radius:7px;color:var(--gold);font-size:11px;cursor:pointer;">Revenir à cet état</button></div>';
-    }
+    var fl=await _listeFilets();
+    for(var i=0;i<fl.length;i++){try{var rm=await fetch(await fbUrl(ACTIVE_PROFILE+fl[i].chemin+'/remplacePar'));fl[i].remplacePar=rm.ok?await rm.json():'';}catch(e){}}
+    if(fl.length)_filet='<div style="padding:4px 10px 8px;background:color-mix(in srgb,var(--gold) 12%,transparent);border:0.5px solid color-mix(in srgb,var(--gold) 40%,transparent);border-radius:8px;margin-bottom:8px;">'
+      +'<div style="font-size:12px;font-weight:700;color:var(--gold);padding:6px 0 2px;">Versions mises de côté</div>'
+      +'<div style="font-size:11px;color:var(--text2);line-height:1.4;padding-bottom:4px;">Copiées juste avant un remplacement ; les '+FILETS_MAX+' plus récentes sont gardées.</div>'
+      +fl.map(function(f){return '<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;padding:7px 0;border-top:0.5px solid color-mix(in srgb,var(--gold) 25%,transparent);">'
+        +'<span style="flex:1;min-width:0;font-size:12px;color:var(--text2);line-height:1.4;"><b style="display:block;color:var(--text);">'+(_dateHeure(f.at)||'Date inconnue')+'</b>'+_typo(_libFilet(f))+'</span>'
+        +'<button onclick="annulerRestauration(\''+f.chemin+'\')" style="flex:none;padding:7px 10px;background:transparent;border:0.5px solid color-mix(in srgb,var(--gold) 50%,transparent);border-radius:7px;color:var(--gold);font-size:11px;cursor:pointer;">Revenir à cet état</button></div>';}).join('')
+      +'</div>';
   }catch(e){}
+  if(!l.length){el.innerHTML=_filet+'<div style="font-size:11px;color:var(--text3);">Aucune sauvegarde pour l\'instant — elle se crée à la première ouverture du jour.</div>';return;}
   var _n=Math.min(l.length,BACKUP_KEEP);
   el.dataset.n=_n;
   var _bt=document.getElementById('set-backups-toggle');
   if(_bt)_bt.textContent=(el.style.display==='none'?'Voir les sauvegardes':'Masquer les sauvegardes')+' ('+_n+')';
   el.innerHTML=_filet+l.slice(0,BACKUP_KEEP).map(function(d){
     return '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:6px 0;border-top:0.5px solid color-mix(in srgb,var(--text) 6%,transparent);">'
-      +'<span style="font-size:12px;color:var(--text2);">'+d+'</span>'
+      +'<span style="font-size:12px;color:var(--text2);">'+_neutre(_libJourLong(d))+'</span>'
       +'<button onclick="restoreBackup(\''+d+'\')" style="padding:4px 10px;background:transparent;border:0.5px solid var(--border);border-radius:7px;color:var(--blue);font-size:11px;cursor:pointer;">Restaurer</button></div>';
   }).join('');
 }
@@ -10437,6 +10508,13 @@ function _facteurPortion(r){
 // tient deja compte de l'activite habituelle, et les estimations de depense
 // sont souvent hautes ; l'activite creuse le deficit. En maintien et en prise,
 // il faut au contraire la compenser.
+/* Le grand chiffre de l'etal, la tuile du detail et la barre collee (02/01/2027) : meme cible que la marge. En maintien et en
+   prise, l'activite est a compenser : 100 kcal au-dessus de la cible avec 500 d'activite = encore 400 a manger, pas « 100
+   au-dessus ». Orange a partir du meme seuil que la marge (±10 %). En seche rien ne change : cible seule, orange des 1 kcal. */
+function _resteAffiche(day){
+  var c=Math.round(_cibleDuJour(day)),r=Math.round(_cibleDuJour(day)-getDayMacros(day).kcal);
+  return {cible:c,r:r,trop:_objectif()==='perte'?r<0:-r>Math.round(c*TOL_CIBLE)};
+}
 function _depenseDuJour(day){var b=null;try{b=getBurn(day);}catch(e){}return (b&&b.total)||0;}
 function _cibleDuJour(day){return TARGETS.kcal+(_objectif()==='perte'?0:_depenseDuJour(day));}
 // Un seul seuil pour « proteines atteintes », partout (coach, serie, calendrier)
@@ -10476,6 +10554,8 @@ function _suggereRecette(resteK,resteP){
 function coachAdvice(day){
   var _j=day||S.today,m=getDayMacros(_j), bulk=_enPriseDeMasse();
   var T=Object.assign({},TARGETS,{kcal:_cibleDuJour(_j)});   /* activite comptee hors seche */
+  /* maintien : ce qu'on mange pour compenser l'activite contient des glucides et des lipides, leur cible suit donc les calories */
+  if(!bulk&&TARGETS.kcal>0&&T.kcal>TARGETS.kcal){var _kf=T.kcal/TARGETS.kcal;T.gluc=TARGETS.gluc*_kf;T.lip=TARGETS.lip*_kf;}
   var phase=_phaseJournee(day);
   var enCours=(phase==='debut'||phase==='milieu');
   var r={kcal:Math.round(T.kcal-m.kcal),prot:Math.round(T.prot-m.prot),
@@ -10510,7 +10590,7 @@ function coachAdvice(day){
       titre=enCours?'🍽️ Large marge devant toi':'⚠️ Journée légère';
       corps=enCours
         ?'Il reste '+r.kcal+' kcal à prendre d\'ici ce soir'+(r.prot>0?', dont '+r.prot+' g de protéines':'')+'.'
-        :'Journée à '+Math.round(m.kcal)+' kcal pour une cible de '+T.kcal+'. Pense à des apports denses demain : lait entier, fruits secs, féculents en plus.';
+        :'Journée à '+Math.round(m.kcal)+' kcal pour une cible de '+Math.round(T.kcal)+(act0>0?' (activité comprise)':'')+'. Pense à des apports denses demain : lait entier, fruits secs, féculents en plus.';
     }
     var sg=enCours?_suggereRecette(r.kcal,r.prot):null;
     if(sg)corps+=' « '+sg.name+' » tomberait bien : '+sg.kcal+' kcal, '+sg.prot+' g de protéines.';
@@ -10593,8 +10673,13 @@ function coachAdvice(day){
     corps='Tu débordes en '+libs.join(' et ')+(couvre?', et ta cible est dépassée de '+(-r.kcal)+' kcal, mais ton activité couvre. ':', mais tu restes dans tes calories. ')+
       (protOk?'Protéines validées, c\'est le principal.':'Il te reste '+Math.max(0,r.prot)+' g de protéines à prendre.');
   }
-  /* maintien : une journée finie trop basse se dit aussi assis par terre */
-  if(obj!=='perte'&&!depKcal&&humeur!=='loupe'){if(em==='manqueFort')humeur='assis_bas';else if(em==='manque')humeur='gargouille';}
+  /* maintien : une journée finie trop basse est dite, comme dans l'encadré « Marge du jour » (02/01/2027 : avant, seul Kakin
+     le montrait, et la bulle pouvait dire « Calories et protéines sont bonnes ») */
+  if(obj!=='perte'&&(em==='manque'||em==='manqueFort')){
+    ton='mixte';humeur=em==='manqueFort'?'assis_bas':'gargouille';
+    titre=em==='manqueFort'?'⚠️ Journée bien trop courte':'🍽️ Journée un peu courte';
+    corps='Journée bouclée à '+Math.round(m.kcal)+' kcal, soit '+r.kcal+' sous ta cible'+(act>0?' (activité comprise)':'')+'.'+(protOk?' Protéines validées.':(r.prot>5?' Il manquait '+r.prot+' g de protéines.':''));
+  }
   // Fibres, en fin de journee seulement, et si toutes les valeurs du jour sont connues
   if(!enCours){var _fd=getDayFibres(_j);if(_fd.complet&&_fd.n>0&&_fd.g<20)corps+=' Fibres : '+String(_fd.g).replace('.',',')+' g aujourd\'hui (repère 30 g) : légumes, fruits ou légumineuses demain.';}
   return {titre:titre,corps:corps,ton:ton,humeur:humeur};
@@ -10749,9 +10834,9 @@ function refaireRepas(jour,idx){
 // ─── Barre « Reste » collante (Recettes) ───────────────────────────────────
 function _htmlBarreReste(){
   if(S.mainTab!=='accueil')return '';
-  var dd=S.displayDate||S.today,m=getDayMacros(dd),r=Math.round(TARGETS.kcal-m.kcal),g=_margeJour(dd);
+  var dd=S.displayDate||S.today,m=getDayMacros(dd),r=_resteAffiche(dd).r,g=_margeJour(dd);
   var j=_libJour(dd);
-  var act=!!g&&g.act>0,rp=Math.round(TARGETS.prot-m.prot);
+  var act=!!g&&g.act>0&&g.obj==='perte',rp=Math.round(TARGETS.prot-m.prot);
   return '<div id="barre-reste" data-action="remonter-tracker" role="button" aria-label="Remonter en haut"><span style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">'+j.charAt(0).toUpperCase()+j.slice(1)+'</span><span style="flex:none;"><b class="k-n" style="font-size:17px;">'+_nb(Math.abs(r))+'</b> kcal'+(r<0?' au-dessus':(act?'':' restantes'))
     +(act?' \u00b7 <span style="color:'+g.couleur+';">marge '+(g.marge>=0?'':'\u2212')+_nb(Math.abs(g.marge))+'</span>':'')
     +(rp>0&&!act?' \u00b7 <span style="color:var(--green);">'+rp+'\u00a0g prot.</span>':'')+'</span></div>';   /* une seule ligne, meme a 360 px */
@@ -10843,6 +10928,7 @@ function _onActionClick(e){
   else if(action==='meal-tab'){S.mealTab=val;}
   else if(action==='toggle-recipe'){if(S.openRec===val)S.openRec=null;else{_ouvrirRecette(val,el);return;}}
   else if(action==='inv-tab'){choisirOngletInv(val);return;}
+  else if(action==='ranger-tri'){choisirTriRanger(val);return;}
   else if(action==='poids-periode'){choisirPeriodePoids(val);return;}
   else if(action==='select-dessert'){const _d=el.dataset.dessert;const _cur=S.recipeDesserts[val]||'none';S.recipeDesserts[val]=(_cur===_d)?'none':_d;if(S.recipeDesserts[val]!=='autre'){delete S.customDesserts[val];delete S.customInputs[val];}}
   else if(action==='submit-custom-dessert'){const inp=document.querySelector(`[data-custom-input="${val}"]`);const txt=inp?inp.value.trim():S.customInputs[val]||'';if(txt)analyzeCustomDessert(val,txt);return;}

@@ -233,8 +233,8 @@ await t('liens externes : rel="noopener" partout',async()=>{
 });
 await t('filet : libelle selon son origine, texte inconnu neutralise',async()=>{
   const e=build({});const L=x=>e.sb._libFilet({remplacePar:x});
-  if(!/autre appareil/.test(L(X(e,'MOTIF_AUTRE_APPAREIL'))))throw new Error('autre appareil');
-  if(!/restauration de la sauvegarde du 2026-10-01/.test(L('2026-10-01')))throw new Error('restauration');
+  if(!/remplacée par la version d’un autre/.test(L(X(e,'MOTIF_AUTRE_APPAREIL'))))throw new Error('autre appareil');
+  if(!/restauration de la sauvegarde du jeudi 1/.test(L('2026-10-01')))throw new Error('restauration');
   if(!/import/.test(L('import de sauvegarde')))throw new Error('import');
   if(/</.test(L('<img src=x>')))throw new Error('non neutralise');
 });

@@ -51,7 +51,7 @@ class Serveur{
       return{status:200,body:v,etag:h['X-Firebase-ETag']?this.etag(p):null};}
     const b=init.body===undefined?null:JSON.parse(init.body);
     if(h['if-match']&&h['if-match']!==this.etag(p))return{status:412,body:rend(this.lire(p))};
-    if(m==='PUT'){if(p[2]==='filet')this.filets.push(b);this.ecrire(p,b);return{status:200,body:rend(this.lire(p))};}
+    if(m==='PUT'){if(p[2]==='filet'||p[2]==='filets')this.filets.push(b);this.ecrire(p,b);return{status:200,body:rend(this.lire(p))};}
     if(m==='DELETE'){this.ecrire(p,null);return{status:200,body:null};}
     if(m==='PATCH'){for(const c in b)this.ecrire(p.concat(c.split('/')),b[c]);return{status:200,body:b};}
     }catch(e){return{status:e.http||400,body:{error:e.message}};}
