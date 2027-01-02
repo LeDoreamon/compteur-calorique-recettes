@@ -111,6 +111,10 @@ async function contexte(b,auth,heure,clair){
   await prendre(page,'44-reglages',`_burnData[S.today]=JSON.parse(window.__bk);if(!_burnData[S.today])delete _burnData[S.today];_dernierCoach=null;${fermer}openSettings();`,{attente:800});
   await prendre(page,'46-reglages-fin',`(function(){var o=document.querySelector('#set-overlay > div');if(o)o.scrollTop=o.scrollHeight;})();`);
   await prendre(page,'48-profil-repartition',`${fermer}ouvrirEditionProfil();(function(){var e=document.getElementById('pf-rep-breakfast');if(e)e.scrollIntoView({block:'center'});})();`,{attente:800});
+  /* la capture jointe a l'exemple est une vraie capture : la fenetre de pesee */
+  if(!FILTRE||new RegExp(FILTRE).test('45-signaler')){await page.evaluate(`${fermer}`+onglet('accueil')+`ouvrirPesee();`);await page.waitForTimeout(700);
+    const vue=(await page.screenshot({type:'jpeg',quality:70})).toString('base64');
+    await prendre(page,'45-signaler',`${fermer}localStorage.setItem('dz_auth',JSON.stringify({uid:'demo',rtok:'r',login:'alex@exemple.fr'}));ouvrirSignal();_sig.captures=['${vue}'];_sig.texte='J’ai touché « Me peser », enregistré mon poids, et la fenêtre est restée ouverte.';_rendreSignal();`,{attente:900});}
   await prendre(page,'49-quoi-de-neuf',`${fermer}montrerNouveautes();`);
   await prendre(page,'50-tutoriel',`${fermer}document.querySelectorAll('#dz-dlg .dz-dlg-ok').forEach(b=>b.click());S.mainTab='accueil';render();${haut}lancerTuto();`,{attente:1400});
   await prendre(page,'51-tutoriel-2',`tutoSuivant();`,{attente:1200});

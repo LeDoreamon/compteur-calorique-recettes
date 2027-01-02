@@ -29,8 +29,8 @@ Selon la version de Google, un intitulé peut changer légèrement.
 
 ## 4. Brancher l'appli
 
-Donne l'URL à Claude, qui la met dans l'appli : `SIGNAL_URL` dans `index.html`. `SIGNAL_TOUS=false` : bouton visible sur le compte de Liam seulement, le temps de
-l'essai ; `true` : visible par tous.
+Donne l'URL à Claude, qui la met dans l'appli : `SIGNAL_URL` dans `index.html`. `SIGNAL_TOUS=false` : bouton visible sur le compte de Liam seulement, le temps
+d'un essai ; `true` : visible par tous (c'est le cas depuis le 02/01/2027).
 
 L'URL n'est pas un secret : sans compte Dorayaki connecté, le script refuse. Il limite aussi à 10 signalements par compte et par
 jour, 60 en tout (Google en permet 100 pour un compte Gmail).
