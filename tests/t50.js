@@ -36,8 +36,14 @@ t('karaage : karaage, pas des aiguillettes',()=>eq(C('liam_v6_karaage_riz').prot
 t('bolognaise : nappe sur pates completes',()=>{const c=C('liam_v6_bolo_completes');eq(c.base+'/'+c.nappe,'pates_completes/bolo');});
 t('chili : nappe chili sur riz',()=>{const c=C('liam_v6_chili_riz');eq(c.base+'/'+c.nappe,'riz/chili');});
 t('boulettes : creme en nappe',()=>{const c=C('liam_v6_boulettes_puree');eq(c.prot.join(','),'boulettes');if(c.sauces.indexOf('creme')<0)throw new Error(c.sauces);});
+t('*** catalogue v12 : chaque assiette montre le plat (udon, pancakes, pain perdu, naan, rosti), la sauce chili douce n\'est pas un chili ***',()=>{
+  const b=(id,base)=>eq(C('liam_v12_'+id).base,base,id);b('udon_boeuf','nouilles');b('udon_carbonara','nouilles');b('pancakes_fromage_blanc','pancakes');b('pain_perdu','pain');b('butter_chicken_naan','naan');b('kebab_poulet','naan');b('rosti_bacon','rosti');
+  ['pancakes_fromage_blanc','pain_perdu'].forEach(i=>{if(C('liam_v12_'+i).prot.includes('oeuf'))throw new Error(i+' : oeufs au plat');});
+  const bb=C('liam_v12_poulet_bang_bang');eq(String(bb.nappe),'null');eq(bb.sauces.includes('chili_doux'),true);eq(C('liam_v6_chili_riz').nappe,'chili');
+  eq(C('liam_v12_fb_vanille_rolo').garn.join(','),'choco');eq(C('liam_v12_yaourt_lion_framboises').garn.includes('cereales'),true);
+});
 t('omelette : omelette, des de jambon (cancoillotte remplacee par le St Moret leger le 04/10)',()=>{
-  const c=C('liam_v6_omelette_jambon');eq(c.prot.join(','),'omelette,jambon_des');if(c.sauces.indexOf('cancoillotte')>=0)throw new Error(c.sauces);
+  const c=C('liam_v6_omelette_jambon');eq(c.prot.join(','),'omelette,jambon');if(c.sauces.indexOf('cancoillotte')>=0)throw new Error(c.sauces);
 });
 t('steak ratatouille : lentilles, steak, ratatouille',()=>{const c=C('liam_v6_steak_ratatouille');eq(c.base+'/'+c.prot+'/'+c.garn,'lentilles/steak/ratatouille');});
 t('l\'oignon ne s\'ajoute que s\'il n\'y a pas d\'autre garniture',()=>{

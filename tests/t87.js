@@ -23,8 +23,31 @@ t('*** catalogue : chaque ingredient est surligne au moins une fois ***',()=>{
 });
 t('*** le nom exact de la fiche remplace la mention ***',()=>{
   const e=etapes(R('liam_v6_omelette_jambon')).map(lisible);
-  eq(e[0],"Poêler 75 g de [des de jambon] avec 50 g d'[oignons émincés], 4 min.");   /* 28/11/2026 : allumettes de jambon epuisees, des de jambon ; le nom entier sert de repere meme s'il commence par « des » */
+  eq(e[0],"Poêler 75 g de [jambon blanc] en dés avec 50 g d'[oignons émincés], 4 min.");   /* 28/11/2026 : allumettes de jambon epuisees, des de jambon ; le nom entier sert de repere meme s'il commence par « des » */
   eq(e[2],"À mi-cuisson, déposer 40 g de [St Morêt léger] au centre.");
+});
+t('*** nom qui commence par un petit mot (« Des de jambon ») : reconnu en entier, meme a cote d\'un autre jambon ***',()=>{
+  const e=etapes({id:'x',used:[{id:'cx_mwz39n3i',n:'Des de jambon',qty:75},{id:'cx_ms8yaett',n:'Jambon de poulet',qty:60}],steps:["Alterner 75 g de dés de jambon et 60 g de jambon de poulet en lanières."]}).map(lisible);
+  eq(e[0],'Alterner 75 g de [des de jambon] et 60 g de [jambon de poulet] en lanières.');
+});
+t('*** « fromage blanc 0% » : pas de « 0%% » ; « un plan fariné » n\'est pas la farine (02/01/2027) ***',()=>{
+  const u=[{id:'zz1',n:'fromage blanc 0%',qty:60},{id:'zz2',n:'Farine',qty:60}];
+  const e=etapes({id:'x',used:u,steps:['Mélanger 60 g de farine et 60 g de fromage blanc 0 % avec du sel.','Étaler sur un plan fariné.','Ajouter la farine sur le plan fariné, puis le fromage blanc 0%.']}).map(lisible);
+  eq(e[0],'Mélanger 60 g de [farine] et 60 g de [fromage blanc 0%] avec du sel.');eq(e[1],'Étaler sur un plan fariné.');eq(e[2],'Ajouter la [farine] sur le plan fariné, puis le [fromage blanc 0%].');
+  const tout=sb.RCP.filter(r=>r.profile==='liam'&&(r.slots||[]).length).map(r=>etapes(r).join(' ').replace(/<[^>]*>/g,'')).join(' ');if(/%\s?%/.test(tout))throw new Error('%% dans le catalogue');
+});
+t('*** epices reperees : « oignons émincés » n\'appelle pas les « Oignons frits » ; une epice de la recette reste reperee ***',()=>{
+  sb.S.inv.epices=[{id:'e1',name:'Oignons frits',qty:null},{id:'e2',name:'Curry',qty:null},{id:'e3',name:'Paprika',qty:null},{id:'e4',name:'Persil surgelé',qty:null}];
+  const g=X('getSpicesUsedByRecipe'),n=r=>g(r).map(s=>s.name).join(',');
+  eq(n({name:'Poulet',used:[{id:'zz3',n:'Oignons émincés',qty:30},{id:'e3',n:'Paprika',qty:2}],steps:["Saisir les oignons émincés avec le paprika.","Une pointe de curry."]}),'Curry,Paprika');
+  eq(n({name:'Burger',used:[{id:'zz4',n:'Steak',qty:1}],steps:["Parsemer d'oignons frits."]}),'Oignons frits');
+  eq(n({name:'Burger',used:[{id:'e1',n:'Oignons frits',qty:5}],steps:["Parsemer d'oignons frits."]}),'Oignons frits');remettre();
+});
+t('*** catalogue : le nom affiche s\'accorde avec le mot qui le precede (« le pain de aiguillettes », « le allumettes ») ***',()=>{
+  const ko=[];sb.RCP.filter(r=>r.profile==='liam'&&(r.slots||[]).length).forEach(r=>etapes(r).map(lisible).forEach((s,i)=>{
+    for(const x of s.matchAll(/(?:^|[\s'’(])(de|du|le|la|au|un|une|ce|cette) \[([^\]]+)\]/gi)){const a=x[1].toLowerCase(),voy=/^([aeiouéèêœ]|huile|herbe)/i.test(x[2]);
+      if(voy&&/^(de|le|la|du|au|ce)$/.test(a)||a!=='de'&&/^[^\s]+s\b/.test(x[2]))ko.push(r.id+' '+(i+1)+' : '+x[0].trim());}}));
+  if(ko.length)throw new Error(ko.join(' | '));
 });
 t('*** aucun reste du texte d\'origine apres le nom (huile d\'olive, flocons d\'avoine, pates 21 g) ***',()=>{
   const tout=['liam_v6_mozza_tomates','liam_v6_avoine_fraises','liam_v6_boulettes_puree','liam_v6_poulet_pane_maison'].map(id=>etapes(R(id)).map(lisible).join(' | ')).join(' || ');
