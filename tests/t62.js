@@ -61,7 +61,7 @@ t('fibres : moyenne dans le point du coach, remarque en fin de journee',()=>{
 console.log('\n=== XIID. Bilan de la semaine ===');
 t('*** lundi : bilan de la semaine precedente ***',()=>{
   prepa('perte','2026-08-31');   // lundi
-  for(let i=1;i<=7;i++)X("S.dayMeals[shiftDate(S.today,-"+i+")]="+repas(i<=5?2000:2600,i<=4?150:100,20)+";");
+  for(let i=1;i<=7;i++)X("S.dayMeals[shiftDate(S.today,-"+i+")]="+repas(i<=5?1900:2200,i<=4?150:100,20)+";");
   X("S.weights=[{d:'2026-08-18',w:85},{d:'2026-08-20',w:85},{d:'2026-08-25',w:84.4},{d:'2026-08-28',w:84.4}];");
   const h=X('renderBilanSemaine()');
   if(h.indexOf('24/08 au 30/08')<0)throw new Error('periode');
