@@ -501,6 +501,22 @@ body { color: var(--text); font-family: var(--font); font-size: 14px; min-height
 .k-grille { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 19px 13px; align-items: start; margin-top: 4px; }
 @media (min-width: 560px) { .k-grille { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
 .k-carte { position: relative; }
+/* « Il ne manque qu'un ingrédient » : une carte par article, ses recettes dessous */
+.un-va { display: block; padding: 8px 0 12px; margin: -10px 0 0; }
+#rec-un { scroll-margin-top: calc(14px + env(safe-area-inset-top, 0px)); }
+.un-l { display: grid; gap: 10px; }
+.un { padding: 11px 13px 6px; border-radius: 20px; background: var(--bg2); }
+.un-t { display: flex; align-items: center; gap: 12px; padding-bottom: 6px; }
+.un-t > span:first-child, .un-r > span:last-child { flex: 1; min-width: 0; }
+.un b { display: block; font-size: 14.5px; font-weight: 700; line-height: 1.3; color: var(--text); }
+.un small { display: block; font-size: 12.5px; line-height: 1.35; color: var(--text2); }
+.un .k-pt { flex: none; padding: 8px 14px; }
+.un-ok { display: inline-flex; align-items: center; justify-content: center; gap: 6px; flex: none; min-height: 42px; font-size: 13px; font-weight: 700; color: var(--green); }
+.un-ok .k-ic { width: 17px; height: 17px; }
+.k-cuire .un-ok { flex: 1; }
+.un-r { display: flex; align-items: center; gap: 11px; width: 100%; min-height: 54px; padding: 5px 0; border: 0; border-top: 1px solid var(--border); background: none; color: var(--text); text-align: left; }
+.un-r .k-assiette { flex: none; width: 50px; border-radius: 13px; }
+.un-r b { font-size: 13.5px; }
 .k-carte .k-rec { width: 100%; }
 .k-fav { position: absolute; right: 2px; top: 2px; color: #2e0f1b; }
 .k-fav[aria-pressed="true"] .pl { fill: currentColor; }
@@ -700,6 +716,7 @@ input, select, textarea { font-family: inherit; }
 #coach-toast { position: fixed; left: 12px; right: 12px; z-index: 240; display: none; -webkit-backdrop-filter: blur(16px); backdrop-filter: blur(16px); padding: 11px 14px; cursor: pointer; max-width: 520px; margin: 0 auto; border: 0; border-radius: 21px; background: var(--sur-or); color: #fff; --text: #fdeef0; --text2: #e2c6ce; box-shadow: 0 8px 28px rgba(0, 0, 0, .45); bottom: calc(100px + env(safe-area-inset-bottom, 12px)); }
 #k-annuler { position: fixed; z-index: 241; left: 12px; right: 12px; bottom: calc(100px + env(safe-area-inset-bottom, 12px)); max-width: 520px; margin: 0 auto; display: flex; align-items: center; gap: 10px; padding: 9px 7px 9px 17px; border-radius: 21px; background: var(--text); color: var(--bg); font-size: 14px; font-weight: 700; box-shadow: 0 8px 28px rgba(0, 0, 0, .45); transform: translateY(220px); transition: transform .4s var(--ressort); }
 #k-annuler.on { transform: none; }
+body.k-plein #k-annuler { bottom: calc(140px + env(safe-area-inset-bottom, 12px)); }   /* recette ouverte : au-dessus de « Il te manque » */
 #k-annuler span { flex: 1; min-width: 0; }
 #k-annuler button { min-height: 42px; padding: 0 14px; border: 0; background: none; color: #9a2a45; font-size: 14px; font-weight: 800; }
 :root[data-theme="clair"] #k-annuler button { color: #f8bf62; }
@@ -783,7 +800,7 @@ div[id$="-overlay"] button:not([class*="k-"]):not(.inv-onglet):not(.mdp-oeil) { 
     <a id="set-guide" href="guide.pdf" target="_blank" rel="noopener" style="display:block;box-sizing:border-box;width:100%;margin-top:10px;padding:10px;background:transparent;border:0.5px solid var(--border);border-radius:8px;color:var(--text2);font-size:13px;text-align:center;text-decoration:none;">Guide d'utilisation (PDF)</a>
     <button onclick="closeSettings();deconnexion()" style="width:100%;margin-top:10px;padding:10px;background:transparent;border:0.5px solid color-mix(in srgb,var(--red) 40%,transparent);border-radius:8px;color:var(--red);font-size:13px;cursor:pointer;">Se déconnecter</button>
     <button onclick="closeSettings();demanderSuppressionCompte()" style="display:block;margin:14px auto 0;background:none;border:0;padding:6px 10px;color:var(--red);font-size:12px;cursor:pointer;font-family:inherit;text-decoration:underline;">Supprimer mon compte</button>
-    <div style="font-size:11px;color:var(--text3);text-align:center;margin-top:12px;">Dorayaki · build 2027-01-02 16h29 · <button class="k-touche" onclick="montrerNouveautes()" style="background:none;border:0;padding:0;color:var(--blue);font-size:11px;cursor:pointer;font-family:inherit;text-decoration:underline;">Quoi de neuf ?</button></div>
+    <div style="font-size:11px;color:var(--text3);text-align:center;margin-top:12px;">Dorayaki · build 2027-01-02 17h59 · <button class="k-touche" onclick="montrerNouveautes()" style="background:none;border:0;padding:0;color:var(--blue);font-size:11px;cursor:pointer;font-family:inherit;text-decoration:underline;">Quoi de neuf ?</button></div>
   </div>
 </div>
 
@@ -1061,12 +1078,18 @@ div[id$="-overlay"] button:not([class*="k-"]):not(.inv-onglet):not(.mdp-oeil) { 
     <button onclick="lookupBarcode(document.getElementById('scan-code').value)" style="padding:11px 17px;background:var(--or);border:none;border-radius:9px;color:var(--sur-or);font-size:14px;font-weight:700;cursor:pointer;">OK</button>
   </div>
 </div>
-<script src="catalogue.js?v=2027-01-02-1629"></script>
+<script src="catalogue.js?v=2027-01-02-1759"></script>
 <script>
 // Nouveautes : a chaque build, une entree en tete (BUILD_ID = sw.js CACHE sans
 // « macros- »). Montrees une fois par appareil, a la premiere ouverture qui suit.
-const BUILD_ID='2027-01-02-1629';
+const BUILD_ID='2027-01-02-1759';
 const NOUVEAUTES=[
+  {b:'2027-01-02-1759',points:[
+    'Nouvelle section dans Recettes : « Il ne manque qu’un ingrédient ». Sous les recettes faisables, celles qu’un seul achat débloque ; un bouton met l’article sur ta liste de courses.',
+    'Un article ajouté à la liste de courses tombe plus souvent dans le bon rayon (bœuf, chocolat, sauce soja…).',
+    'Les étapes des recettes sont plus propres : plus de « 0%% », et une épice voisine n’est plus proposée par erreur.',
+    'Les recettes sans photo ont des dessins plus fidèles : pancakes, pain perdu, naan, udon…'
+  ]},
   {b:'2027-01-02-1629',points:[
     'Bilan du lundi : tes journées sont comptées comme ta marge, activité comprise. Une bonne semaine ne s’appelle plus « en dents de scie ».',
     'Le coach de la semaine tient compte de ton activité : il ne dit plus de resserrer quand elle couvre le dépassement.',
@@ -6927,8 +6950,11 @@ function getSpicesUsedByRecipe(r){
   const words=new Set(norm(txt).split(/[^a-z]+/).filter(Boolean));
   // Mots génériques/connecteurs à ne PAS utiliser pour le matching
   const stop=new Set(['de','en','et','la','le','les','aux','au','noix','poudre','dore','doree','moulu','moulue','epices']);
+  // Un mot qui vient deja d'un ingredient de la recette ne designe pas l'epice : « oignons emincés » n'appelle pas les « Oignons frits »
+  const ings=(r.used||[]).map(u=>{const it=resolveInv(u.id,u.n);return{id:it&&it.id,w:norm((u.n||'')+' '+((it&&it.name)||'')).split(/[^a-z]+/)};});
   return present.filter(sp=>{
-    const spWords=norm(sp.name).split(/[^a-z]+/).filter(w=>w.length>=3&&!stop.has(w));
+    const dedans=ings.some(g=>g.id===sp.id);
+    const spWords=norm(sp.name).split(/[^a-z]+/).filter(w=>w.length>=3&&!stop.has(w)&&(dedans||!ings.some(g=>g.w.includes(w))));
     // Détectée seulement si un mot DISTINCTIF de l'épice apparaît comme MOT ENTIER
     return spWords.some(w=>words.has(w));
   });
@@ -7062,7 +7088,10 @@ function renderCardBottom(r){
   }
   const c1=canCook(r,1),c2=canCook(r,2),k=_nb(recipeMacros(r).kcal);
   const rup1=!c1?missingIngredients(r):[];
-  if(rup1.length)return`<div style="font-size:13px;color:var(--red);line-height:1.45;margin-bottom:8px;">Il te manque : ${rup1.join(', ')}</div><button class="k-gros" data-action="cook-subst" data-rid="${r.id}">Cuisiner en remplaçant</button>`;
+  if(rup1.length){
+    const es=_aAcheter(r).map(_etatAchat),et=!es.length?null:(es.indexOf('')>=0?'':(es.indexOf('liste')>=0?'liste':'ranger'));
+    return`<div style="font-size:13px;color:var(--red);line-height:1.45;margin-bottom:8px;">${et==='ranger'?'Acheté, pas encore rangé dans ton stock':'Il te manque'} : ${rup1.join(', ')}</div><div class="k-cuire"><button class="k-gros" data-action="cook-subst" data-rid="${r.id}">Cuisiner en remplaçant</button>${et===null?'':_htmlAchat(et,r.id,rup1.join(', '))}</div>`;
+  }
   const miss=(!c2&&c1)?getMissingFor2(r):[];
   return`<div class="k-cuire">${btn(r.id,1,c1,'C\u2019est cuisiné, '+k+'\u00a0kcal')}${btn(r.id,2,c2,'Pour 2')}</div>${_btnPortionPrise(r)}${miss.length?`<div class="k-note" style="margin-top:7px;">Pas assez pour 2 : ${miss.map(m=>`${m.name} (${_qte(m.have)} sur ${_qte(m.need)} ${m.unit})`).join(', ')}</div>`:''}`;
 }
@@ -7443,6 +7472,7 @@ function _ingMentions(ings,s){
     while((m=re.exec(N.n))){
       var d=m.index+m[1].length,f=d+m[2].length;
       if(pris.some(function(q){return d<q[1]&&f>q[0];}))continue;
+      if(/é$/i.test(s.slice(0,N.map[f-1]+1))&&!/é/i.test(p.g.nom))continue;   /* « un plan fariné » n'est pas l'ingredient « Farine » (les accents sont ignores pour comparer) */
       /* les mots voisins qui appartiennent au nom sont absorbes : pas de « [Huile d'olive] d'olive » */
       var dans=function(w){return !!w&&(p.g.mots[w]||Object.keys(p.g.mots).some(function(x){return x.length>=4&&w.length>=4&&(x.indexOf(w)===0||w.indexOf(x)===0);}));};
       var libre=function(a,b){return !pris.some(function(q){return a<q[1]&&b>q[0];});};
@@ -7457,6 +7487,7 @@ function _ingMentions(ings,s){
         break;
       }
       while((mm=/([a-z0-9]+)[^a-z0-9]{1,3}$/.exec(N.n.slice(0,d)))&&dans(mm[1])&&!_ING_VIDES[mm[1]]&&libre(d-mm[0].length,d)){d-=mm[0].length;ext=true;}
+      if(/%$/.test(p.g.nom)&&!p.g.sing[p.k]&&(mm=/^\s?%/.exec(N.n.slice(f))))f+=mm[0].length;   /* « fromage blanc 0% » : sinon « 0%% » a l'ecran */
       pris.push([d,f]);trouves.push({d:N.map[d],f:N.map[f-1]+1,nom:p.g.sing[p.k]?null:p.g.nom,cat:p.g.cat});   /* singulier : le texte garde son accord */faits[p.gi]=1;break;
     }
   });
@@ -7558,10 +7589,11 @@ function _recettesAffichees(){
 }
 function renderRecettes(){
   var urg=S.mealTab==='urgent',l=_recettesAffichees(),ia=(S.aiRecipes||[]).length,fais=l.filter(function(r){return canCook(r,1);}).length;
-  var mine=S.mealTab==='perso';
+  var mine=S.mealTab==='perso',un=moment(S.mealTab)?_presqueFaisables(S.mealTab):[],nu=un.reduce(function(a,e){return a+e.rec.length;},0);
   return _tetePage('Recettes')
     +renderNightModal()
     +_htmlPourJour(urg?'':(fais?(fais>1?fais+' recettes faisables':'Une recette faisable')+' avec ton stock. ':''))
+    +(nu&&l.length>2?'<button class="k-lien un-va" data-action="un-va">'+(nu>1?nu+' autres':'Une autre')+' à un ingrédient près</button>':'')   /* la section est sous la grille : sans ce lien, on ne la verrait pas */
     +(!_iaPrevue(false)?'<div class="k-avis" style="margin:0 0 12px;"><b>Sans clé d\u2019IA</b>Pas d\u2019analyse des repas décrits ou photographiés, ni de recettes inventées. Le reste marche.<div class="b"><button class="k-pt" onclick="openSettings()">Configurer</button></div></div>':'')
     +'<div class="k-puces k-onglets-rec" style="margin:0 -16px;padding:2px 16px;">'+MEAL_TABS.map(function(t){return '<button data-action="meal-tab" data-val="'+t.k+'" aria-pressed="'+(S.mealTab===t.k)+'">'+t.l+'</button>';}).join('')+'</div>'
     +(urg?renderDLCSection()+(l.length?'<div class="k-h2"><h2>À cuisiner sans attendre</h2></div>':''):'')
@@ -7569,7 +7601,8 @@ function renderRecettes(){
     +'<div id="mealpane">'+(l.length?'<div class="k-grille" data-tri="1">'+l.map(_carteListe).join('')+'</div>'
       :(urg?'':'<div class="k-vide">'+(S.mealTab==='favs'?'Touche l\u2019étoile d\u2019une recette pour la retrouver ici.'
         :(mine?'Tes recettes maison vivront ici : ingrédients de ton stock, tes étapes, tes moments. Elles se cuisinent comme les autres.'
-        :(_catalogue()?'Aucune recette faisable pour ce moment.':'Pas encore de recettes. Remplis ton stock, puis « Inventer des recettes » te propose des plats faits avec ce que tu as'+(_iaPrevue(false)?'':' (il faut une clé d\u2019IA, voir Réglages)')+'.')))+'</div>'))+'</div>'
+        :(_catalogue()||un.length?'Aucune recette faisable pour ce moment.':'Pas encore de recettes. Remplis ton stock, puis « Inventer des recettes » te propose des plats faits avec ce que tu as'+(_iaPrevue(false)?'':' (il faut une clé d\u2019IA, voir Réglages)')+'.')))+'</div>'))+'</div>'
+    +_htmlPresque(un)
     +'<button id="gen-recipes-btn" class="k-ajout" style="margin-top:24px;"'+(_genEnCours?' disabled':'')+' onclick="generateStockRecipes()">'+(_genEnCours||_ic('relance')+'Inventer des recettes avec mon stock')+'</button>'
     +'<button class="k-ajout" style="margin-top:9px;" onclick="openCustRec()">'+_ic('plus')+'Écrire la mienne</button>'
     +(ia?'<button class="k-lien" style="margin-top:8px;color:var(--red);" onclick="clearAIRecipes()">'+(ia>1?'Effacer les recettes de l\u2019IA':'Effacer la recette de l\u2019IA')+'</button>':'');
@@ -8194,29 +8227,40 @@ function toggleShopItem(id){const it=(S.shop.list||[]).find(i=>i.id===id);if(!it
   else it.checked=!it.checked;                         /* panier, visible jusqu'a validation */
   saveState();render();}
   function toggleGraveItem(id){const it=(S.shop.list||[]).find(i=>i.id===id);if(it){it.graveOnly=!it.graveOnly;saveState();render();}}
+/* Rayon devine d'apres le nom : le premier mot reconnu decide (« Gnocchi de pommes de terre » = pates, « Fromage blanc aux fruits » =
+   laitiers), toujours par debut de mot. Avant le 02/01/2027, des bouts de mots dans un ordre fixe : « bœuf » allait avec les œufs,
+   « chocolat » avec le cola, « sauce soja sucree » avec le sucre. Les deux premieres lignes passent avant tout le reste. */
+var _RAYONS_AVANT=[
+  ['surgeles',/ (surgel|congele|glacon|glaces? |creme glacee|sorbet|frites? |pizzas? )/],
+  ['menager',/ (menager|sacs? (poubelle|congelation)|papier toilette|essuie tout|multiusages? )/],
+  ['soins',/ (creme (visage|main|corps|solaire|depil)|lait (corps|solaire|demaquillant)|brosses? a dents?|gel douche)/],
+  ['epices',/ (ail en poudre|oignons? (frits?|en poudre)|noix de muscade|echalotes? lyophil|fleur de sel)/],
+  ['conserve',/ (lait de coco|creme de coco|mais )|^ olives? /],
+  ['cuisine',/ (sopalin|papier (sulfuris|sulfuriq|cuisson|alu)|cellophane|film (alimentaire|etirable))/],
+  ['collations',/ (beurre de cacahuetes?|pates? a tartiner)/]
+],_RAYONS_MOT=[
+  ['laitiers','lait(?!ue)|yaourt|yogourt|fromage|creme|beurre|skyr|oeuf|mozza|feta|chevre|emmental|comte |petits? suisse|st moret|saint moret|boursin|reblochon|raclette|camembert|brie |cancoillotte|parmesan|parmigiano|gruyere|ricotta|mascarpone|activia|burrata|gorgonzola|roquefort'],
+  ['viande','poulet|dinde|boeuf|porc |agneau|veau|canard|jambon|bacon|lardon|saucisse|saucisson|chorizo|merguez|steak|escalope|viande|charcuterie|aiguillette|prosciutto|nugget|cordons? bleu|boulette|knack|salami|rosette'],
+  ['poissons','saumon|thon |cabillaud|colin|merlu|crevette|moule|crabe|sardine|maquereau|truite|poisson|surimi|anchois'],
+  ['fruitsleg','pomme|banane|poire|orange|citron|fraise|framboise|myrtille|cerise|raisin|peche|abricot|ananas|mangue|kiwi|melon|salade|laitue|tomate|carotte|courgette|courge|aubergine|poivron|oignon|echalote|ail |brocoli|chou |choux |epinard|champignon|concombre|poireau|celeri|radis|avocat|patate|legume|fruit|persil|basilic|brunoise'],
+  ['pains','pain |pains |baguette|brioche|biscotte|cereale|muesli|granola|avoine|flocon|wrap|tortilla|pita |naan|bagel|croissant'],
+  ['pates','pates? |spaghetti|penne|tagliatelle|macaroni|coquillette|lasagne|nouille|udon|soba|ramen|vermicelle|ravioli|tortellini|riz |semoule|couscous|quinoa|boulgour|lentille|haricot|pois chiche|gnocchi|polenta'],
+  ['boissons','eau |eaux |jus |soda|cola |coca|limonade|biere|vin |cidre|sirop|infusion|the |cafe|boisson|smoothie|energisant|banania'],
+  ['conserve','conserve|soupe|veloute|potage|bocal|bouillon|ratatouille|cassoulet|chili (?!doux|douce)'],
+  ['patisserie','farine|sucre |levure|vanille|patissi|gateau|preparation|maizena|cacao'],
+  ['collations','biscuit|chips|bonbon|chocolat|barre|gouter|snack|cookie|gaufre|cracker|cacahuete|amande|noisette|pistache|noix|compote|gourde|whey|madeleine|popcorn'],
+  ['huiles','huile|vinaigre'],
+  ['sauces','sauce|ketchup|mayonnaise|moutarde|pesto|coulis|soja|harissa|miel|confiture|bbq|barbecue|panure|panko'],
+  ['epices','sel |poivre |epice|herbamare|paprika|cumin|curcuma|curry|gingembre|sesame|origan|thym|laurier|cannelle|muscade|assaisonnement'],
+  ['menager','lessive|liquide vaisselle|vaisselle|eponge|poubelle|essuie|nettoyant|detergent|javel'],
+  ['soins','savon|shampoing|douche|dentifrice|deodorant|rasoir|coton|mouchoir'],
+  ['medic','doliprane|paracetamol|ibuprof|vitamine|complement|pansement|medicament']
+].map(function(x){return [x[0],new RegExp(' (?:'+x[1]+')')];});
 function _guessRayon(name){
-  var n=normMac(name||'');
-  var R=[
-    ['surgeles',/surgel|congel|glace|glacon/],
-    ['laitiers',/lait|yaourt|yogourt|fromage|creme|beurre|skyr|oeuf|mozzarella|feta|chevre|emmental|comte|petit suisse/],
-    ['viande',/poulet|dinde|boeuf|porc|agneau|veau|jambon|bacon|lardon|saucisse|chorizo|merguez|steak|escalope|viande|charcuterie/],
-    ['poissons',/saumon|thon|cabillaud|colin|merlu|crevette|moule|crabe|sardine|maquereau|truite|poisson|surimi|anchois/],
-    ['fruitsleg',/pomme|banane|poire|orange|citron|fraise|framboise|raisin|peche|abricot|ananas|mangue|kiwi|melon|salade|laitue|tomate|carotte|courgette|aubergine|poivron|oignon|echalote|brocoli|epinard|champignon|concombre|poireau|celeri|radis|avocat|legume|fruit|persil|basilic/],
-    ['pains',/pain|baguette|brioche|biscotte|cereale|muesli|granola|avoine|flocon|wrap|tortilla|pita|naan|bagel|croissant/],
-    ['pates',/pate|spaghetti|penne|tagliatelle|nouille|riz|semoule|couscous|quinoa|boulgour|lentille|haricot|pois chiche|gnocchi|polenta/],
-    ['boissons',/eau|jus|soda|cola|limonade|biere|vin|cidre|sirop|infusion|cafe|boisson|smoothie|energisant/],
-    ['conserve',/conserve|soupe|veloute|potage|bocal/],
-    ['patisserie',/farine|sucre|levure|vanille|patisser|gateau|preparation/],
-    ['collations',/biscuit|chips|bonbon|chocolat|barre|gouter|snack|cookie|gaufre|crackers|cacahuete|amande|noisette|pistache/],
-    ['huiles',/huile|vinaigre|vinaigrette|olive/],
-    ['sauces',/sauce|ketchup|mayonnaise|moutarde|pesto|coulis|soja|curry|harissa/],
-    ['epices',/sel |poivre|epice|herbamare|paprika|cumin|curcuma|origan|thym|cannelle|muscade|assaisonnement/],
-    ['menager',/lessive|vaisselle|eponge|poubelle|essuie|papier toilette|nettoyant|detergent|javel/],
-    ['soins',/savon|shampoing|douche|dentifrice|deodorant|rasoir|coton|mouchoir/],
-    ['medic',/doliprane|paracetamol|ibuprof|vitamine|complement|pansement|medicament/]
-  ];
-  for(var i=0;i<R.length;i++){if(R[i][1].test(n))return R[i][0];}
-  return 'divers';
+  var n=' '+_normNom(name).replace(/[^a-z0-9]+/g,' ').trim()+' ',i,ou='divers',pos=1e9;
+  for(i=0;i<_RAYONS_AVANT.length;i++)if(_RAYONS_AVANT[i][1].test(n))return _RAYONS_AVANT[i][0];
+  for(i=0;i<_RAYONS_MOT.length;i++){var p=n.search(_RAYONS_MOT[i][1]);if(p>=0&&p<pos){pos=p;ou=_RAYONS_MOT[i][0];}}
+  return ou;
 }
 function addScannedToShop(name,macros,qtyStr){
   var _ex={mac100:(macros&&!macros.vide)?macros:null,pkg:qtyStr||''};if(_dernierNova)_ex.nova=_dernierNova;
@@ -9314,14 +9358,74 @@ function addScannedToMeal(name,mac100,qtyStr){
 
 
 // ─── ⭐ Repas rapides (favoris manuels) ─────────────────────────────────────
-function missingIngredients(r,m){
-  m=m||1;var out=[];
-  (r.used||[]).forEach(function(u){
-    if(u.flex)return;
-    var it=resolveInv(u.id,u.n);
-    if(!it||(it.qty!==null&&it.qty<u.qty*m))out.push(u.n||(it&&it.name)||u.id);
+/* ce qui manque a une recette, une entree par article : article du stock (ou null), nom actuel ('' : supprime, nom inconnu),
+   quantite voulue (toutes ses lignes), plat = plat maison, qui se prepare et ne s'achete pas */
+function _manquants(r,m){
+  m=m||1;var out=[],vus={},tot={};
+  ((r&&r.used)||[]).forEach(function(u){
+    if(!u||u.flex)return;
+    var it=resolveInv(u.id,u.n),n=it?it.name:(u.n||(S.ingNames||{})[u.id]||''),k=it?'i:'+it.id:'n:'+_normNom(n||u.id);
+    tot[k]=(tot[k]||0)+(+u.qty||0)*m;
+    if(vus[k]||(it&&(it.qty===null||it.qty>=u.qty*m)))return;
+    out.push(vus[k]={cle:k,it:it,n:n,plat:/^plat_/.test((it&&it.id)||u.id||'')});
   });
+  out.forEach(function(x){x.q=tot[x.cle];});
   return out;
+}
+function _aAcheter(r){return _manquants(r).filter(function(x){return x.n&&!x.plat;});}
+function missingIngredients(r,m){return _manquants(r,m).map(function(x){return x.n||'un ingrédient supprimé';});}
+/* « Il ne manque qu'un ingrédient » (02/01/2027, idee validee par Liam) : les recettes du moment a un seul article pres, regroupees
+   par article : un achat peut en debloquer plusieurs. Ordre stable (nombre de recettes, puis nom) : rien ne bouge en touchant un bouton. */
+function _presqueFaisables(slot){
+  var g={},l=[];
+  RCP.forEach(function(r){
+    if(!recetteVisible(r)||!Array.isArray(r.slots)||r.slots.indexOf(slot)<0||canCook(r,1)||cookedToday(r.id))return;
+    var m=_manquants(r),x=m[0];if(m.length!==1||!x.n||x.plat||(!r.profile&&!x.it))return;   /* recette commune a tous : seulement si le compte connait deja l'article (pas de « Clear whey » chez qui n'en a jamais eu) */
+    if(!g[x.cle])l.push(g[x.cle]={cle:x.cle,it:x.it,n:x.n,min:x.q,max:x.q,rec:[]});
+    var e=g[x.cle];e.rec.push(r);e.min=Math.min(e.min,x.q);e.max=Math.max(e.max,x.q);
+  });
+  l.forEach(function(e){e.rec.sort(_triRecettes);});
+  return l.sort(function(a,b){return b.rec.length-a.rec.length||a.n.localeCompare(b.n,'fr',{sensitivity:'base'});});
+}
+function _memeArticle(a,b){return _normNom(a)===_normNom(b)||_nomSing(_normNom(a))===_nomSing(_normNom(b));}   /* « Ramen instantané » tape a la main = « Ramen instantanés » */
+/* ou en est l'achat d'un article : 'liste' (sur la liste de courses), 'ranger' (achete, pas encore dans le stock), '' */
+function _etatAchat(x){
+  var id=x.it&&x.it.id,meme=function(i){return !!i&&(_memeArticle(i.name,x.n)||(!!id&&i.invId===id));};
+  if((S.waiting||[]).some(meme))return 'ranger';
+  return ((S.shop&&S.shop.list)||[]).some(function(i){return meme(i)&&!i.achete;})?'liste':'';
+}
+/* tout ce qui manque a cette recette part sur la liste, sans toucher a ce qui y est deja ; « Annuler » remet la liste comme avant */
+function manquantsVersCourses(rid){
+  var r=findRecipe(rid),faits=[];if(!r)return;
+  _aAcheter(r).forEach(function(x){
+    if(_etatAchat(x))return;
+    var ex=((S.shop&&S.shop.list)||[]).find(function(i){return i&&_memeArticle(i.name,x.n);}),av=ex?JSON.parse(JSON.stringify(ex)):null;
+    faits.push({n:x.n,av:av,id:_ajouterAuxCourses(ex?ex.name:x.n,null,x.it?{invId:x.it.id}:null)});
+  });
+  if(!faits.length)return;
+  saveState();render();
+  _annulable(faits.length>1?faits.length+' articles ajoutés à la liste de courses':faits[0].n+' : sur la liste de courses',function(){
+    faits.forEach(function(f){var l=S.shop.list,i=l.findIndex(function(e){return e.id===f.id;});if(i<0)return;if(f.av)l[i]=f.av;else l.splice(i,1);});
+    saveState();render();});
+}
+function _htmlAchat(etat,rid,quoi){
+  return etat==='ranger'?'<button class="k-pt b" data-action="main-tab" data-val="inventory">À ranger</button>'
+    :(etat==='liste'?'<span class="un-ok">'+_ic('ok')+'Sur ta liste</span>'
+    :'<button class="k-pt b" data-action="manque-courses" data-rid="'+rid+'" aria-label="'+_attr('Mettre '+quoi+' sur la liste de courses')+'">Aux courses</button>');
+}
+var UN_MAX=5,UN_REC=3,_unTout='',_unPlus={};   /* _unTout : onglet dont la liste est depliee ; _unPlus : articles dont toutes les recettes sont montrees */
+function _htmlPresque(l){
+  if(!l.length)return '';
+  var vus=_unTout===S.mealTab?l:l.slice(0,UN_MAX),reste=l.length-vus.length;
+  return '<div class="k-h2" id="rec-un"><h2>Il ne manque qu\u2019un ingrédient</h2></div><div class="un-l">'+vus.map(function(e){
+    var un=e.it?(e.it.unit||(_catIngredient(e.it)==='epices'?'g':'')):'',u=un?'\u00a0'+(e.max<2&&un.length>2?un.replace(/s$/,''):un):'',q=(e.min===e.max?_qte(e.max):_qte(e.min)+' à '+_qte(e.max))+u,etat=_etatAchat(e);
+    var note=etat==='ranger'?'acheté, pas encore rangé dans ton stock':(!e.it?'pas dans ton stock':((+e.it.qty>0?'reste '+_qte(e.it.qty)+u+', ':'')+'il en faut\u00a0'+q));
+    var rl=_unPlus[e.cle]||e.rec.length<=UN_REC+1?e.rec:e.rec.slice(0,UN_REC);
+    return '<div class="un"><div class="un-t"><span><b>'+e.n+'</b><small>'+note+'</small></span>'+_htmlAchat(etat,e.rec[0].id,e.n)+'</div>'
+      +rl.map(function(r){var m=recipeMacros(r);
+        return '<button class="un-r" data-action="toggle-recipe" data-val="'+r.id+'"><span class="k-assiette" style="background:'+_fondRecette(r)+';">'+_imageRecette(r)+'</span><span><b>'+r.name+'</b><small>'+_nb(m.kcal)+' kcal, '+Math.round(m.prot)+' g prot.</small></span></button>';}).join('')
+      +(rl.length<e.rec.length?'<button class="k-lien" data-action="un-plus" data-rid="'+e.rec[0].id+'">et '+(e.rec.length-rl.length)+' autres recettes</button>':'')+'</div>';
+  }).join('')+'</div>'+(reste>0?'<button class="k-lien" data-action="un-tout" style="margin-top:4px;">'+(reste>1?'Voir les '+reste+' autres ingrédients':'Voir l\u2019autre ingrédient')+'</button>':'');
 }
 
 // ─── 📈 Tendance kcal/protéines (14 j) + série protéines ───────────────────
@@ -10961,10 +11065,10 @@ function _onActionClick(e){
   const el=e.target.closest('[data-action]');if(!el||el.dataset.disabled==='true')return;
   const{action,val}=el.dataset;
   if(action==='main-tab'){
-    if(val===S.mainTab){   /* deja la : retour en haut, et a aujourd'hui pour Jour */
+    if(val===S.mainTab&&!S.openRec){   /* deja la : retour en haut, et a aujourd'hui pour Jour */
       if(val==='accueil'&&S.displayDate!==S.today){S.displayDate=S.today;render();}
       try{window.scrollTo({top:0,behavior:'smooth'});}catch(e2){}return;}
-    S.mainTab=val;if(val==='inventory'||val==='courses')_vueStock=val;
+    S.mainTab=val;S.openRec=null;if(val==='inventory'||val==='courses')_vueStock=val;   /* « À ranger » se touche aussi depuis une recette ouverte */
     if(val==='recipes')_recettesAuMoment();
     render();try{window.scrollTo(0,0);}catch(e2){}return;
   }
@@ -11018,6 +11122,10 @@ function _onActionClick(e){
   else if(action==='copier-demain'){copyMealTo(el.dataset.day,parseInt(el.dataset.idx,10),el.dataset.day<S.today?S.today:shiftDate(el.dataset.day===S.today?S.today:el.dataset.day,1));return;}
   else if(action==='log-burn'){openBurnLog(el.dataset.day||null);return;}
   else if(action==='cook-again'){handleCook(el.dataset.rid,1,false,true);return;}
+  else if(action==='manque-courses'){manquantsVersCourses(el.dataset.rid);return;}
+  else if(action==='un-tout'){_unTout=S.mealTab;}
+  else if(action==='un-plus'){var _up=_manquants(findRecipe(el.dataset.rid))[0];if(_up)_unPlus[_up.cle]=1;}
+  else if(action==='un-va'){var _un=document.getElementById('rec-un');if(_un)try{_un.scrollIntoView({behavior:_mouvementReduit()?'auto':'smooth',block:'start'});}catch(e2){}return;}
   else if(action==='cook-subst'){handleCook(el.dataset.rid,1,true,true);return;}
   else if(action==='edit-custrec'){openCustRec(el.dataset.val);return;}
   else if(action==='edit-meal'){openEditMeal(el.dataset.day,parseInt(el.dataset.idx));return;}
@@ -12310,6 +12418,13 @@ var _DESSINS={
   gratin:function(g,x,y,r){return _blob(g,x,y,r,r*.9,'#E8C46E',.1)+_semis(g,x,y,r*.75,10,function(a,b){return _blob(g,a,b,r*.12,r*.09,'#B8772C',.3);});},
   avoine:function(g,x,y,r){return _blob(g,x,y,r,r*.85,'#D9C08F',.14)+_semis(g,x,y,r*.8,Math.round(r*1.6),function(a,b){
     return _el(a,b,r*.12,r*.08,'#EBD8AE',g()*180,' stroke="#C2A473" stroke-width=".4"');});},
+  /* 02/01/2027 : plats du catalogue v12 */
+  pancakes:function(g,x,y,r){var s='';for(var i=0;i<3;i++){var a=x+(i-1)*r*.16,b=y+r*(.3-i*.28);s+=_el(a,b+r*.1,r*.86,r*.6,'#A9692B')+_el(a,b,r*.86,r*.6,'#D99A4A')+_el(a,b-r*.03,r*.7,r*.46,'#EDBC74');}return s;},
+  pain:function(g,x,y,r){return [[-.36,.1,-12],[.34,-.08,10]].map(function(p){return _g(x+p[0]*r,y+p[1]*r,p[2],1,_rc(r*.92,r*1.3,r*.26,'#9A5F2A')+_rc(r*.74,r*1.1,r*.2,'#E3B266')+_semis(g,0,0,r*.3,5,function(a,b){return _el(a,b,r*.07,r*.05,'#C98C42');}));}).join('');},
+  naan:function(g,x,y,r){return _blob(g,x+.8,y+1,r*1.02,r*.84,'#B98A4E',.1)+_blob(g,x,y,r,r*.82,'#EBCF97',.1)+_semis(g,x,y,r*.68,9,function(a,b){return _blob(g,a,b,r*.14,r*.1,'#A9692B',.25);},r*.3);},
+  rosti:function(g,x,y,r){return _blob(g,x,y,r,r*.9,'#B9772B',.07)+_blob(g,x,y,r*.9,r*.8,'#E2AE52',.07)+_semis(g,x,y,r*.76,26,function(a,b,i){return _g(a,b,g()*180,1,_rc(r*.3,r*.06,r*.03,i%3?'#F2CF80':'#C98B38'));});},
+  choco:function(g,x,y,r){return _semis(g,x,y,r*.62,7,function(a,b,i){return _g(a,b,g()*180,1,_rc(r*.3,r*.24,r*.06,i%3?'#6B3A1E':'#D08A35',' stroke="#4A2612" stroke-width=".5"'));},r*.34);},
+  cereales:function(g,x,y,r){return _semis(g,x,y,r*.68,9,function(a,b,i){return _blob(g,a,b,r*.15,r*.12,i%2?'#C98A3C':'#8A5226',.2,' stroke="#6E4019" stroke-width=".4"');},r*.3);},
   // Proteines
   poulet:function(g,x,y,r){var s='',a0=-35+g()*20;
     for(var i=0;i<5;i++){var t=(i-2)/2,a=a0+(g()-.5)*25;
@@ -12403,7 +12518,7 @@ var _DESSINS={
 // Sauces : nappe sous les aliments ou filet par-dessus
 var _SAUCES={
   creme:{c:'#EEDFBC',nappe:1},sauce_tomate:{c:'#C23F2C',nappe:1},curry:{c:'#E3A443',nappe:1},
-  soja:{c:'#5B2B14'},miel:{c:'#E7A22A'},cheezy:{c:'#F0B43A'},moutarde:{c:'#DDB035'},cancoillotte:{c:'#E9CF6A'}
+  soja:{c:'#5B2B14'},chili_doux:{c:'#DB5A2C'},bbq:{c:'#6E2413'},miel:{c:'#E7A22A'},cheezy:{c:'#F0B43A'},moutarde:{c:'#DDB035'},cancoillotte:{c:'#E9CF6A'}
 };
 // Fonds de bol
 var _FOND_BOL={
@@ -12416,12 +12531,13 @@ var _FOND_BOL={
 
 // Regles de lecture : [motif, role, dessin]. L'ordre fixe la priorite.
 var _REGLES=[
-  [/ramen/,'base','nouilles'],[/nouille/,'base','nouilles'],[/tortellini/,'base','tortellini'],[/ravioli/,'base','ravioli'],
+  [/pancake/,'base','pancakes'],[/pain perdu/,'base','pain'],[/\bnaan|\bkebab/,'base','naan'],[/\brosti/,'base','rosti'],
+  [/ramen/,'base','nouilles'],[/nouille|\budons?\b/,'base','nouilles'],[/tortellini/,'base','tortellini'],[/ravioli/,'base','ravioli'],
   [/gnocchi/,'base','gnocchi'],[/pizza/,'base','pizza'],[/galette/,'base','galette'],[/gratin/,'base','gratin'],
   [/pates? complete/,'base','pates_completes'],[/pates|spaghetti|carbonara|penne|macaroni|tagliatelle/,'base','pates'],
   [/\briz\b/,'base','riz'],[/frite/,'base','frites'],[/patate/,'base','patates'],[/lentille/,'base','lentilles'],
   [/karaage|nugget/,'prot','karaage'],[/panko|\bpane\b|panure/,'prot','pane'],[/aiguillette|poulet/,'prot','poulet'],
-  [/steak/,'prot','steak'],[/boulette|meatball/,'prot','boulettes'],[/chili/,'nappe','chili'],
+  [/steak/,'prot','steak'],[/boulette|meatball/,'prot','boulettes'],[/\bchili/,'nappe','chili'],
   [/bolognaise|boeuf hache/,'nappe','bolo'],[/saumon/,'prot','saumon'],[/\bthon\b/,'prot','thon'],
   [/omelette/,'prot','omelette'],[/brouill/,'prot','brouilles'],[/\boeuf/,'prot','oeuf'],
   [/bacon|lardon/,'prot','bacon'],[/allumettes de jambon|des de jambon/,'prot','jambon_des'],[/jambon|prosciutto/,'prot','jambon'],
@@ -12429,16 +12545,17 @@ var _REGLES=[
   [/ratatouille/,'garn','ratatouille'],[/tomates? cerise|tomates? crue|\btomates?\b/,'garn','tomates'],[/concombre/,'garn','concombre'],
   [/carotte/,'garn','carottes'],[/fraise/,'garn','fraises'],[/framboise/,'garn','framboises'],[/\bpommes?\b/,'garn','pomme'],
   [/banane/,'garn','banane'],[/amande/,'garn','amandes'],[/salade/,'garn','salade'],[/st moret|kiri|fromage frais/,'garn','stmoret'],
+  [/chocolat|rollo/,'garn','choco'],[/\blion\b/,'garn','cereales'],
   [/oignon/,'garn','oignons'],
   [/sauce_tomate/,'sauce','sauce_tomate'],[/curry/,'sauce','curry'],[/creme|bechamel|4 fromages/,'sauce','creme'],
-  [/cancoillotte/,'sauce','cancoillotte'],[/soja/,'sauce','soja'],[/cheezy/,'sauce','cheezy'],[/mustard|moutarde/,'sauce','moutarde'],[/miel/,'sauce','miel'],
+  [/cancoillotte/,'sauce','cancoillotte'],[/soja/,'sauce','soja'],[/sauce_chili/,'sauce','chili_doux'],[/korean|barbecue|\bbbq\b/,'sauce','bbq'],[/cheezy/,'sauce','cheezy'],[/mustard|moutarde/,'sauce','moutarde'],[/miel/,'sauce','miel'],
   [/sesame/,'top','sesame'],[/rape|parmesan|emmental|raclette/,'top','rape'],[/epices italiennes|persil|ciboulette|basilic|pesto|herbe/,'top','herbes']
 ];
 function _composition(r){
   var t=_normNom([(r&&r.name)||''].concat(((r&&r.used)||[]).map(function(u){return (u&&u.n)||'';})).join(' | '));
   // Ce qui trompe la lecture : un bouillon n'est pas un morceau de viande
   t=t.replace(/bouillon( de)? [a-z]+/g,' ').replace(/pommes? de terre/g,' patate ')
-     .replace(/(tubes? )?sauce tomate|a la tomate/g,' sauce_tomate ').replace(/fromage blanc/g,' fromageblanc ');
+     .replace(/(tubes? )?sauce tomate|a la tomate/g,' sauce_tomate ').replace(/fromage blanc/g,' fromageblanc ').replace(/sauce chili( douce)?/g,' sauce_chili ');   /* sauce chili douce : pas un chili (viande et haricots) */
   var nom=_normNom((r&&r.name)||'');
   var c={contenant:'assiette',fond:null,base:null,prot:[],nappe:null,garn:[],sauces:[],top:[]};
   var vus={};
@@ -12448,7 +12565,7 @@ function _composition(r){
     if(rg[1]==='base'){if(!c.base){c.base=k;vus[k]=1;}}
     else if(rg[1]==='prot'){
       if(k==='poulet'&&(vus.karaage||vus.pane))return;       // deja dessine pane
-      if(k==='oeuf'&&(vus.pane||vus.omelette||vus.brouilles))return; // oeuf de panure ou deja la
+      if(k==='oeuf'&&(vus.pane||vus.omelette||vus.brouilles||c.base==='pancakes'||/pain perdu/.test(nom)))return; // oeuf de panure ou deja la
       if(k==='jambon'&&vus.jambon_des)return;
       if(c.prot.length<2){c.prot.push(k);vus[k]=1;}
     }

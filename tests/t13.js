@@ -20,7 +20,7 @@ S.inv={frigo:frigo,placards:[],congelateur:[],epices:[]};
 const liam=(sb.RCP||[]).filter(r=>r.profile==='liam'&&r.slots&&r.slots.length);
 
 console.log('\n=== AM. Le catalogue colle a l\'inventaire ===');
-t('65 recettes visibles pour Liam (catalogue v10 du 28/11/2026, plus le poulet croustillant du 30/12/2026)',()=>eq(liam.length,65));
+t('77 recettes visibles pour Liam (catalogue v12 du 02/01/2027)',()=>eq(liam.length,77));
 t('*** chaque ingredient existe dans l\'inventaire ***',()=>{
   const manque=[];
   liam.forEach(r=>(r.used||[]).forEach(u=>{
@@ -42,8 +42,9 @@ t('*** les macros annoncees correspondent au calcul de l\'app ***',()=>{
   });
   if(ecarts.length)throw new Error(ecarts.join('\n      '));
 });
-t('*** toutes les recettes sont realisables avec le stock ***',()=>{
-  const ko=liam.filter(r=>!sb.canCook(r)).map(r=>r.name);
+/* depuis « Il ne manque qu'un ingredient » (02/01/2027), une recette a un seul article pres reste visible : elle sert a faire les courses */
+t('*** chaque recette est realisable avec le stock, ou a un seul article pres ; les nouvelles le sont toutes ***',()=>{
+  const ko=liam.filter(r=>sb._manquants(r).length>(/^liam_v12_/.test(r.id)?0:1)).map(r=>r.name);
   if(ko.length)throw new Error(ko.join(' | '));
 });
 t('chaque ingredient porte un nom de repli',()=>{
