@@ -25,6 +25,7 @@ t('*** galettes de riz : 8 recettes, des quatre moments, les nouvelles en tete d
   const l=liam.filter(r=>(r.used||[]).some(u=>u.id==='cx_myelu7cl'));eq(l.length,8);
   eq(['breakfast','lunch','dinner','snack'].every(m=>l.some(r=>r.slots.includes(m))),true,'moments');
   eq(liam.slice(0,7).every(r=>/^liam_v13_/.test(r.id)),true,'en tete');
+  l.forEach(r=>{const q=r.used.find(u=>u.id==='cx_myelu7cl').qty,m=r.steps.join(' ').match(/(\d+) g de galettes de riz \((\d+) environ\)/);eq(m&&+m[1],q,r.id+' poids');eq(m[2]*6,q,r.id+' feuilles de 18 cm, 6 g piece');});
 });
 t('*** chaque ingredient existe dans l\'inventaire ***',()=>{
   const manque=[];
