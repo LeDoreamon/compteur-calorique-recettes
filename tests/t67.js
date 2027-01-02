@@ -21,7 +21,7 @@ const plat=()=>X("S.inv.frigo.find(function(i){return i.plat;})");
 console.log('\n=== XVII. Plats maison ===');
 t('*** la fenetre explique la fonction et le plat entier ***',()=>{
   prepa();X('ouvrirPreparerPlat()');const h=docEl('plat-overlay').innerHTML;
-  ['Comment ça marche','retirés du stock','parts','Pas besoin de peser','Plats maison','ne compte pas dans ta journée','Mon inventaire','jamais ajouté aux courses','Plat entier'].forEach(x=>{
+  ['Comment ça marche','retirés du stock','parts','Pas besoin de peser','Plats maison','ne compte pas dans ta journée','Mon stock','jamais ajouté aux courses','Plat entier'].forEach(x=>{
     if(h.toLowerCase().indexOf(x.toLowerCase())<0)throw new Error(x+' absent');});
 });
 t('*** creer : stock deduit, plat en parts, rien de compte dans la journee ***',async()=>{

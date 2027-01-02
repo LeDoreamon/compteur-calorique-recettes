@@ -32,7 +32,7 @@ await t('*** les erreurs de Google sont traduites ***',()=>{
   if(!/déjà pris/.test(m('EMAIL_EXISTS')))throw new Error('EMAIL_EXISTS');
   if(!/incorrect/.test(m('INVALID_LOGIN_CREDENTIALS')))throw new Error('INVALID_LOGIN_CREDENTIALS');
   if(!/6 caractères/.test(m('WEAK_PASSWORD : Password should be at least 6 characters')))throw new Error('WEAK_PASSWORD');
-  if(!/pas activée/.test(m('OPERATION_NOT_ALLOWED')))throw new Error('OPERATION_NOT_ALLOWED');
+  if(!/indisponible pour le moment/.test(m('OPERATION_NOT_ALLOWED')))throw new Error('OPERATION_NOT_ALLOWED');
 });
 await t('un identifiant inconnu et un mauvais mot de passe donnent le meme message',()=>{
   eq(G('_msgErreurAuth')('EMAIL_NOT_FOUND'),G('_msgErreurAuth')('INVALID_PASSWORD'));

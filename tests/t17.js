@@ -58,7 +58,7 @@ t('8 h = debut',()=>eq(monde(8)._phaseJournee(),'debut'));
 t('12 h = debut',()=>eq(monde(12)._phaseJournee(),'debut'));
 t('16 h = milieu',()=>eq(monde(16)._phaseJournee(),'milieu'));
 t('22 h = fin',()=>eq(monde(22)._phaseJournee(),'fin'));
-t('*** 2 h du matin = fin (garde nocturne) ***',()=>eq(monde(2)._phaseJournee(),'fin'));
+t('*** 2 h du matin = la nouvelle journee commence (02/01/2027 ; avant, « fin » : jugee tres basse a 1 h) ***',()=>eq(monde(2)._phaseJournee(),'debut'));
 t('un jour passe est toujours clos',()=>{
   const sb=monde(9);
   eq(sb._phaseJournee('2020-01-01'),'close');

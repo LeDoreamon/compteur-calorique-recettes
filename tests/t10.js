@@ -145,7 +145,7 @@ t('restoreBackup met l\'etat courant de cote avant de remplacer',()=>{
   const src=require('fs').readFileSync('index.html','utf8');
   const i=src.indexOf('async function restoreBackup');
   const bloc=src.slice(i,i+1400);
-  const iFilet=bloc.indexOf("'/filet'"),iApply=bloc.indexOf('_applyState(st)');
+  const iFilet=bloc.indexOf('_poserFilet(day)'),iApply=bloc.indexOf('_applyState(st)');
   if(iFilet<0)throw new Error('aucune mise de cote');
   if(iFilet>iApply)throw new Error('mise de cote APRES le remplacement');
 });

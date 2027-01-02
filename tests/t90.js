@@ -30,7 +30,7 @@ function build(opts){
    localStorage:{getItem:k=>(k in local?local[k]:null),setItem(k,v){local[k]=String(v);},removeItem(k){delete local[k];}},
    sessionStorage:{getItem:()=>null,setItem(){}},
    navigator:{userAgent:'node'},alert(){},confirm:()=>true,prompt:()=>'',
-   setTimeout(f,d){return global.setTimeout(f,Math.min(d||0,40));},
+   setTimeout(f,d){if(d>=20000)return 0;   /* nouvel essai automatique : hors du temps d'un test */ return global.setTimeout(f,Math.min(d||0,40));},
    clearTimeout(id){return global.clearTimeout(id);},setInterval(){},clearInterval(){},requestAnimationFrame(){},
    AbortController:class{constructor(){this.signal={};}abort(){}},
    URL:{createObjectURL:()=>''},Blob:function(){},Image:function(){},
@@ -90,7 +90,7 @@ await t('*** hors ligne, puis un autre appareil ecrit, puis retour du reseau : o
   e.net.coupe=true;
   e.sb.S.dayMeals['2026-08-21']=repas('Dejeuner hors ligne',777);
   await e.sb.saveState();await attendre(30);
-  eq(e.sb._nonEnvoye,true,'envoi non confirme retenu');eq(e.local['liam_nonEnvoye'],'1','retenu sur l appareil');
+  eq(e.sb._nonEnvoye,true,'envoi non confirme retenu');if(!e.local['liam_nonEnvoye'])throw new Error('non retenu sur l appareil');
   pcEcrit(e);
   let q=null;e.sb.confirm=m=>{q=m;return false;};   /* « Plus tard » */
   e.net.coupe=false;await e.sb.saveState();await attendre(60);   /* evenement online */

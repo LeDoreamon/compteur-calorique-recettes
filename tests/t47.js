@@ -9,7 +9,7 @@ const src=fs.readFileSync('index.html','utf8');
 console.log('\n=== GE. Sauvegarde complete ===');
 await t('*** l\'export embarque etat, depense et photos ***',()=>{
   const i=src.indexOf('async function exportBackup');
-  const b=src.slice(i,i+900);
+  const b=src.slice(i,i+1200);
   if(!/state:st/.test(b))throw new Error('etat absent');
   if(!/burn:_burnData/.test(b))throw new Error('depense absente');
   if(!/photos:PHOTOS/.test(b))throw new Error('photos absentes');
@@ -67,7 +67,7 @@ await t('*** un nom piege est neutralise a la restauration ***',async()=>{
 });
 await t('l\'etat courant est mis de cote avant restauration',()=>{
   const i=src.indexOf('async function _restaurerSauvegarde');
-  if(!/'\/filet'/.test(src.slice(i,i+500)))throw new Error('aucun filet');
+  if(!/_poserFilet\('import de sauvegarde'\)/.test(src.slice(i,i+500)))throw new Error('aucun filet');
 });
 await t('le bouton de restauration est present',()=>{
   if(!/onclick="importBackup\(\)"/.test(src))throw new Error('bouton absent');

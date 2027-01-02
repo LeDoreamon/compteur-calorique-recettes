@@ -110,7 +110,7 @@ t('*** garde-fous : 3 repas en attente au plus, donnees abimees ecartees, efface
   LS[CLE()]=JSON.stringify([1,2,3].map(i=>({id:'b'+i,jour:X('S.today'),slot:'lunch',photos:[],texte:'t'+i})));
   let alerte='';sb.alert=m=>{alerte=m;};X("openAddMeal('text','lunch')");docEl('addmeal-textarea').value='un de plus';X('garderPourPlusTard()');
   eq(JSON.parse(LS[CLE()]).length,3);if(alerte.indexOf('Déjà 3 repas en attente')<0)throw new Error('alerte : '+alerte);
-  if(!/\['_st','_photos','_nonEnvoye','_aAnalyser'\]/.test(src))throw new Error('non efface a la deconnexion');
+  if(!/'_st','_photos','_photosAtt','_burn','_nonEnvoye','_clesAtt','_aAnalyser'/.test(src))throw new Error('non efface a la deconnexion');
   delete LS[CLE()];
 });
 

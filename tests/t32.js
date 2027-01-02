@@ -122,7 +122,7 @@ t('reestimerLigne est asynchrone',()=>{
 });
 t('*** elle ne remplace qu une seule ligne ***',()=>{
   const i=src.indexOf('async function reestimerLigne');
-  const b=src.slice(i,i+1800);
+  const b=src.slice(i,src.indexOf('\n}\n',i));
   if(!/_addMealFreeItems\[i\]=\{/.test(b))throw new Error('ne cible pas la ligne');
   if(/_addMealFreeItems=\[\]/.test(b))throw new Error('ecrase toutes les lignes');
 });
@@ -136,7 +136,7 @@ t('un seul recalcul a la fois',()=>{
 });
 t('l etat est restaure meme en cas d echec',()=>{
   const i=src.indexOf('async function reestimerLigne');
-  const b=src.slice(i,i+2100);
+  const b=src.slice(i,src.indexOf('\n}\n',i));
   if(!/finally\{/.test(b))throw new Error('pas de finally');
   if(!/_ligneEnCours=-1/.test(b))throw new Error('indicateur non remis a zero');
 });

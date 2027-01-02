@@ -233,7 +233,7 @@ await t('le volume part avec l etat enregistre',async()=>{
 });
 await t('*** un ecrasement appauvrissant demande confirmation ***',async()=>{
   const src=require('fs').readFileSync('index.html','utf8');
-  const i=src.indexOf('const _newRev=(_rr===null?_stateRev:_rr)+1;');
+  const i=src.indexOf('const _newRev=_rr+1;');
   const b=src.slice(i-1600,i);
   if(!/_volLocal<_volDist\*0\.6/.test(b))throw new Error('aucun seuil de garde');
   if(!/_confirmer\(/.test(b))throw new Error('aucune confirmation');
@@ -241,7 +241,7 @@ await t('*** un ecrasement appauvrissant demande confirmation ***',async()=>{
 });
 await t('l etat distant est mis de cote si l utilisateur force',async()=>{
   const src=require('fs').readFileSync('index.html','utf8');
-  const i=src.indexOf('const _newRev=(_rr===null?_stateRev:_rr)+1;');
+  const i=src.indexOf('const _newRev=_rr+1;');
   const b=src.slice(i-1600,i);
   if(!/'\/filet'/.test(b))throw new Error('aucune mise de cote avant ecrasement force');
 });
@@ -255,7 +255,7 @@ await t('*** premier envoi complet (PUT), suivants partiels (PATCH) : seulement 
   const w1=e.serveur.envois.filter(x=>x.p===''&&x.m!=='GET');if(!w1.length)throw new Error('rien envoye');
   e.serveur.envois=[];e.sb.S.dayMeals['2026-08-03']=repas(3);await e.sb.saveState();
   const w2=e.serveur.envois.filter(x=>x.p===''&&x.m!=='GET');eq(w2.length,1);eq(w2[0].m,'PATCH');
-  const cles=Object.keys(JSON.parse(w2[0].body)).filter(k=>!/^(rev|vol|savedAt|savedBy|todaySummary|_profile)$/.test(k));
+  const cles=Object.keys(JSON.parse(w2[0].body)).filter(k=>!/^(rev|revOk|vol|savedAt|savedBy|todaySummary|_profile)$/.test(k));
   eq(cles.join(','),'dayMeals/2026-08-03');
   const plein=e.local[Object.keys(e.local).find(k=>/_st$/.test(k))].length;
   if(w2[0].body.length>plein/4)throw new Error('envoi pas plus leger : '+w2[0].body.length+' vs etat complet '+plein);
