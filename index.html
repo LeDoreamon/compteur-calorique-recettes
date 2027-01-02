@@ -828,7 +828,7 @@ div[id$="-overlay"] button:not([class*="k-"]):not(.inv-onglet):not(.mdp-oeil) { 
     <a id="set-guide" href="guide.pdf" target="_blank" rel="noopener" style="display:block;box-sizing:border-box;width:100%;margin-top:10px;padding:10px;background:transparent;border:0.5px solid var(--border);border-radius:8px;color:var(--text2);font-size:13px;text-align:center;text-decoration:none;">Guide d'utilisation (PDF)</a>
     <button onclick="closeSettings();deconnexion()" style="width:100%;margin-top:10px;padding:10px;background:transparent;border:0.5px solid color-mix(in srgb,var(--red) 40%,transparent);border-radius:8px;color:var(--red);font-size:13px;cursor:pointer;">Se déconnecter</button>
     <button onclick="closeSettings();demanderSuppressionCompte()" style="display:block;margin:14px auto 0;background:none;border:0;padding:6px 10px;color:var(--red);font-size:12px;cursor:pointer;font-family:inherit;text-decoration:underline;">Supprimer mon compte</button>
-    <div style="font-size:11px;color:var(--text3);text-align:center;margin-top:12px;">Dorayaki · build 2027-01-02 19h59 · <button class="k-touche" onclick="montrerNouveautes()" style="background:none;border:0;padding:0;color:var(--blue);font-size:11px;cursor:pointer;font-family:inherit;text-decoration:underline;">Quoi de neuf ?</button></div>
+    <div style="font-size:11px;color:var(--text3);text-align:center;margin-top:12px;">Dorayaki · build 2027-01-02 20h43 · <button class="k-touche" onclick="montrerNouveautes()" style="background:none;border:0;padding:0;color:var(--blue);font-size:11px;cursor:pointer;font-family:inherit;text-decoration:underline;">Quoi de neuf ?</button></div>
   </div>
 </div>
 
@@ -1107,12 +1107,13 @@ div[id$="-overlay"] button:not([class*="k-"]):not(.inv-onglet):not(.mdp-oeil) { 
     <button onclick="lookupBarcode(document.getElementById('scan-code').value)" style="padding:11px 17px;background:var(--or);border:none;border-radius:9px;color:var(--sur-or);font-size:14px;font-weight:700;cursor:pointer;">OK</button>
   </div>
 </div>
-<script src="catalogue.js?v=2027-01-02-1959"></script>
+<script src="catalogue.js?v=2027-01-02-2043"></script>
 <script>
 // Nouveautes : a chaque build, une entree en tete (BUILD_ID = sw.js CACHE sans
 // « macros- »). Montrees une fois par appareil, a la premiere ouverture qui suit.
-const BUILD_ID='2027-01-02-1959';
+const BUILD_ID='2027-01-02-2043';
 const NOUVEAUTES=[
+  {b:'2027-01-02-2043',points:[]},
   {b:'2027-01-02-1959',points:[]},
   {b:'2027-01-02-1933',points:[
     'Pesée : touche le poids et tape le nouveau directement par-dessus, plus besoin d’effacer l’ancien.'
@@ -3744,7 +3745,7 @@ async function _nettoyageDonnees(){
    verifie le compte aupres de Firebase et lui envoie un mail, avec le rapport technique. Sans reseau ou refus passager :
    garde sur l'appareil (<profil>_signal), renvoye tout seul. Meme identifiant a chaque essai : jamais deux mails.
    SIGNAL_URL vide : rien n'apparait. SIGNAL_TOUS=false : visible sur mon compte seulement, le temps de l'essai. */
-var SIGNAL_URL='';
+var SIGNAL_URL='https://script.google.com/macros/s/AKfycbxR6qbYYWMiH6W0R93cL4XJvnZIIATxhDk_FE3u8EaJs4stJkR2bRg41WttpzJPmhojOg/exec';
 var SIGNAL_TOUS=false;
 const SIGNAL_CAPTURES=3,SIGNAL_FILE=3;
 var _sig={texte:'',captures:[],contexte:'',etat:'',note:'',id:''},_sigEnvoi=false,_sigDer=0;

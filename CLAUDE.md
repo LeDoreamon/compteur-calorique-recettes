@@ -70,7 +70,7 @@ bash tests/run.sh      # depuis la racine du depot
 
 - Le script vérifie la syntaxe du script inline (`node --check`), puis joue toutes les suites `tests/tN.js` (découvertes seules, ordre numérique) dans un bac à sable `vm` avec un faux DOM (`tests/sb.js`). Il sort en erreur (code 1) si un test échoue ou si une suite plante avant sa ligne de bilan (« PLANTEE »).
 - CI (07/10/2026) : `.github/workflows/tests.yml` rejoue `tests/run.sh` à chaque PR et à chaque mise à jour de `main` (Node 20), puis `tests/audit.py` à titre informatif. Ne fusionner que si la vérification « Tests » est verte.
-- Attendu : 0 échec (2141 tests au 02/01/2027).
+- Attendu : 0 échec (2142 tests au 02/01/2027).
 - Le bac à sable (`sb.js`, et `t9`, `t17`, `t24` qui lisent le script eux-mêmes) colle `catalogue.js` devant le script inline ; `run.sh` vérifie aussi sa syntaxe.
 - Le script copie les tests à la racine pour les exécuter, ce qui pollue le dépôt. Deux options :
   - le lancer dans une copie : `rm -rf /tmp/dz && cp -r . /tmp/dz && bash /tmp/dz/tests/run.sh` ;
@@ -189,7 +189,7 @@ Si une assertion échoue, le fichier n'est pas écrit : tout rejouer.
 
 ## 8. Points ouverts
 
-- « Signaler un bug » (02/01/2027) : code en place, **attend le lien du script Google** que Liam installe (`outils/signalement/README.md`). Ensuite : `SIGNAL_URL`, essai sur son compte (`SIGNAL_TOUS=false`), puis ouverture à tous.
+- « Signaler un bug » (02/01/2027) : script installé par Liam et lien branché (`SIGNAL_URL`) ; visible sur **son compte seulement** (`SIGNAL_TOUS=false`) le temps d'un vrai essai depuis son iPhone. Ensuite, ouverture à tous : `SIGNAL_TOUS=true`, guide 11.4 et captures, `NOUVEAUTES`.
 - Historique git : l'ancien code de rattachement figure dans les anciennes versions de `tests/t48.js` (avant le 26/09/2026). Historique **non réécrit** (décision du 10/10/2026) : GitHub garde les commits de chaque PR (`refs/pull/*`), une réécriture de `main` ne les effacerait pas, et ce code ne donne plus accès à rien (fonction retirée, règles fermées).
 - Console Firebase (audit du 11/10/2026, **terminé le 18/10/2026**) : fournisseur « Anonyme » désactivé et comptes anonymes supprimés ; clé d'API limitée aux sites `https://ledoreamon.github.io/*` (Google Cloud → API et services → Identifiants → « Browser key (auto created by Firebase) » ; si la connexion répond « are blocked » ou « referer », c'est cette restriction ; l'appli ne marche plus ouverte depuis un fichier local ; si un jour la page du lien « mot de passe oublié » répond par une erreur, vérifier que `https://bouffe-frigo.firebaseapp.com/*` figure aussi dans les sites de la clé) ; aucun compte en `@dorayaki.app` : les deux comptes existants se connectent avec une vraie adresse e-mail (vérifié dans la console le 18/10/2026), la protection contre l'énumération reste cochée (changer d'adresse depuis l'appli reste donc refusé : la décocher le temps du changement). Mot de passe oublié testé de bout en bout le 18/10/2026 (e-mail reçu, page du lien fonctionnelle).
 - Réglés le 10/10/2026 : illustrations SVG à 52 px et fondu en haut de l'écran vérifiés sur iPhone ; clé Groq : pas de clé partagée, chaque compte saisit la sienne (Réglages, inscription).
