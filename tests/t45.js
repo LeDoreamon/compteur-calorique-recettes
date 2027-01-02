@@ -187,6 +187,7 @@ t('*** le gros chiffre de l\'etal : restantes, sous la cible, au-dessus ou a pre
   ['kcal à prévoir','kcal au-dessus','kcal restantes','kcal sous la cible'].forEach(x=>{if(f.indexOf(x)<0)throw new Error(x);});
 });
 t('un jour passe montre l\'ecart a la cible',()=>{
-  if(!/r=Math\.round\(TARGETS\.kcal-m\.kcal\),bt=document\.getElementById\('etal-reste'\)/.test(src))throw new Error('ecart non calcule');
+  /* depuis le 02/01/2027 : cible du jour (_resteAffiche), voir t140 */
+  if(!/ra=_resteAffiche\(dd\),r=ra\.r,bt=document\.getElementById\('etal-reste'\)/.test(src)||!/'kcal sous la cible'/.test(src))throw new Error('ecart non calcule');
 });
 console.log('\n---- total '+pass+' ok, '+fail+' KO ----');

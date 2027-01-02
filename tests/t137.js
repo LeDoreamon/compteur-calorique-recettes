@@ -178,7 +178,7 @@ t('tutoriel : l\'exemple des courses ne montre pas le vrai stock',()=>{
 });
 t('clavier : le menu + se ferme avec Échap, le mode cuisine aussi',()=>{
   const s=require('fs').readFileSync('index.html','utf8');ok(s.indexOf('#cuisine-plein,#menu-ajout')>0,'menu +');ok(s.indexOf('[aria-label^="Fermer"]')>0,'mode cuisine');
-  ok(s.indexOf('e.stopImmediatePropagation();fermer(!o.annuler);return;')>0,'Échap dans une question fermait aussi la fenetre dessous');
+  ok(s.indexOf('e.stopImmediatePropagation();fermer(o.echap===undefined?!o.annuler:o.echap);return;')>0,'Échap dans une question fermait aussi la fenetre dessous');
 });
 t('*** ingredients surlignes en theme clair : 4,5:1 au moins sur leur propre teinte, sur les trois fonds ***',()=>{
   const s=require('fs').readFileSync('index.html','utf8'),jet=x=>{const i=s.indexOf(x),a=s.lastIndexOf('{',i),o={};s.slice(a,s.indexOf('}',a)).replace(/(--[\w-]+):\s*(#[0-9A-Fa-f]{6})/g,(_,k,v)=>{o[k]=v;});return o;};

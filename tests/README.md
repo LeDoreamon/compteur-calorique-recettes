@@ -172,6 +172,7 @@ noms, donc l'inventaire réel de production.
 | `t137.js` | Audit du 02/01/2027 (1) : poids ou nombre, desserts figés, plats maison, doublons, cuisson avec extras, moyennes et tendance, cibles vides, repas vide, fuite d’aliments d’un repas à l’autre, clavier, contrastes du surlignage |
 | `t138.js` | Audit du 02/01/2027 (2) : aucune saisie perdue (appli fermée aussitôt, hors ligne, deux appareils, activité et photos fusionnées, filet refusé, stockage plein, compte supprimé ailleurs) ; s’appuie sur `banc.js` |
 | `t139.js` | Audit du 02/01/2027 (3) : IA (nombres en texte, quotas, réponses tardives, recettes mal formées), scanner, service worker |
+| `t140.js` | 02/01/2027 : le grand chiffre de Jour suit la marge en maintien et en prise, plusieurs versions mises de côté (`filets`), tri de « À ranger », pesée isolée sans effet sur la dépense estimée ; s’appuie aussi sur `banc.js` |
 
 ## Ce que les tests ne couvrent pas
 

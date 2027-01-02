@@ -63,14 +63,14 @@ t('*** calendrier : un mois archive se charge a la demande, donnees neutralisees
 });
 t('*** rangement complet : filet ecrit AVANT, puis migration et archive, puis enregistrement ***',async()=>{
   prep();await X('_nettoyageDonnees')();
-  const iF=journal.indexOf('PUT users/u1/filet'),iA=journal.indexOf('PUT users/u1/archive/2026-06');
+  const iF=journal.findIndex(x=>/^PUT users\/u1\/filets\/[\w-]+$/.test(x)),iA=journal.indexOf('PUT users/u1/archive/2026-06');
   if(!(iF>=0&&iA>iF))throw new Error('ordre : '+journal.join(' | '));
-  if(JSON.parse(DB['users/u1/filet'].state).note!=='etat du cloud')throw new Error('filet');
+  if(JSON.parse(DB[journal[iF].slice(4)].state).note!=='etat du cloud')throw new Error('filet');
   eq(X('S.libresMigres'),true);eq(X("S.customRecipes.length"),1);if(!(sb.__saves>0))throw new Error('non enregistre');
   journal=[];await X('_nettoyageDonnees')();eq(journal.length,0,'une seule fois par session');
 });
 t('*** filet impossible : on ne touche a rien ***',async()=>{
-  prep();refus['users/u1/filet PUT']=1;await X('_nettoyageDonnees')();
+  prep();refus=new Proxy({},{get:(o,k)=>/^users\/u1\/filets\/.* PUT$/.test(String(k))?1:0});await X('_nettoyageDonnees')();
   eq(X('S.libresMigres'),false);eq(X("S.customRecipes.length"),4);if(!X("!!S.dayMeals['2026-06-09']"))throw new Error('archive malgre tout');
 });
 t('hors ligne : rien',async()=>{prep();const nv=sb.navigator;sb.navigator={userAgent:'n',onLine:false};try{await X('_nettoyageDonnees')();}finally{sb.navigator=nv;}eq(journal.length,0);});
