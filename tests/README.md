@@ -67,6 +67,8 @@ Toutes les suites `tN.js` sont jouées dans l'ordre numérique ; le script sort 
 | `t47.js` | Sauvegarde complète (état, dépense, photos) et restauration |
 | `t48.js` | Comptes : connexion, session, rattachement, inscription, profil, cibles |
 | `t49.js` | Séances du programme de musculation dans la saisie de dépense |
+| `t50.js` | Illustrations des recettes : aliments lus dans le nom et les ingrédients, dessin qui correspond |
+| `t51.js` | Restauration d’une sauvegarde d’un autre profil, produits OpenFoodFacts, déconnexion, session révoquée ailleurs, budgets des appels IA |
 | `t52.js` | Clé Groq à la reconnexion sur un autre compte, réponse IA vide, refus du jeton de session |
 | `t53.js` | Retrait d’un repas sans question, avec « Annuler » (stock rendu puis repris à l’identique, place gardée), service worker (délai de 6 s, erreurs serveur, hors ligne) |
 | `t54.js` | Fenêtres de dialogue maison (file d’attente, texte non interprété, Échap, champ date gardé seulement sur « OK »), plus de fenêtres système, lisibilité (tailles, contraste) |
@@ -167,13 +169,22 @@ silencieusement ses macros.
 
 Le test ne fait qu'empêcher que ce nombre augmente. Le corriger demande les vrais
 noms, donc l'inventaire réel de production.
+| `t137.js` | Audit du 02/01/2027 (1) : poids ou nombre, desserts figés, plats maison, doublons, cuisson avec extras, moyennes et tendance, cibles vides, repas vide, fuite d’aliments d’un repas à l’autre, clavier, contrastes du surlignage |
+| `t138.js` | Audit du 02/01/2027 (2) : aucune saisie perdue (appli fermée aussitôt, hors ligne, deux appareils, activité et photos fusionnées, filet refusé, stockage plein, compte supprimé ailleurs) ; s’appuie sur `banc.js` |
+| `t139.js` | Audit du 02/01/2027 (3) : IA (nombres en texte, quotas, réponses tardives, recettes mal formées), scanner, service worker |
 
 ## Ce que les tests ne couvrent pas
 
 - Le rendu visuel (le bac à sable n'a pas de moteur CSS)
 - Les appels réels à Groq et à Firebase, tous deux simulés
-- Le scanner de codes-barres, qui a besoin d'une caméra
-- Le service worker
+- La caméra du scanner (le reste du scanner est simulé, `t139`)
+- L'installation réelle du service worker dans un navigateur (ses règles sont rejouées avec un faux cache, `t53`, `t110`, `t139`)
+
+## Plusieurs appareils
+
+`banc.js` n'est pas une suite : il ouvre plusieurs exemplaires de l'appli sur un même faux Firebase
+(ETag, 412, suppression des valeurs vides) et permet de couper le réseau ou de refuser une requête
+(`net.filtre` rend `'ko'` ou un code HTTP). Voir `t138.js` pour s'en servir.
 
 ## Ajouter un test
 

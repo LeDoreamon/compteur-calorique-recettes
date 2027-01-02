@@ -774,7 +774,7 @@ div[id$="-overlay"] button:not([class*="k-"]):not(.inv-onglet):not(.mdp-oeil) { 
     <a id="set-guide" href="guide.pdf" target="_blank" rel="noopener" style="display:block;box-sizing:border-box;width:100%;margin-top:10px;padding:10px;background:transparent;border:0.5px solid var(--border);border-radius:8px;color:var(--text2);font-size:13px;text-align:center;text-decoration:none;">Guide d'utilisation (PDF)</a>
     <button onclick="closeSettings();deconnexion()" style="width:100%;margin-top:10px;padding:10px;background:transparent;border:0.5px solid color-mix(in srgb,var(--red) 40%,transparent);border-radius:8px;color:var(--red);font-size:13px;cursor:pointer;">Se déconnecter</button>
     <button onclick="closeSettings();demanderSuppressionCompte()" style="display:block;margin:14px auto 0;background:none;border:0;padding:6px 10px;color:var(--red);font-size:12px;cursor:pointer;font-family:inherit;text-decoration:underline;">Supprimer mon compte</button>
-    <div style="font-size:11px;color:var(--text3);text-align:center;margin-top:12px;">Dorayaki · build 2027-01-02 00h33 · <button class="k-touche" onclick="montrerNouveautes()" style="background:none;border:0;padding:0;color:var(--blue);font-size:11px;cursor:pointer;font-family:inherit;text-decoration:underline;">Quoi de neuf ?</button></div>
+    <div style="font-size:11px;color:var(--text3);text-align:center;margin-top:12px;">Dorayaki · build 2027-01-02 13h01 · <button class="k-touche" onclick="montrerNouveautes()" style="background:none;border:0;padding:0;color:var(--blue);font-size:11px;cursor:pointer;font-family:inherit;text-decoration:underline;">Quoi de neuf ?</button></div>
   </div>
 </div>
 
@@ -1052,12 +1052,19 @@ div[id$="-overlay"] button:not([class*="k-"]):not(.inv-onglet):not(.mdp-oeil) { 
     <button onclick="lookupBarcode(document.getElementById('scan-code').value)" style="padding:11px 17px;background:var(--or);border:none;border-radius:9px;color:var(--sur-or);font-size:14px;font-weight:700;cursor:pointer;">OK</button>
   </div>
 </div>
-<script src="catalogue.js?v=2027-01-02-0033"></script>
+<script src="catalogue.js?v=2027-01-02-1301"></script>
 <script>
 // Nouveautes : a chaque build, une entree en tete (BUILD_ID = sw.js CACHE sans
 // « macros- »). Montrees une fois par appareil, a la premiere ouverture qui suit.
-const BUILD_ID='2027-01-02-0033';
+const BUILD_ID='2027-01-02-1301';
 const NOUVEAUTES=[
+  {b:'2027-01-02-1301',points:[
+    'Tes saisies sont mieux protégées : un repas, des pas ou une activité notés sans réseau, ou juste avant de fermer l’appli, ne se perdent plus, même si tu utilises deux appareils.',
+    'Des aliments d’un repas abandonné en route pouvaient se glisser dans le repas suivant : c’est corrigé.',
+    'Un article compté à la pièce et noté en grammes (ou l’inverse) ne fausse plus les calories ni le stock.',
+    'Scanner : un produit sans valeurs nutritionnelles le dit clairement, et la recherche s’arrête quand tu fermes.',
+    'IA : si le quota de Groq est atteint, Gemini prend le relais tout de suite quand il est branché ; sinon, le vrai temps d’attente s’affiche.'
+  ]},
   {b:'2027-01-02-0033',points:[
     'Neuf jours dans l’année, l’étal de Kakin se décore tout seul pour une fête. Le premier arrive en février : passe le voir, et touche-le !'
   ]},
