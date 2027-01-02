@@ -48,7 +48,8 @@ t('connexion : un ancien compte a identifiant se connecte toujours avec lui',()=
 });
 t('*** photo via Gemini : reflexion bornee ; texte : rien de change ***',async()=>{
   LS.anthropic_key='gsk_x';LS.gemini_key=GK;serveur(OKG);
-  await X('callAI')(photo,1300,'sys');
+  /* les autres comptes ; l'essai de Helium sur mon compte est dans t145 */
+  const cat=X('S.catalogue');X("S.catalogue='autre'");try{await X('callAI')(photo,1300,'sys');}finally{sb.__c=cat;X('S.catalogue=__c');}
   eq(appels[0].body.generationConfig.thinkingConfig.thinkingBudget,512);
   serveur(OKG);await X('_callGemini')([{role:'user',content:'Bonjour'}],400,'sys');
   eq(appels[0].body.generationConfig.thinkingConfig,undefined,'texte');

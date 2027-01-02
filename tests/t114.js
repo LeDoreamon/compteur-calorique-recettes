@@ -33,7 +33,8 @@ t('*** plateau de photos : vignettes, « + Photo », rien n\'est envoye avant «
 t('*** deux photos + une precision : une seule analyse, tout est envoye ***',async()=>{
   LS.anthropic_key='gsk_x';LS.gemini_key=GK;const corps=[];sb.fetch=async(u,o)=>{corps.push(JSON.parse(o.body));return rep(OKG);};
   ouvrir();docEl('amp-precision').value='resto à volonté, + 2 verrines tiramisu';
-  await X('analyserPhotos()');
+  /* les autres comptes ; l'essai de Helium sur mon compte est dans t145 */
+  const cat=X('S.catalogue');X("S.catalogue='autre'");try{await X('analyserPhotos()');}finally{sb.__c=cat;X('S.catalogue=__c');}
   eq(corps.length,1);const parts=corps[0].contents[0].parts;
   eq(parts.filter(p=>p.inline_data).length,2);const txt=parts.find(p=>p.text).text;
   if(txt.indexOf('MÊME repas')<0||txt.indexOf('2 verrines tiramisu')<0)throw new Error(txt);
