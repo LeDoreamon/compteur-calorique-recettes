@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <!-- Politique de securite (11/10/2026) : la page ne peut parler qu'aux services de l'appli (Firebase, Groq, Gemini, OpenFoodFacts, images Wikimedia). Un code injecte ne pourrait rien envoyer ailleurs. Nouveau service = l'ajouter ici (connect-src ou img-src), sinon il est bloque. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://commons.wikimedia.org https://upload.wikimedia.org; connect-src 'self' https://bouffe-frigo-default-rtdb.europe-west1.firebasedatabase.app https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://generativelanguage.googleapis.com https://api.groq.com https://world.openfoodfacts.org; font-src 'self' data:; media-src 'self' blob: mediastream:; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://commons.wikimedia.org https://upload.wikimedia.org; connect-src 'self' https://bouffe-frigo-default-rtdb.europe-west1.firebasedatabase.app https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://generativelanguage.googleapis.com https://api.groq.com https://world.openfoodfacts.org https://script.google.com https://script.googleusercontent.com; font-src 'self' data:; media-src 'self' blob: mediastream:; worker-src 'self'; manifest-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
 <title>Dorayaki</title>
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-capable" content="yes">
@@ -732,6 +732,27 @@ body.k-plein #k-annuler { bottom: calc(140px + env(safe-area-inset-bottom, 12px)
 .k-petits { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 9px; margin-top: 14px; }
 .k-petits button { display: flex; align-items: center; justify-content: center; gap: 7px; min-height: 48px; padding: 4px; border: 0; border-radius: 18px; background: none; box-shadow: inset 0 0 0 2px var(--border); color: var(--text); font-size: 12.5px; font-weight: 700; }
 .k-petits .k-ic { width: 18px; height: 18px; color: var(--c, var(--accent2)); }
+/* Signaler un bug : un petit fil de discussion avec Kakin */
+.sig-fil { display: flex; flex-direction: column; gap: 12px; }
+.sig-k { display: flex; align-items: flex-end; gap: 8px; }
+#sig-kakin { flex: 0 0 auto; width: 96px; height: 96px; image-rendering: pixelated; }
+.sig-b { flex: 1; min-width: 0; margin-bottom: 16px; padding: 11px 14px 12px; border-radius: 18px 18px 18px 5px; background: var(--bg3); color: var(--text); font-size: 13.5px; line-height: 1.45; }
+.sig-b b { display: block; margin-bottom: 2px; font-size: 15.5px; font-weight: 800; line-height: 1.3; }
+.sig-moi { align-self: flex-end; max-width: 84%; padding: 11px 14px 12px; border-radius: 18px 18px 5px 18px; background: color-mix(in srgb, var(--or) 22%, var(--bg3)); color: var(--text); font-size: 14px; line-height: 1.45; white-space: pre-line; overflow-wrap: anywhere; }
+.sig-moi .sig-vues { margin-top: 9px; }
+#sig-texte { box-sizing: border-box; width: 100%; padding: 12px 14px; border: 1px solid var(--border); border-radius: 16px; background: var(--bg); color: var(--text); font: inherit; font-size: 16px; line-height: 1.45; resize: none; }
+#sig-err { color: var(--red); font-size: 13px; line-height: 1.45; }
+#sig-err:empty { display: none; }
+.sig-vues { display: flex; flex-wrap: wrap; gap: 10px; }
+.sig-vue { position: relative; width: 64px; height: 92px; }
+.sig-vue img { display: block; width: 100%; height: 100%; object-fit: cover; border-radius: 10px; }
+.sig-vue button { position: absolute; top: -8px; right: -8px; display: grid; place-items: center; width: 30px; height: 30px; padding: 0; border: 2px solid var(--bg2); border-radius: 50%; background: var(--bg3); color: var(--text); }
+.sig-vue button .k-ic { width: 14px; height: 14px; }
+.sig-plus { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 46px; padding: 8px 16px; border: 1px dashed color-mix(in srgb, var(--text) 35%, transparent); border-radius: 14px; background: transparent; color: var(--text2); font-size: 13.5px; font-weight: 700; }
+.sig-vue ~ .sig-plus { flex-direction: column; width: 92px; height: 92px; padding: 6px; font-size: 12px; }
+.sig-det summary { padding: 6px 0; color: var(--text2); font-size: 12.5px; font-weight: 700; cursor: pointer; }
+.sig-det pre { max-height: 150px; margin: 6px 0 0; padding: 10px 12px; overflow: auto; border-radius: 10px; background: var(--bg); color: var(--text2); font: inherit; font-size: 11px; line-height: 1.5; white-space: pre-wrap; overflow-wrap: anywhere; }
+.sig-lien { display: block; margin-top: 8px; padding: 4px 0; border: 0; background: none; color: inherit; font-size: 12.5px; font-weight: 700; text-decoration: underline; }
 /* clavier du telephone ouvert (_caleClavier) : les fenetres occupent la partie visible, rien ne passe dessous */
 html.clavier-la div[id$="-overlay"]:not(#scan-overlay), html.clavier-la #menu-ajout, html.clavier-la #dz-dlg, html.clavier-la #dz-suppr, html.clavier-la #recette-plein { top: var(--vue-y, 0px) !important; bottom: auto !important; height: var(--vue-h, 100%) !important; }
 html.clavier-la div[id$="-overlay"]:not(#scan-overlay), html.clavier-la #menu-ajout { box-shadow: 0 45vh 0 0 color-mix(in srgb, var(--sur-or) 62%, transparent); }
@@ -800,16 +821,18 @@ div[id$="-overlay"] button:not([class*="k-"]):not(.inv-onglet):not(.mdp-oeil) { 
       <button onclick="closeSettings()" style="flex:1;padding:10px;background:transparent;border:0.5px solid color-mix(in srgb,var(--text) 12%,transparent);border-radius:8px;color:var(--text2);font-size:13px;cursor:pointer;">Fermer</button>
     </div>
     <div style="font-size:13px;font-weight:700;color:var(--text2);margin:20px 0 7px;">Un souci ?</div>
-    <div style="font-size:11px;color:var(--text3);margin-bottom:8px;line-height:1.45;">Si quelque chose ne marche pas, copie le rapport et envoie-le à Liam. Il reste sur ton appareil : rien n'est envoyé tout seul. <span id="set-journal-st"></span></div>
+    <div id="set-signal"></div>
+    <div style="font-size:11px;color:var(--text3);margin-bottom:8px;line-height:1.45;"><span id="set-souci-txt">Si quelque chose ne marche pas, copie le rapport et envoie-le à Liam. Il reste sur ton appareil : rien n'est envoyé tout seul.</span> <span id="set-journal-st"></span></div>
     <div style="display:flex;gap:8px;"><button onclick="copierRapport()" style="flex:1;padding:9px;background:var(--blue-bg);border:0.5px solid color-mix(in srgb,var(--blue) 45%,transparent);border-radius:8px;color:var(--blue);font-size:12px;font-weight:600;cursor:pointer;">Copier le rapport</button><button onclick="effacerJournal()" style="padding:9px 12px;background:transparent;border:0.5px solid var(--border);border-radius:8px;color:var(--text3);font-size:12px;cursor:pointer;">Effacer</button></div>
     <button onclick="closeSettings();lancerTuto()" style="width:100%;margin-top:10px;padding:10px;background:transparent;border:0.5px solid var(--border);border-radius:8px;color:var(--text2);font-size:13px;cursor:pointer;">Revoir le tutoriel</button>
     <a id="set-guide" href="guide.pdf" target="_blank" rel="noopener" style="display:block;box-sizing:border-box;width:100%;margin-top:10px;padding:10px;background:transparent;border:0.5px solid var(--border);border-radius:8px;color:var(--text2);font-size:13px;text-align:center;text-decoration:none;">Guide d'utilisation (PDF)</a>
     <button onclick="closeSettings();deconnexion()" style="width:100%;margin-top:10px;padding:10px;background:transparent;border:0.5px solid color-mix(in srgb,var(--red) 40%,transparent);border-radius:8px;color:var(--red);font-size:13px;cursor:pointer;">Se déconnecter</button>
     <button onclick="closeSettings();demanderSuppressionCompte()" style="display:block;margin:14px auto 0;background:none;border:0;padding:6px 10px;color:var(--red);font-size:12px;cursor:pointer;font-family:inherit;text-decoration:underline;">Supprimer mon compte</button>
-    <div style="font-size:11px;color:var(--text3);text-align:center;margin-top:12px;">Dorayaki · build 2027-01-02 19h33 · <button class="k-touche" onclick="montrerNouveautes()" style="background:none;border:0;padding:0;color:var(--blue);font-size:11px;cursor:pointer;font-family:inherit;text-decoration:underline;">Quoi de neuf ?</button></div>
+    <div style="font-size:11px;color:var(--text3);text-align:center;margin-top:12px;">Dorayaki · build 2027-01-02 19h59 · <button class="k-touche" onclick="montrerNouveautes()" style="background:none;border:0;padding:0;color:var(--blue);font-size:11px;cursor:pointer;font-family:inherit;text-decoration:underline;">Quoi de neuf ?</button></div>
   </div>
 </div>
 
+<input type="file" id="sig-fichier" accept="image/*" multiple style="display:none" onchange="sigCaptures(this)">
 <!-- Photo analysis modal -->
 
 
@@ -1084,12 +1107,13 @@ div[id$="-overlay"] button:not([class*="k-"]):not(.inv-onglet):not(.mdp-oeil) { 
     <button onclick="lookupBarcode(document.getElementById('scan-code').value)" style="padding:11px 17px;background:var(--or);border:none;border-radius:9px;color:var(--sur-or);font-size:14px;font-weight:700;cursor:pointer;">OK</button>
   </div>
 </div>
-<script src="catalogue.js?v=2027-01-02-1933"></script>
+<script src="catalogue.js?v=2027-01-02-1959"></script>
 <script>
 // Nouveautes : a chaque build, une entree en tete (BUILD_ID = sw.js CACHE sans
 // « macros- »). Montrees une fois par appareil, a la premiere ouverture qui suit.
-const BUILD_ID='2027-01-02-1933';
+const BUILD_ID='2027-01-02-1959';
 const NOUVEAUTES=[
+  {b:'2027-01-02-1959',points:[]},
   {b:'2027-01-02-1933',points:[
     'Pesée : touche le poids et tape le nouveau directement par-dessus, plus besoin d’effacer l’ancien.'
   ]},
@@ -1661,7 +1685,7 @@ function selectProfile(n){
   document.getElementById('profile-screen').style.display='none';Etal.etat.porte=null;
   try{document.body.classList.remove('auth-ouvert');}catch(e){}
   _ouvrirChargement();   /* couvre l'appli tant que l'état n'est pas chargé (avant : compte vide affiché) */
-  loadState().then(()=>{_fermerChargement();render();_verifierNouveautes();_tutoSiNouveau();_synchroCles();setTimeout(_nettoyageDonnees,4000);});
+  loadState().then(()=>{_fermerChargement();render();_verifierNouveautes();_tutoSiNouveau();_synchroCles();setTimeout(_nettoyageDonnees,4000);setTimeout(_sigRenvoyer,6000);});
 }
 // ─── EDIT MODE ───────────────────────────
 function toggleEditMode(){S.editMode=!S.editMode;render();}
@@ -3715,6 +3739,129 @@ async function _nettoyageDonnees(){
   for(var i=0;i<mois.length;i++){if(!(await _archiverMois(mois[i])))break;}
   saveState();render();
 }
+/* ── Signaler un bug (02/01/2027, idee de Liam) ──
+   La personne ecrit a Kakin, joint jusqu'a SIGNAL_CAPTURES captures ; le script Google de Liam (outils/signalement/Code.gs)
+   verifie le compte aupres de Firebase et lui envoie un mail, avec le rapport technique. Sans reseau ou refus passager :
+   garde sur l'appareil (<profil>_signal), renvoye tout seul. Meme identifiant a chaque essai : jamais deux mails.
+   SIGNAL_URL vide : rien n'apparait. SIGNAL_TOUS=false : visible sur mon compte seulement, le temps de l'essai. */
+var SIGNAL_URL='';
+var SIGNAL_TOUS=false;
+const SIGNAL_CAPTURES=3,SIGNAL_FILE=3;
+var _sig={texte:'',captures:[],contexte:'',etat:'',note:'',id:''},_sigEnvoi=false,_sigDer=0;
+function _signalDispo(){return /^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/.test(SIGNAL_URL)&&(SIGNAL_TOUS||_catalogue()===PROFIL_HERITE)&&!!sessionActive();}
+function _sigNeuf(){return {texte:'',captures:[],contexte:'',etat:'',note:'',id:'s'+Date.now().toString(36)+Math.random().toString(36).slice(2,10)};}
+function _sigAttente(){
+  try{var a=JSON.parse(localStorage.getItem(ACTIVE_PROFILE+'_signal')||'[]');
+    return Array.isArray(a)?a.filter(function(o){return o&&/^s[a-z0-9]{6,40}$/.test(o.id)&&typeof o.texte==='string';}):[];}catch(e){return [];}
+}
+function _sigGarder(a){
+  try{if(a.length)localStorage.setItem(ACTIVE_PROFILE+'_signal',JSON.stringify(a));else localStorage.removeItem(ACTIVE_PROFILE+'_signal');return true;}catch(e){return false;}
+}
+function _majSignalReglages(){
+  var z=document.getElementById('set-signal'),t=document.getElementById('set-souci-txt');if(!z)return;
+  if(!_signalDispo()){z.innerHTML='';return;}
+  var n=_sigAttente().length;
+  z.innerHTML='<button class="k-gros" style="min-height:44px;font-size:14px;" onclick="closeSettings();ouvrirSignal()">Signaler un bug</button>'
+    +'<div style="font-size:11px;color:var(--text3);margin:7px 0 12px;line-height:1.45;">Explique ce qui cloche, avec des captures si tu veux : Liam le reçoit par mail.'+(n?' <strong style="color:var(--orange);">'+(n>1?n+' signalements attendent':'Un signalement attend')+' d’être envoyé'+(n>1?'s':'')+' : ça se fera tout seul.</strong>':'')+'</div>';
+  if(t)t.textContent='Autre solution : copie le rapport et envoie-le à Liam toi-même.';
+}
+function ouvrirSignal(contexte){
+  if(!_signalDispo())return;
+  if(_sig.etat==='fait'||!_sig.id)_sig=_sigNeuf();
+  if(contexte)_sig.contexte=_sansSecret(contexte);
+  _rendreSignal();
+}
+function _sigRapport(){return (_sig.contexte?'Contexte : '+_sig.contexte+'\n\n':'')+_texteRapport();}
+function _rendreSignal(){
+  var s=_sig,ses=sessionActive()||{},mail=estEmail(ses.login),h,pied;
+  var vues=function(retirer){return s.captures.map(function(c,i){
+    return '<div class="sig-vue"><img src="data:image/jpeg;base64,'+c+'" alt="Capture '+(i+1)+'">'+(retirer?'<button type="button" onclick="sigRetirer('+i+')" aria-label="Retirer la capture '+(i+1)+'">'+_ic('croix')+'</button>':'')+'</div>';}).join('');};
+  var dit=function(titre,corps){return '<div class="sig-k"><canvas id="sig-kakin" width="64" height="64" aria-hidden="true"></canvas><div class="sig-b" role="status"><b>'+_typo(titre)+'</b>'+_typo(corps)+'</div></div>';};
+  if(s.etat==='fait'||s.etat==='garde'){
+    h='<div class="sig-moi">'+_attr(s.texte)+(s.captures.length?'<div class="sig-vues">'+vues(false)+'</div>':'')+'</div>'
+      +(s.etat==='fait'?dit('C’est envoyé, merci !',mail?'Liam a ton message. S’il a une question, il t’écrira à l’adresse de ton compte.':'Liam a ton message.')
+        :dit('Je le garde au chaud.',s.note));
+    pied='<button class="k-gros" onclick="_fermerFeuille(\'signal\')">Fermer</button>';
+  }else{
+    var envoi=s.etat==='envoi';
+    h=dit(envoi?'J’y vais !':'Qu’est-ce qui s’est passé ?',envoi?'Je porte ton message à Liam…':'Dis-moi ce que tu faisais et ce qui a cloché. Je le porte à Liam.')
+      +'<textarea id="sig-texte" rows="4" maxlength="2000" aria-label="Ton message" placeholder="Ex : j’ai touché mon poids et la fenêtre est passée sous le clavier." oninput="_sigTexte(this)" onchange="_sigTexte(this)"'+(envoi?' disabled':'')+'>'+_attr(s.texte)+'</textarea>'
+      +'<div id="sig-err" role="alert">'+(s.etat==='erreur'?_typo(s.note):'')+'</div>'
+      +'<div class="sig-vues">'+vues(!envoi)+(s.captures.length<SIGNAL_CAPTURES&&!envoi?'<button type="button" class="sig-plus" onclick="sigAjouter()">'+_ic('photo')+'<span>'+(s.captures.length?'Une autre':'Ajouter une capture')+'</span></button>':'')+'</div>'
+      +(mail?'':'<div class="k-note">Ton compte n’a pas d’adresse e-mail : si tu veux une réponse, dis à Liam où te joindre.</div>')
+      +'<details class="sig-det"><summary>Ce qui part avec ton message</summary><div class="k-note">Ton prénom'+(mail?', l’adresse de ton compte pour te répondre':'')+', et ce rapport. Ni ta clé IA, ni ton mot de passe.</div><pre>'+_attr(_sigRapport())+'</pre></details>';
+    pied='<button class="k-gros" onclick="envoyerSignal()"'+(envoi||s.prepare?' disabled':'')+'>'+(envoi?'Envoi…':(s.prepare?'Je prépare tes captures…':'Envoyer à Liam'))+'</button>';
+  }
+  _feuille('signal','Signaler un bug','<div class="sig-fil">'+h+'</div>',pied);
+  try{_majChapeauKakin();_kakinLancer(s.etat==='fait'?'pouce':(s.etat==='garde'?'coucou':(s.etat==='envoi'?'marche':(s.etat==='erreur'?'oups':'loupe'))),null,'sig-kakin');}catch(e){}
+}
+/* la saisie vit dans _sig : fermer la fenetre (pour aller faire une capture) ne perd rien, donc aucune question a la fermeture */
+function _sigTexte(el){_sig.texte=_saisie(el).slice(0,2000);var o=document.getElementById('signal-overlay');if(o&&o.dataset)o.dataset.touche='';}
+function sigAjouter(){var f=document.getElementById('sig-fichier');if(f){f.value='';f.click();}}
+function sigRetirer(i){_sig.captures.splice(i,1);_rendreSignal();}
+async function sigCaptures(input){
+  var l=Array.prototype.slice.call(input.files||[]),s=_sig,place=SIGNAL_CAPTURES-s.captures.length,rate=0;if(!l.length||s.etat==='envoi')return;
+  s.prepare=true;_rendreSignal();   /* « Envoyer » attend que les captures soient pretes */
+  for(var i=0;i<l.length&&i<place;i++){try{s.captures.push((await _photoRepasVersB64(l[i],1600)).b64);}catch(e){rate++;}}
+  try{input.value='';}catch(e){}
+  s.prepare=false;if(s!==_sig)return;
+  s.etat=rate||l.length>place?'erreur':'';s.note=rate?'Une image est illisible, je ne l’ai pas gardée.':SIGNAL_CAPTURES+' captures au plus : je n’ai pas gardé les autres.';
+  var o=document.getElementById('signal-overlay');if(!o||o.style.display!=='none')_rendreSignal();
+}
+/* 'ok', ou la raison : reseau (rien recu, ou reponse perdue), session, trop, plein, vide, erreur */
+async function _sigPoster(o){
+  var ac=new AbortController(),t=setTimeout(function(){ac.abort();},60000);
+  try{
+    for(var n=0;n<2;n++){
+      var jeton=await fbAuthToken();if(!jeton)return 'reseau';
+      var r=await fetch(SIGNAL_URL,{method:'POST',redirect:'follow',credentials:'omit',signal:ac.signal,headers:{'Content-Type':'text/plain;charset=utf-8'},
+        body:JSON.stringify({jeton:jeton,id:o.id,texte:o.texte,captures:o.captures||[],rapport:o.rapport||'',prenom:o.prenom||''})});
+      if(!r.ok)return 'erreur';
+      var d=await r.json();if(d&&d.ok===true)return 'ok';
+      var c=d&&/^(session|trop|plein|vide)$/.test(d.code)?d.code:'erreur';
+      if(c!=='session'||n)return c;
+      _fbTok=null;_fbTokExp=0;   /* jeton refuse : un neuf, une seule fois */
+    }
+  }catch(e){return 'reseau';}finally{clearTimeout(t);}
+}
+async function envoyerSignal(){
+  var s=_sig;if(s.etat==='envoi'||s.prepare)return;
+  if(!s.texte){s.etat='erreur';s.note='Écris au moins une phrase : sans ça, Liam ne saura pas quoi chercher.';_rendreSignal();return;}
+  var o={id:s.id,t:Date.now(),texte:s.texte,captures:s.captures.slice(),rapport:_sigRapport(),prenom:String((S.profil&&S.profil.prenom)||'')};
+  s.etat='envoi';_rendreSignal();
+  var r=await _sigPoster(o);
+  if(r==='ok')s.etat='fait';
+  else{
+    try{_noterErreur('signal',r);}catch(e){}
+    var a=_sigAttente().filter(function(x){return x.id!==o.id;});
+    if(r==='trop'){s.etat='erreur';s.note='Tu as déjà envoyé beaucoup de signalements aujourd’hui. Réessaie demain : ton texte reste ici tant que l’appli est ouverte.';}
+    else if(a.length>=SIGNAL_FILE){s.etat='erreur';s.note='L’envoi n’est pas passé, et '+SIGNAL_FILE+' signalements attendent déjà. Réessaie quand tu as du réseau.';}
+    else if(!_sigGarder(a.concat([o]))){s.etat='erreur';s.note='L’envoi n’est pas passé, et il n’y a plus de place sur ce téléphone pour garder ton message. Retire une capture, ou réessaie avec du réseau.';}
+    else{s.etat='garde';s.note=(r==='reseau'?'L’envoi n’est pas passé, sans doute le réseau.':'La boîte de Liam ne répond pas pour l’instant.')+' Ton message partira tout seul, sans rien faire de plus.';}
+  }
+  var ov=document.getElementById('signal-overlay'),vu=ov&&ov.style.display!=='none'&&s===_sig;
+  if(vu)_rendreSignal();
+  else if(s.etat==='fait')_infoToast('Signalement envoyé','Liam a ton message, merci !');
+  else _infoToast(s.etat==='garde'?'Signalement gardé':'Signalement pas encore parti',_attr(s.note));   /* fenetre fermee pendant l'envoi */
+  if(s.etat==='garde')_sig=vu?Object.assign({},s,{id:''}):_sigNeuf();   /* il est dans la file : la prochaine ouverture repart de zero */
+}
+/* Ceux gardes sur l'appareil : au demarrage et au retour du reseau, un par un. */
+async function _sigRenvoyer(){
+  if(_sigEnvoi||!_signalDispo()||(navigator&&navigator.onLine===false))return;
+  var l=_sigAttente(),n=0;if(!l.length)return;
+  _sigEnvoi=true;_sigDer=Date.now();
+  try{
+    for(var i=0;i<l.length;i++){
+      var r=await _sigPoster(l[i]);
+      if(r==='ok'||r==='vide'){_sigGarder(_sigAttente().filter(function(x){return x.id!==l[i].id;}));if(r==='ok')n++;}
+      else if(r==='reseau')break;   /* prochaine ouverture, ou retour du reseau ; un refus, lui, ne bloque pas les suivants */
+    }
+  }finally{_sigEnvoi=false;}
+  if(n)_infoToast(n>1?'Signalements envoyés':'Signalement envoyé','Le message qui attendait sur ce téléphone vient de partir. Liam l’a reçu, merci !');
+}
+window.addEventListener('online',function(){if(_loaded)_sigRenvoyer();});
+/* l'appli reste souvent ouverte des jours en arriere-plan : nouvel essai a chaque retour, au plus toutes les 5 min */
+document.addEventListener('visibilitychange',function(){if(!document.hidden&&_loaded&&Date.now()-_sigDer>300000)_sigRenvoyer();});
 // ── Journal d'erreurs (06/10/2026) ──
 // Garde sur l'appareil (localStorage dz_journal) les 30 dernieres erreurs :
 // synchro, IA, erreurs JavaScript. Rien n'est envoye : « Copier le rapport »
@@ -3743,6 +3890,7 @@ function _texteRapport(){
   var inst=false;try{inst=(window.matchMedia&&window.matchMedia('(display-mode: standalone)').matches)||navigator.standalone===true;}catch(e){}
   var l=['Rapport Dorayaki','Build : '+BUILD_ID,'Date : '+new Date().toLocaleString('fr-FR'),
     'Appareil : '+_sansSecret((navigator&&navigator.userAgent)||'?'),'Mode : '+(inst?'appli installée':'navigateur'),
+    'Écran : '+(window.innerWidth||'?')+' × '+(window.innerHeight||'?')+', onglet '+({accueil:'Jour',recipes:'Recettes',inventory:'Stock',courses:'Stock (à acheter)',weight:'Bilan'}[S.mainTab]||S.mainTab||'?'),
     'IA : '+(ia.join(' + ')||'aucune')+(_modeleGemini?' (dernier modèle Gemini : '+_modeleGemini+')':''),'Synchro : '+(typeof _syncStatus!=='undefined'?_syncStatus:'?')+(_lastSyncErr?' ('+_sansSecret(_lastSyncErr)+')':''),
     '','Erreurs ('+j.length+') :'];
   if(!j.length)l.push('aucune');
@@ -4010,7 +4158,13 @@ function _libErreurSynchro(m){
   if(ht)return 'Le cloud n\'a pas donné tes données (erreur '+ht[1]+')\n\nFerme puis rouvre l\'appli. Si ça continue, ne te déconnecte pas et envoie le rapport à Liam (Réglages › Un souci ?). '+suite;
   return m;
 }
-function showSyncErr(){_alerte(_lastSyncErr?_libErreurSynchro(_lastSyncErr):'Aucun détail enregistré pour le moment.\n\nDéclenche une sauvegarde (ajoute un repas) puis retape.');}
+function showSyncErr(){
+  /* le cloud refuse (pas un simple manque de reseau) : de quoi le dire a Liam tout de suite */
+  if(_lastSyncErr&&/HTTP \d/.test(_lastSyncErr)&&_signalDispo()){
+    _confirmer(_libErreurSynchro(_lastSyncErr),{ok:'Signaler à Liam',annuler:'Fermer'}).then(function(ok){if(ok)ouvrirSignal('Synchro : '+_lastSyncErr);});return;
+  }
+  _alerte(_lastSyncErr?_libErreurSynchro(_lastSyncErr):'Aucun détail enregistré pour le moment.\n\nDéclenche une sauvegarde (ajoute un repas) puis retape.');
+}
 // Le badge vit au pied de l'onglet Jour.
 function _majBadgesSync(){var el=document.getElementById('sync-badge');if(el)el.innerHTML=_syncBadge();}
 function _syncBadge(){
@@ -4154,6 +4308,10 @@ function _garderIci(force){
 function _ecrireIci(texte){
   try{localStorage.setItem(ACTIVE_PROFILE+'_st',texte);_localPlein=false;return true;}catch(e){}
   try{if(!Object.keys(_photosAtt||{}).length){localStorage.removeItem(ACTIVE_PROFILE+'_photos');localStorage.setItem(ACTIVE_PROFILE+'_st',texte);_localPlein=false;return true;}}catch(e){}
+  /* les captures d'un signalement en attente aussi : les repas d'abord, son texte reste */
+  try{var q=_sigAttente();if(q.some(function(o){return (o.captures||[]).length;})){
+    _sigGarder(q.map(function(o){return (o.captures||[]).length?Object.assign({},o,{captures:[],texte:o.texte+'\n(captures retirées : plus de place sur le téléphone)'}):o;}));
+    localStorage.setItem(ACTIVE_PROFILE+'_st',texte);_localPlein=false;return true;}}catch(e){}
   _localPlein=true;return false;
 }
 /* envoi rate : nouvel essai tout seul, de plus en plus espace (20 s, 40 s… 5 min au plus) */
@@ -6134,7 +6292,7 @@ window.addEventListener('online',function(){_liensVerifies=false;try{verifierLie
 // ─── API KEY ──────────────────────────────────────────────────────────────────
 function getApiKey(){return localStorage.getItem('anthropic_key')||'';}
 function openSettings(){
-  try{_majJournalSt();}catch(e){}
+  try{_majJournalSt();_majSignalReglages();}catch(e){}
   _htmlThemes();
   const ov=document.getElementById('set-overlay');
   ov.style.display='flex';
@@ -11200,7 +11358,10 @@ function setMealStock(yes){
   const off='padding:5px 14px;border-radius:6px;font-size:12px;cursor:pointer;background:transparent;border:0.5px solid color-mix(in srgb,var(--text) 15%,transparent);color:var(--text2);';
   if(y)y.style.cssText=yes?on:off;if(n)n.style.cssText=!yes?on:off;
 }
-function _erreurAjout(msg){['addmeal-err','amp-err'].forEach(function(id){var e=document.getElementById(id);if(!e)return;e.textContent=msg||'';e.style.display=msg?'block':'none';});if(!msg)_majPlusTard(false);}
+function _erreurAjout(msg){['addmeal-err','amp-err'].forEach(function(id){var e=document.getElementById(id);if(!e)return;e.textContent=msg||'';e.style.display=msg?'block':'none';
+    /* reponse d'IA inexploitable (ni quota, ni cle, ni reseau, ni panne chez l'IA) : lien vers le signalement */
+    if(msg&&/R.ponse de .* illisible|Erreur \u2014/.test(msg)&&_signalDispo()){var b=document.createElement('button');b.type='button';b.className='sig-lien';b.textContent='Signaler ce problème à Liam';b.onclick=function(){ouvrirSignal('Analyse : '+msg);};e.appendChild(b);}
+  });if(!msg)_majPlusTard(false);}
 function openAddMeal(type,slot) {_scanBase=null;_erreurAjout('');
   const ov = document.getElementById('addmeal-overlay');
   ov.style.display = 'flex';
@@ -11984,12 +12145,12 @@ const PHOTOS_REPAS_MAX=4;
 var _amPhotos=[];        // [{b64,url}] du repas en cours de saisie
 var _amGen=0;            // change a chaque ouverture / annulation : une reponse d'IA perimee est ignoree
 var _amBrouillon=null;   // identifiant du repas « à analyser » en cours de reprise
-function _photoRepasVersB64(file){
+function _photoRepasVersB64(file,max){
   return new Promise(function(ok,ko){
     var img=new Image(),ou=URL.createObjectURL(file);
     img.onerror=function(){try{URL.revokeObjectURL(ou);}catch(e){}ko(new Error('illisible'));};
     img.onload=function(){try{
-      var MAX=800,sc=Math.min(1,MAX/Math.max(img.width,img.height));
+      var MAX=max||800,sc=Math.min(1,MAX/Math.max(img.width,img.height));
       var cv=document.createElement('canvas');
       cv.width=Math.round(img.width*sc);cv.height=Math.round(img.height*sc);
       cv.getContext('2d').drawImage(img,0,0,cv.width,cv.height);
@@ -12871,6 +13032,9 @@ function deconnexion(){
     if(!ok)return;
     /* derniere chance d'envoyer : la copie locale va etre effacee */
     if(_loaded&&!_schemaTropRecent){try{await saveState();_burnRenvoyer();await _burnChaine;}catch(e){}}
+    /* un signalement de bug en attente part maintenant, ou on previent qu'il serait perdu */
+    try{await Promise.race([_sigRenvoyer(),new Promise(function(f){setTimeout(f,12000);})]);}catch(e){}   /* reseau faible : pas plus de 12 s */
+    if(_sigAttente().length&&!(await _confirmer('Un signalement de bug n\'est pas encore parti\n\nSi tu te déconnectes maintenant, Liam ne le recevra pas. Retrouve du réseau, puis réessaie.',{ok:'Me déconnecter quand même',annuler:'Rester connecté',danger:true})))return;
     if((_nonEnvoye||_modifsLocalesEnAttente()||Object.keys(_burnAtt).length||Object.keys(_photosAtt).length)&&!(await _confirmer('Des modifications ne sont pas encore enregistrées en ligne\n\nSi tu te déconnectes maintenant, elles seront perdues. Retrouve du réseau, attends quelques secondes, puis réessaie.',{ok:'Me déconnecter quand même',annuler:'Annuler',danger:true})))return;
     _deconnecter();
   });
@@ -12957,7 +13121,7 @@ async function supprimerCompte(mdp){
 function _effacerDonneesLocales(uid){
   try{
     var prof=[uid?('users/'+uid):ACTIVE_PROFILE,PROFIL_HERITE];
-    prof.forEach(function(p){['_st','_photos','_photosAtt','_burn','_nonEnvoye','_clesAtt','_aAnalyser'].forEach(function(s){localStorage.removeItem(p+s);});});
+    prof.forEach(function(p){['_st','_photos','_photosAtt','_burn','_nonEnvoye','_clesAtt','_aAnalyser','_signal'].forEach(function(s){localStorage.removeItem(p+s);});});
     ['frigo_state','fb_rtok','dz_journal','dz_pesee_plus_tard','dz_bas_vu','dz_oeufs'].forEach(function(k){localStorage.removeItem(k);});
   }catch(e){}
 }
