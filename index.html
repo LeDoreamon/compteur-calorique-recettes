@@ -806,7 +806,7 @@ div[id$="-overlay"] button:not([class*="k-"]):not(.inv-onglet):not(.mdp-oeil) { 
     <a id="set-guide" href="guide.pdf" target="_blank" rel="noopener" style="display:block;box-sizing:border-box;width:100%;margin-top:10px;padding:10px;background:transparent;border:0.5px solid var(--border);border-radius:8px;color:var(--text2);font-size:13px;text-align:center;text-decoration:none;">Guide d'utilisation (PDF)</a>
     <button onclick="closeSettings();deconnexion()" style="width:100%;margin-top:10px;padding:10px;background:transparent;border:0.5px solid color-mix(in srgb,var(--red) 40%,transparent);border-radius:8px;color:var(--red);font-size:13px;cursor:pointer;">Se déconnecter</button>
     <button onclick="closeSettings();demanderSuppressionCompte()" style="display:block;margin:14px auto 0;background:none;border:0;padding:6px 10px;color:var(--red);font-size:12px;cursor:pointer;font-family:inherit;text-decoration:underline;">Supprimer mon compte</button>
-    <div style="font-size:11px;color:var(--text3);text-align:center;margin-top:12px;">Dorayaki · build 2027-01-02 18h16 · <button class="k-touche" onclick="montrerNouveautes()" style="background:none;border:0;padding:0;color:var(--blue);font-size:11px;cursor:pointer;font-family:inherit;text-decoration:underline;">Quoi de neuf ?</button></div>
+    <div style="font-size:11px;color:var(--text3);text-align:center;margin-top:12px;">Dorayaki · build 2027-01-02 19h33 · <button class="k-touche" onclick="montrerNouveautes()" style="background:none;border:0;padding:0;color:var(--blue);font-size:11px;cursor:pointer;font-family:inherit;text-decoration:underline;">Quoi de neuf ?</button></div>
   </div>
 </div>
 
@@ -1084,12 +1084,15 @@ div[id$="-overlay"] button:not([class*="k-"]):not(.inv-onglet):not(.mdp-oeil) { 
     <button onclick="lookupBarcode(document.getElementById('scan-code').value)" style="padding:11px 17px;background:var(--or);border:none;border-radius:9px;color:var(--sur-or);font-size:14px;font-weight:700;cursor:pointer;">OK</button>
   </div>
 </div>
-<script src="catalogue.js?v=2027-01-02-1816"></script>
+<script src="catalogue.js?v=2027-01-02-1933"></script>
 <script>
 // Nouveautes : a chaque build, une entree en tete (BUILD_ID = sw.js CACHE sans
 // « macros- »). Montrees une fois par appareil, a la premiere ouverture qui suit.
-const BUILD_ID='2027-01-02-1816';
+const BUILD_ID='2027-01-02-1933';
 const NOUVEAUTES=[
+  {b:'2027-01-02-1933',points:[
+    'Pesée : touche le poids et tape le nouveau directement par-dessus, plus besoin d’effacer l’ancien.'
+  ]},
   {b:'2027-01-02-1816',points:[
     'Sur téléphone, le clavier ne cache plus le champ ni le bouton : « Pesée du matin » et toutes les autres fenêtres remontent au-dessus.'
   ]},
@@ -9130,10 +9133,18 @@ function ouvrirPesee(){
   var arr=(S.weights||[]).slice().sort(function(a,b){return a.d<b.d?-1:1;}),auj=arr.find(function(x){return x.d===S.today;}),der=arr[arr.length-1],av=auj?arr[arr.length-2]:der;
   _feuille('pesee','Pesée du matin','<div style="display:grid;place-items:center;padding:4px 0;"><div style="display:flex;align-items:center;gap:12px;">'
     +'<button class="k-rond" style="width:54px;height:54px;background:var(--bg2);" onclick="_pasPesee(-0.1)" aria-label="100 g de moins">'+_ic('moins')+'</button>'
-    +'<input id="weight-input" type="number" step="0.1" inputmode="decimal" aria-label="Poids en kilos" oninput="_ecartPesee()" data-avant="'+(av?av.w:'')+'" value="'+(auj?auj.w:(der?der.w:''))+'" style="width:142px;height:64px;padding:0;text-align:center;color:var(--text);font-size:34px !important;font-weight:800;">'
+    +'<input id="weight-input" type="number" step="0.1" inputmode="decimal" aria-label="Poids en kilos" onfocus="_toutChoisir(this)" oninput="_ecartPesee()" data-avant="'+(av?av.w:'')+'" value="'+(auj?auj.w:(der?der.w:''))+'" style="width:142px;height:64px;padding:0;text-align:center;color:var(--text);font-size:34px !important;font-weight:800;">'
     +'<button class="k-rond" style="width:54px;height:54px;background:var(--bg2);" onclick="_pasPesee(0.1)" aria-label="100 g de plus">'+_ic('plus')+'</button></div>'
     +'<div class="k-note" id="pesee-ecart"></div></div>','<button class="k-gros" onclick="addWeight()">Enregistrer</button>');
   _ecartPesee();
+}
+/* Champ deja rempli (02/01/2027, meme video : le poids efface chiffre par chiffre) : le toucher selectionne tout, on tape
+   par-dessus. L'iPhone pose son curseur apres le focus : on reprend au clic et 80 ms plus tard, jamais si un chiffre a deja
+   ete tape (il serait ecrase). Un second toucher place le curseur comme d'habitude, pour corriger un seul chiffre. */
+function _toutChoisir(e){
+  var v=e.value,tout=function(){if(document.activeElement===e&&e.value===v)try{e.select();}catch(x){/* la saisie reste possible */}};
+  tout();e.addEventListener('click',tout,{once:true});
+  setTimeout(tout,80);setTimeout(function(){e.removeEventListener('click',tout);},500);
 }
 function _pasPesee(p){var e=document.getElementById('weight-input');if(!e)return;var v=parseFloat(String(e.value).replace(',','.'))||0;e.value=String(Math.round((v+p)*10)/10);_ecartPesee();}
 function _ecartPesee(){

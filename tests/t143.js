@@ -51,4 +51,16 @@ t('toutes les fenetres suivent, sauf le scanner ; branchee sur les bons evenemen
   ok(/bottom: auto !important/.test(r[0])&&/height: var\(--vue-h/.test(r[0]));ok(/max-height: 100% !important; padding-bottom: 14px !important/.test(html),'hauteur du cadre');
   ['window.visualViewport.addEventListener(\'resize\',_caleClavier)','window.visualViewport.addEventListener(\'scroll\',_caleClavier)','_caleClavier(true);},900)'].forEach(x=>ok(html.includes(x),x));
 });
+t('*** pesee : toucher le poids le selectionne en entier, sans jamais ecraser un chiffre deja tape ***',()=>{
+  const st=sb.setTimeout;let att=[];sb.setTimeout=(f,d)=>{att.push([d,f]);return att.length;};
+  try{
+    const neuf=()=>{const ev={};att=[];return champ({value:'83.5',n:0,ev,select(){this.n++;},addEventListener(k,f,o){ev[k]={f,o};},removeEventListener(k,f){if(ev[k]&&ev[k].f===f)delete ev[k];}});};
+    const touche=e=>{actif=e;sb.__e=e;X('_toutChoisir(__e)');},passe=d=>att.filter(a=>a[0]<=d).forEach(a=>a[1]());
+    let e=neuf();touche(e);eq(e.n,1,'au focus');ok(e.ev.click&&e.ev.click.o.once,'une seule fois');e.ev.click.f();eq(e.n,2,'apres le curseur de l\'iPhone');passe(80);eq(e.n,3);passe(500);eq(e.ev.click,undefined,'second toucher : curseur normal');
+    e=neuf();touche(e);e.value='8';e.ev.click.f();passe(80);eq(e.n,1,'un chiffre tape entre-temps reste');
+    e=neuf();touche(e);actif=null;passe(80);eq(e.n,1,'champ quitte');
+    e=neuf();e.select=()=>{throw new Error('refus');};touche(e);
+  }finally{sb.setTimeout=st;actif=null;}
+  ok(/id="weight-input"[^>]*onfocus="_toutChoisir\(this\)"/.test(html),'branche sur la pesee');
+});
 console.log('\n---- '+ok_+' ok, '+ko+' KO');process.exit(ko?1:0);
