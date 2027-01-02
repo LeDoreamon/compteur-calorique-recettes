@@ -42,6 +42,14 @@ t('*** catalogue v12 : chaque assiette montre le plat (udon, pancakes, pain perd
   const bb=C('liam_v12_poulet_bang_bang');eq(String(bb.nappe),'null');eq(bb.sauces.includes('chili_doux'),true);eq(C('liam_v6_chili_riz').nappe,'chili');
   eq(C('liam_v12_fb_vanille_rolo').garn.join(','),'choco');eq(C('liam_v12_yaourt_lion_framboises').garn.includes('cereales'),true);
 });
+t('*** galettes de riz : rouleaux, nems, boudins de riz dessines ; la farce n\'est ni a cote ni par-dessus ; jamais une galette de sarrasin ***',()=>{
+  const b=(id,base,prot)=>{const c=C('liam_v13_'+id);eq(c.base,base,id);eq(c.prot.join(','),prot,id);eq(String(c.nappe),'null',id);};
+  b('rouleaux_printemps','rouleaux','');b('rouleaux_cheeseburger','nems','');b('nems_poulet','nems','');b('rouleaux_banane','nems','');
+  b('tteokbokki_poulet','tteok','poulet,oeuf');b('saumon_croustillant','riz','saumon');b('pizza_vietnamienne','pizza','oeuf,bacon');
+  const r=C('liam_v12_raviolis_galette_riz');eq(r.base+'/'+r.nappe,'ravioli/null');
+  const L=n=>G('_composition')({name:n});eq(L('Galette de riz').base,null);eq(L('Galette de sarrasin').base,'galette');eq(L('3 nems et riz').base,'nems');
+  ['nems','rouleaux','tteok'].forEach(k=>{const s=G('_DESSINS')[k](()=>.5,50,51,25);if(!/<rect/.test(s)||/NaN|undefined/.test(s))throw new Error(k);});
+});
 t('omelette : omelette, des de jambon (cancoillotte remplacee par le St Moret leger le 04/10)',()=>{
   const c=C('liam_v6_omelette_jambon');eq(c.prot.join(','),'omelette,jambon');if(c.sauces.indexOf('cancoillotte')>=0)throw new Error(c.sauces);
 });
