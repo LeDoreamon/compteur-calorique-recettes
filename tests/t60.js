@@ -87,7 +87,7 @@ t('*** repas enregistre avec ses fibres, et le drapeau partiel ***',()=>{
 });
 t('calcul dans la fenetre d\'ajout : lignes IA avec fibres',()=>{
   prepa();X("_addMealInvSuggestions=[];_addMealBase={kcal:0,prot:0,gluc:0,lip:0};_addMealFreeItems=[{n:'Riz',qty:100,unit:'g',m:{kcal:350,prot:7,gluc:78,lip:1,fib:1.2}},{n:'Sauce x',qty:50,unit:'g',m:{kcal:60,prot:0,gluc:5,lip:4}}];");
-  X('recalcAddMealMacros()');eq(docEl('addmeal-fib').value,'1.5');eq(X('_fibAjoutPartiel'),false,'sauce reconnue par la table');
+  X('recalcAddMealMacros()');eq(docEl('addmeal-fib').value,'1,5');eq(X('_fibAjoutPartiel'),false,'sauce reconnue par la table');
 });
 t('reponse IA d\'un repas : fibres des lignes additionnees',async()=>{
   X("_addMealUseStock=false;_pendingMeal=null;");const vrai=sb.callAI;

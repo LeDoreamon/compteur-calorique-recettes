@@ -1,4 +1,5 @@
-// Gemini apres le retrait de 2.5 Flash (18/12/2026, valide par Liam) : « dernier Flash » appele directement,
+// Gemini apres le retrait de 2.5 Flash (18/12/2026, valide par Liam) : « dernier Flash » appele directement (pour les photos,
+// juste apres Helium depuis le 02/01/2027, ici epuise : voir t145),
 // Flash-Lite avant Groq quand le quota du jour est epuise, modele qui a repondu dans le rapport « Un souci ? »
 const {sb}=require('./sb.js');
 const vm=require('vm');
@@ -13,14 +14,12 @@ const QUOTA={error:{code:429,status:'RESOURCE_EXHAUSTED',message:'You exceeded y
 const CLE_REFUSEE={error:{code:400,status:'INVALID_ARGUMENT',message:'API key not valid. Please pass a valid API key.',details:[{reason:'API_KEY_INVALID'}]}};
 const rep=(txt,mv)=>Object.assign({candidates:[{content:{parts:[{text:txt}]},finishReason:'STOP'}]},mv?{modelVersion:mv}:{});
 let appels=[];
-function serveur(parModele){appels=[];sb.fetch=async(url,opt)=>{appels.push(url);
+function serveur(parModele){appels=[];parModele=Object.assign({'gemini-helium':QUOTA},parModele);sb.fetch=async(url,opt)=>{appels.push(url);
   if(/generativelanguage/.test(url)){const m=(url.match(/models\/([^:]+):/)||[])[1];return {ok:true,status:200,json:async()=>parModele[m]};}
   return {ok:true,status:200,json:async()=>({choices:[{message:{content:'{"via":"groq"}'},finish_reason:'stop'}]})};};}
-const gem=()=>appels.filter(u=>/generativelanguage/.test(u)).map(u=>(u.match(/models\/([^:]+):/)||[])[1]);
+const gem=()=>appels.filter(u=>/generativelanguage/.test(u)&&!/gemini-helium/.test(u)).map(u=>(u.match(/models\/([^:]+):/)||[])[1]);
 const prepa=()=>{Object.keys(LS).forEach(k=>delete LS[k]);LS.anthropic_key='gsk_x';LS.gemini_key=GK;X("_modeleGemini=''");};
 
-/* parcours des autres comptes (dernier Flash) ; l'essai de Helium sur mon compte est dans t145 */
-vm.runInContext("S.catalogue='autre'",sb);
 console.log('\n=== XCI. Gemini : dernier Flash, puis Flash-Lite, puis Groq ===');
 t('*** un seul appel : directement le dernier Flash (plus d\'essai perdu sur 2.5 Flash, retire) ***',async()=>{
   prepa();serveur({'gemini-flash-latest':rep('{"via":"flash"}','gemini-3.8-flash')});
@@ -36,10 +35,10 @@ t('quota epuise partout : Groq en secours, deux appels Gemini seulement (pas de 
   prepa();serveur({'gemini-flash-latest':QUOTA,'gemini-flash-lite-latest':QUOTA});
   const r=await X('callAI')(photo,1300,'sys');eq(r.content[0].text,'{"via":"groq"}');eq(X('_derniereIA'),'groq');eq(gem().length,2);
 });
-t('cle refusee : pas d\'essai inutile sur Flash-Lite, la raison reste lisible',async()=>{
-  prepa();delete LS.anthropic_key;serveur({'gemini-flash-latest':CLE_REFUSEE,'gemini-flash-lite-latest':rep('x')});
+t('cle refusee : pas d\'essai inutile sur les autres modeles, la raison reste lisible',async()=>{
+  prepa();delete LS.anthropic_key;serveur({'gemini-helium':CLE_REFUSEE,'gemini-flash-latest':rep('x'),'gemini-flash-lite-latest':rep('x')});
   let err=null;try{await X('callAI')(photo,1300,'sys');}catch(e){err=e;}
-  eq(gem().join(),'gemini-flash-latest');if(!err||!/API_KEY_INVALID/.test(err.message))throw new Error(err&&err.message);
+  eq(appels.length,1);eq(gem().join(),'');if(!err||!/API_KEY_INVALID/.test(err.message))throw new Error(err&&err.message);
 });
 t('*** le modele qui a repondu est retenu (meme apres relance de l\'appli) et figure dans le rapport ***',async()=>{
   prepa();serveur({'gemini-flash-latest':QUOTA,'gemini-flash-lite-latest':rep('{"ok":1}','gemini-3.5-flash-lite')});

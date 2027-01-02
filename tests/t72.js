@@ -14,14 +14,12 @@ function serveur(gem,groq){appels=[];sb.fetch=async(url,opt)=>{appels.push({url,
   return {ok:true,status:200,json:async()=>null};};}
 const photo=[{role:'user',content:[{type:'text',text:'Analyse ce repas'},{type:'image',source:{type:'base64',media_type:'image/jpeg',data:'AAAA'}}]}];
 const OKG={candidates:[{content:{parts:[{text:'{"via":"gemini"}'}]},finishReason:'STOP'}]};
-/* parcours des autres comptes (dernier Flash) ; l'essai de Helium sur mon compte est dans t145 */
-vm.runInContext("S.catalogue='autre'",sb);
 console.log('\n=== XXII. Photos via Gemini, recettes sur gpt-oss-120b ===');
 t('*** photo + cle Gemini : appel Gemini (image en inline_data, consigne systeme) ***',async()=>{
   LS.anthropic_key='gsk_x';LS.gemini_key=GK;serveur(OKG);
   const r=await X('callAI')(photo,1300,'Tu analyses un repas.');
   eq(r.content[0].text,'{"via":"gemini"}');eq(X('_derniereIA'),'gemini');
-  const a=appels[0];if(!/models\/gemini-flash-latest:generateContent$/.test(a.url))throw new Error(a.url);   /* 18/12/2026 : 2.5 Flash retire par Google */
+  const a=appels[0];if(!/models\/gemini-helium:generateContent$/.test(a.url))throw new Error(a.url);   /* 02/01/2027 : Helium d'abord pour les photos */
   if(a.hdr['x-goog-api-key']!==GK)throw new Error('cle absente de l\'en-tete');
   eq(a.body.contents[0].parts[1].inline_data.mime_type,'image/jpeg');eq(a.body.systemInstruction.parts[0].text,'Tu analyses un repas.');
   if(appels.some(x=>/groq/.test(x.url)))throw new Error('Groq appele aussi');
@@ -31,7 +29,7 @@ t('*** Gemini en erreur (quota) : repli silencieux sur Groq ***',async()=>{
   const r=await X('callAI')(photo,1300,'sys');eq(r.content[0].text,'{"via":"groq"}');eq(X('_derniereIA'),'groq');
 });
 t('modele retire (404) : nouvel essai sur Flash-Lite',async()=>{
-  LS.gemini_key=GK;serveur(u=>/gemini-flash-latest/.test(u)?{error:{code:404,status:'NOT_FOUND',message:'not found'}}:OKG);
+  LS.gemini_key=GK;serveur(u=>/gemini-(helium|flash-latest)/.test(u)?{error:{code:404,status:'NOT_FOUND',message:'not found'}}:OKG);
   const r=await X('callAI')(photo,1300,'sys');eq(r.content[0].text,'{"via":"gemini"}');
   if(!appels.some(x=>/gemini-flash-lite-latest/.test(x.url)))throw new Error('Flash-Lite non essaye');
 });
