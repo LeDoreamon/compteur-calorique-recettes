@@ -42,6 +42,9 @@ const fenetre=()=>String((docEl('signal-overlay')||{}).innerHTML||'');
     dispo(LIEN,false);eq(X('_signalDispo()'),false,'autre compte');S.catalogue='liam';eq(X('_signalDispo()'),true,'mon compte');S.catalogue='autre';
     dispo('https://exemple.fr/macros/s/x/exec',true);eq(X('_signalDispo()'),false,'adresse etrangere');dispo(LIEN,true);X('_majSignalReglages()');ok(/Signaler un bug/.test(docEl('set-signal').innerHTML));
   });
+  await t('le lien livre dans l\'appli est un vrai lien de script (ou vide)',()=>{
+    const l=html.match(/^var SIGNAL_URL='([^']*)';$/m);ok(l);if(!l[1])return;neuf();dispo(l[1],true);eq(X('_signalDispo()'),true,l[1]);
+  });
   await t('*** envoi : message, captures, rapport et jeton partent ; le fil le confirme ***',async()=>{
     neuf();rep=()=>({ok:true});ecrire('Ça plante &lt;b&gt;');X("_sig.captures=['QUJD']");await X('envoyerSignal()');
     eq(recus.length,1);const r=recus[0];eq([r.u,r.o.method,r.o.credentials,r.o.headers['Content-Type']],[LIEN,'POST','omit','text/plain;charset=utf-8']);
