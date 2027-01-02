@@ -19,6 +19,7 @@ async function contexte(b,auth,heure,clair){
     if(u.includes('securetoken'))return route.fulfill({json:{id_token:'t',refresh_token:'r',expires_in:'3600'}});
     if(u.includes('firebasedatabase.app')){if(m!=='GET')return route.fulfill({json:null});
       if(/users\/demo\/state\.json/.test(u))return route.fulfill({json:STATE});
+      if(/users\/demo\/state\/rev\.json/.test(u))return route.fulfill({json:STATE.rev||0});   /* sinon l'appli croit le compte supprime */
       if(/users\/demo\/burn\.json/.test(u))return route.fulfill({json:BURN});
       if(/users\/demo\/cles\.json/.test(u))return route.fulfill({json:{groq:'gsk_demo',maj:'2026-11-01T00:00:00Z'}});
       return route.fulfill({json:null});}

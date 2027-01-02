@@ -530,6 +530,11 @@ body.k-plein { overflow: hidden; }
 .ing-hl.ing-congelateur { background: color-mix(in srgb, var(--congel) 20%, transparent); color: var(--congel); }
 .ing-hl.ing-placards { background: color-mix(in srgb, var(--gold) 20%, transparent); color: var(--gold); }
 .ing-hl.ing-epices { background: color-mix(in srgb, var(--green) 20%, transparent); color: var(--green); }
+/* clair : le texte fonce un peu, sinon 3,9:1 sur sa propre teinte (audit du 02/01/2027 ; 4,8:1 au moins depuis) */
+:root[data-theme="clair"] .ing-hl.ing-frigo { color: color-mix(in srgb, var(--blue) 80%, var(--text)); }
+:root[data-theme="clair"] .ing-hl.ing-congelateur { color: color-mix(in srgb, var(--congel) 80%, var(--text)); }
+:root[data-theme="clair"] .ing-hl.ing-placards { color: color-mix(in srgb, var(--gold) 80%, var(--text)); }
+:root[data-theme="clair"] .ing-hl.ing-epices { color: color-mix(in srgb, var(--green) 80%, var(--text)); }
 .ing-legende { display: flex; flex-wrap: wrap; gap: 5px 14px; font-size: 12px; color: var(--text2); margin-top: 10px; }
 .ing-pt { display: inline-block; width: 10px; height: 10px; border-radius: 3px; }
 .k-etapes { list-style: none; counter-reset: e; margin: 0; padding: 0; }
@@ -1654,7 +1659,7 @@ function mergeDuplicates(){
       if(anyIll){keeper.qty=null;}
       else if(isW(keeper.unit)){
         let tot=0;grp.forEach(it=>{if(it.qty===null||it.qty===-1)return;let g;if(isW(it.unit))g=toG(it.qty,it.unit);else{const per=(it.pkg&&it.pkg.size)||it.pieceG||0;g=per?it.qty*per:0;}tot+=g;});
-        keeper.qty=Math.round(fromG(tot,keeper.unit));
+        keeper.qty=(keeper.unit==='kg'||keeper.unit==='l')?_r3q(fromG(tot,keeper.unit)):Math.round(fromG(tot,keeper.unit));   /* 0,5 kg + 300 g = 0,8 kg, pas 1 */
       } else {
         let tot=0;grp.forEach(it=>{if(it.qty===null||it.qty===-1)return;if(!isW(it.unit))tot+=it.qty;else{const per=(it.pkg&&it.pkg.size)||keeper.pieceG||it.pieceG||0;tot+=per?it.qty/per:0;}});
         keeper.qty=Math.round(tot*10)/10;   /* deux articles a 0 restent a 0 */
@@ -3468,8 +3473,9 @@ async function burnEstimateActivity(){
     var txt='';
     if(data&&data.content)txt=Array.isArray(data.content)?data.content.map(function(p){return p.text||'';}).join(''):(''+data.content);
     else if(typeof data==='string')txt=data;
-    var m=(''+txt).replace(/(\d)[\s\u202f\u00a0.,](?=\d{3}(?!\d))/g,'$1').match(/\d+/);   /* « 1 250 » = 1250, pas 1 */
-    if(m)kcal=parseInt(m[0],10);
+    var _nt=(''+txt).replace(/(\d)[\s\u202f\u00a0.,](?=\d{3}(?!\d))/g,'$1');   /* « 1 250 » = 1250, pas 1 */
+    var m=_nt.match(/(\d+)\s*k?cal/i)||_nt.match(/(\d+)/);                     /* « Pour 60 minutes : 550 kcal » = 550 */
+    if(m&&+m[1]>0&&+m[1]<=min*30)kcal=parseInt(m[1],10);                         /* au-dela de 30 kcal/min : hors de portee humaine, repli sur le MET */
     // L'IA donne la depense totale ; le repos (1 MET = poids x heures) est deja dans
     // la cible : on ne garde que le surplus, comme pour les seances du programme.
     if(kcal!==null&&!isNaN(kcal))kcal=Math.max(0,Math.round(kcal-w*min/60));
@@ -4214,7 +4220,13 @@ function _dlgSuivant(){
     try{fond.remove();}catch(e){}
     _dlgOuvert=false;d.resolve(v);_dlgSuivant();
   };
-  var clavier=function(e){if(e.key==='Escape'){e.preventDefault();fermer(!o.annuler);}};
+  /* Echap repond a la question et s'arrete la (la fenetre dessous ne se ferme pas avec) ; Tab reste dans la boite */
+  var clavier=function(e){
+    if(e.key==='Escape'){e.preventDefault();if(e.stopImmediatePropagation)e.stopImmediatePropagation();fermer(!o.annuler);return;}
+    if(e.key!=='Tab')return;
+    var f=[].slice.call(fond.querySelectorAll('button,input,textarea')),i=f.indexOf(document.activeElement);if(!f.length)return;
+    if(i<0||(e.shiftKey?i===0:i===f.length-1)){e.preventDefault();f[e.shiftKey?f.length-1:0].focus();}
+  };
   var bA=null;
   if(o.effacer){var bE=el('button','dz-dlg-b',o.effacer);bE.type='button';bE.onclick=function(){fermer({date:null});};rang.appendChild(bE);}
   if(o.annuler){bA=el('button','dz-dlg-b',o.annuler);bA.type='button';bA.onclick=function(){fermer(false);};rang.appendChild(bA);}
@@ -6119,7 +6131,8 @@ function _nombresIA(v){
   if(Array.isArray(v)){v.forEach(_nombresIA);return v;}
   if(v&&typeof v==='object')Object.keys(v).forEach(function(k){
     if(_CLES_NB[k]&&typeof v[k]==='string'){var m=v[k].replace(/(\d)[\s\u202f\u00a0](?=\d{3}(?!\d))/g,'$1').match(/\d+(?:[.,]\d+)?/);if(m)v[k]=parseFloat(m[0].replace(',','.'));}
-    else _nombresIA(v[k]);
+    if(_CLES_NB[k]&&typeof v[k]==='number'&&v[k]<0)v[k]=0;
+    if(v[k]&&typeof v[k]==='object')_nombresIA(v[k]);
   });
   return v;
 }
@@ -6535,6 +6548,7 @@ function _aiFriendly(msg){
     const m=msg.match(/try again in (?:(\d+)h)?(?:(\d+)m)?(?:([\d.]+)\s*s)?/i),s=m?(+m[1]||0)*3600+(+m[2]||0)*60+(+m[3]||0):0;
     return '\u23f3 Quota IA atteint \u2014 patiente '+(!s?'une minute':s<90?Math.ceil(s)+' s':s<5400?Math.ceil(s/60)+' min':Math.ceil(s/3600)+' h')+' puis r\u00e9essaie.';
   }
+  if(/^(SyntaxError|Unexpected |JSON|Expected |Aucun tableau)/i.test(msg))return 'R\u00e9ponse de l\u2019IA illisible, r\u00e9essaie';
   const _ht=msg.match(/HTTP (\d{3})/);if(_ht)return 'Service indisponible en ce moment (erreur '+_ht[1]+'), r\u00e9essaie dans quelques minutes';
   if(msg.indexOf('NETWORK:timeout')>=0)return 'Trop long \u2014 r\u00e9seau lent, r\u00e9essaie';
   if(msg.indexOf('NETWORK:')===0)return 'Pas de connexion \u2014 r\u00e9essaie';
@@ -8979,7 +8993,7 @@ function _monterChemin(){
 // ─── #5a : parse la quantité OpenFoodFacts → taille d'emballage ──────────────
 function _parseQty(s){
   if(!s)return null;
-  s=(''+s).toLowerCase().replace(',','.').trim();
+  s=(''+s).toLowerCase().replace(/(\d)[\s\u202f\u00a0](?=\d{3}(?!\d))/g,'$1').replace(',','.').trim();   /* « 1 000 g » = 1000, pas 0 */
   var count=1,num,unitRaw;
   var mult=s.match(/(\d+)\s*[x×]\s*(\d+(?:\.\d+)?)\s*(cl|ml|l|g|kg)/);
   if(mult){count=parseInt(mult[1],10);num=parseFloat(mult[2]);unitRaw=mult[3];}
@@ -11033,7 +11047,7 @@ function _fenetreDevant(){
   return l.sort(function(a,b){return z(a)-z(b);}).pop()||null;
 }
 function _clavierFenetre(ev){
-  if((ev.key!=='Escape'&&ev.key!=='Tab')||_dlgOuvert)return;
+  if((ev.key!=='Escape'&&ev.key!=='Tab')||_dlgOuvert||ev.defaultPrevented)return;
   var tu=document.getElementById('tuto');if(tu&&tu.getClientRects().length)return;
   var o=_fenetreDevant();if(!o)return;
   if(ev.key==='Escape'){
@@ -11155,7 +11169,7 @@ function setInvMode(yes) {
   // precisement dans le cas ou elles servent le plus.
   if (sec) sec.style.display = (yes||(_addMealFreeItems||[]).length) ? 'block' : 'none';
   _syncInvPickBtn();
-  if(yes&&!(_addMealInvSuggestions||[]).length)renderInvSuggestions([]);
+  if(yes&&!(_addMealInvSuggestions||[]).length)renderInvSuggestions(_addMealInvSuggestions);
 }
 
 function buildInvContext() {
@@ -11427,6 +11441,7 @@ async function reestimerLigne(i){
   var nom=(f.n||'').trim();
   if(!nom){_alerte('Donne un nom à cette ligne avant de la recalculer.');return;}
   _ligneEnCours=i;
+  var _gen=_amGen;
   renderInvSuggestions(_addMealInvSuggestions);
   try{
     var sys="Tu estimes les valeurs nutritionnelles d'UN SEUL aliment. "
@@ -11445,18 +11460,17 @@ async function reestimerLigne(i){
     var u=(p.u==='ml'||p.u==='pc'||p.u==='pcs')?p.u:(f.unit||'g');
     var m={kcal:+p.kcal||0,prot:+p.prot||0,gluc:+p.gluc||0,lip:+p.lip||0};
     if(typeof p.fib==='number'&&p.fib>=0)m.fib=p.fib;
+    if(_gen!==_amGen)return;
     _lireLignesEstimees();                 /* ce qui a ete corrige sur les autres lignes pendant l'attente */
     i=(_addMealFreeItems||[]).indexOf(f);
     if(i<0)return;                         /* ligne retiree, ou autre repas ouvert depuis */
     _addMealFreeItems[i]={n:p.n||nom,qty:q,baseQty:q,unit:(q>0?u:''),m:m,gPc:_poidsPiece(p,q,u),
       pu:(q>0?{kcal:m.kcal/q,prot:m.prot/q,gluc:m.gluc/q,lip:m.lip/q,fib:(typeof m.fib==='number'?m.fib/q:undefined)}:null)};
   }catch(e){
-    _lireLignesEstimees();
-    if((_addMealFreeItems||[]).indexOf(f)>=0)_alerte('Recalcul impossible\n\n'+_aiFriendlyErr(e));
+    if(_gen===_amGen)_alerte('Recalcul impossible\n\n'+_aiFriendlyErr(e));
   }finally{
     _ligneEnCours=-1;
-    renderInvSuggestions(_addMealInvSuggestions);
-    recalcAddMealMacros();
+    if(_gen===_amGen){renderInvSuggestions(_addMealInvSuggestions);recalcAddMealMacros();}   /* un autre repas a l'ecran garde ses valeurs (avant : remises a 0) */
   }
 }
 // Mots vides ou trop generiques : « lait sans lactose » et « lait chocolate »
@@ -12811,11 +12825,12 @@ function _secCibles(c,note){
     +_deux(_champ('Calories',_inp('pf-kcal','number',c.kcal,'','min="800" max="6000" inputmode="numeric" oninput="majTexteCibles()"')),
            _champ('Protéines (g)',_inp('pf-prot','number',c.prot,'','min="0" max="400" inputmode="numeric"')))
     +_deux(_champ('Glucides (g)',_inp('pf-gluc','number',c.gluc,'','min="0" max="900" inputmode="numeric"')),
-           _champ('Lipides (g)',_inp('pf-lip','number',c.lip,'','min="0" max="400" inputmode="numeric"')));
+           _champ('Lipides (g)',_inp('pf-lip','number',c.lip,'','min="0" max="400" inputmode="numeric"')))
+    +'<div id="pf-cibles-err" role="alert" style="font-size:12.5px;color:var(--red);line-height:1.45;margin:-4px 0 10px;"></div>';   /* au pied des champs : en haut de la fenetre, on ne le voyait pas */
 }
 // Repartition de la cible entre les repas (02/11/2026) : quatre parts en %, total 100
 function _secRepartition(r){
-  return '<div style="font-size:12px;color:var(--text2);line-height:1.5;margin-bottom:10px;">La part de ta cible prévue pour chaque repas, en %. Elle sert aux cartes de ta journée dans « Repas ».</div>'
+  return '<div style="font-size:12px;color:var(--text2);line-height:1.5;margin-bottom:10px;">La part de ta cible prévue pour chaque repas, en %. Elle sert à la carte de chaque repas dans « Jour ».</div>'
     +'<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px;">'
     +MOMENTS.map(function(mo){return _champ(mo.court,_inp('pf-rep-'+mo.id,'number',r[mo.id],'','min="0" max="100" step="1" inputmode="numeric" oninput="majRepartition()"'));}).join('')
     +'</div><div id="pf-rep-total" style="font-size:12px;line-height:1.45;margin:-4px 0 2px;"></div>'
@@ -13324,7 +13339,8 @@ function enregistrerProfil(){
   var c=_lireCibles();
   /* un champ vide ou illisible remplacait en silence les quatre cibles par un calcul (audit du 02/01/2027) */
   if(!_ciblesValides(c)){
-    _errProfil('Cibles du jour : indique les quatre valeurs (800 kcal au moins), ou touche « Recalculer ».');
+    var _ce=document.getElementById('pf-cibles-err'),_cm='Indique les quatre valeurs (800 kcal au moins), ou touche «\u00a0Recalculer\u00a0».';
+    if(_ce)_ce.textContent=_cm;else _errProfil('Cibles du jour : '+_cm);
     var _mq=['kcal','prot','gluc','lip'].filter(function(k){return typeof c[k]!=='number'||!(c[k]>=(k==='kcal'?800:0));})[0],_mf=document.getElementById('pf-'+_mq);
     if(_mf){_mf.style.borderColor='var(--red)';try{_mf.focus();}catch(e){}}
     return;
@@ -13929,7 +13945,7 @@ function applyPendingMealToConfirm(){
   const v=document.getElementById('addmeal-verify');if(v)v.style.display='none';
   const i=document.getElementById('addmeal-input');if(i)i.style.display='none';
   document.getElementById('addmeal-confirm').style.display='block';
-  renderInvSuggestions([]);setInvMode(false);recalcAddMealMacros();
+  _addMealInvSuggestions=[];renderInvSuggestions(_addMealInvSuggestions);setInvMode(false);recalcAddMealMacros();
 }
 function verifyMealYes(){applyPendingMealToConfirm();}
 function verifyMealNo(){
