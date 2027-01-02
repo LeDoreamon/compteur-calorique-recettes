@@ -121,7 +121,7 @@ t('*** carte du Bilan : cumul, moyenne, 7 barres, deficit reel estime selon les 
   X("estimateTDEE=function(){return {ok:true,tdee:2673};}");
   let h=X('renderMargeSemaine()'),v=vis(h);
   if(!/1 jour sur 2 dans ta marge Marge cumulée cette semaine \+100 kcal/.test(v))throw new Error(v.slice(0,200));
-  if(!/Semaine tout juste dans ta cible\. \(≈ 50 kcal de marge par jour\)/.test(v))throw new Error('phrase : '+v);
+  if(!/Pour l’instant, tout juste dans ta cible\. \(≈ 50 kcal de marge par jour\)/.test(v))throw new Error('phrase : '+v);
   eq((h.match(/<button[^>]* aria-label="(Lun|Mar|Mer|Jeu|Ven|Sam|Dim) : /g)||[]).length,7,'7 jours');
   if(!/aria-label="Jeu : en cours"/.test(h)||!/<button disabled aria-label="Ven : à venir"/.test(h))throw new Error('jour en cours ou a venir non distingue');
   if(!/Déficit réel estimé cette semaine \(selon tes pesées\) : ≈ 423 kcal\/jour ?, soit ≈ 0,38 kg par semaine/.test(v))throw new Error('deficit reel : '+v);
@@ -132,14 +132,14 @@ t('semaine tres basse en moyenne : orange, kcal notees par jour',()=>semaine((L)
   X("TARGETS={kcal:2300,prot:170,gluc:230,lip:70};");S.profil={prenom:'T',objectif:'perte',sexe:'h'};S.dayMeals={};X('__setBurn')({});
   repasJ(L,1300);repasJ(X("shiftDate('"+L+"',1)"),1250);
   const r=X("_margeSemaine('"+L+"')");eq(r.etat,'bas');eq(r.couleur,'var(--orange)');eq(r.jours[0].etat,'bas');
-  if(!/Semaine très basse : en moyenne sous 1500 kcal par jour\. \(≈ 1275 kcal notées par jour\)/.test(vis(X('renderMargeSemaine()'))))throw new Error(vis(X('renderMargeSemaine()')));
+  if(!/Pour l’instant, très bas : en moyenne sous 1500 kcal par jour\. \(≈ 1275 kcal notées par jour\)/.test(vis(X('renderMargeSemaine()'))))throw new Error(vis(X('renderMargeSemaine()')));
 }));
 t('aucune journee complete cette semaine (lundi matin) : pas de carte',()=>semaine((L)=>{S.dayMeals={};eq(X('renderMargeSemaine()'),'');}));
 t('maintien et prise : « Ecart a ta cible », signe de l\'ecart (au-dessus = +)',()=>semaine((L)=>{
   X("TARGETS={kcal:2600,prot:150,gluc:300,lip:80};");S.profil={prenom:'T',objectif:'maintien'};S.dayMeals={};X('__setBurn')({});
   repasJ(L,2800);repasJ(X("shiftDate('"+L+"',1)"),2700);
   const v=vis(X('renderMargeSemaine()'));
-  if(!/2 jours sur 2 dans ta cible Écart à ta cible cette semaine \+300 kcal/.test(v)||!/Semaine dans ta cible \(≈ \+150 kcal par jour, activité comprise\)\./.test(v))throw new Error(v);
+  if(!/2 jours sur 2 dans ta cible Écart à ta cible cette semaine \+300 kcal/.test(v)||!/Pour l’instant, dans ta cible \(≈ \+150 kcal par jour, activité comprise\)\./.test(v))throw new Error(v);
 }));
 t('*** bilan du lundi : la marge de la semaine ecoulee ***',()=>{
   const aujV=S.today,L=X('_lundiDe(S.today)'),Lp=X("shiftDate('"+L+"',-7)");

@@ -80,6 +80,13 @@
   background: color-mix(in srgb,var(--bg) 92%,transparent); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); }
 /* Selecteur « Qu'as-tu utilise ? » en onglets (28/10/2026), memes onglets que l'inventaire ; hauteur fixe : les onglets ne bougent pas d'un onglet a l'autre */
 .pick-onglets { position: static; z-index: auto; padding: 5px 0 8px; margin: 0; background: none; -webkit-backdrop-filter: none; backdrop-filter: none; }
+.pk-restes { display: flex; gap: 8px; margin: 0 0 10px; }
+.pk-restes > div { flex: 1 1 0; min-width: 0; padding: 7px 10px; border-radius: 10px; background: color-mix(in srgb, var(--c, var(--text)) 11%, var(--bg)); }
+.pk-restes span, .pk-restes i { display: block; font-size: 11.5px; font-style: normal; line-height: 1.35; color: var(--text2); }
+.pk-restes b { display: block; font-size: 16px; font-weight: 800; line-height: 1.3; color: var(--text); font-variant-numeric: tabular-nums; }
+.pk-restes b.haut { color: var(--cuivre); }
+@media (max-height: 600px) { .pk-restes > div { padding: 4px 10px; } .pk-restes i { display: none; } .pk-restes b { font-size: 14px; } }
+.pk-restes .m-breakfast { --c: var(--gold); } .pk-restes .m-lunch { --c: var(--blue); } .pk-restes .m-dinner { --c: var(--fib); } .pk-restes .m-snack { --c: var(--accent2); }
 .pick-choix { display: flex; flex-wrap: wrap; align-items: center; gap: 5px 6px; padding: 0 0 8px; }
 .pick-choix .pc-tit { flex-shrink: 0; font-size: 12px; font-weight: 700; color: var(--text2); }
 .pick-chip { flex-shrink: 0; white-space: nowrap; padding: 4px 9px; background: var(--green-bg); border: 0.5px solid color-mix(in srgb,var(--green) 45%,transparent); border-radius: 12px; color: var(--text); font-size: 11.5px; cursor: pointer; }
@@ -739,6 +746,7 @@ div[id$="-overlay"] button:not([class*="k-"]):not(.inv-onglet):not(.mdp-oeil) { 
       <div style="font-size:19px;font-weight:800;color:var(--text);line-height:1.2;">Qu'as-tu utilisé ?</div>
       <button onclick="closeInvPick()" class="k-x" aria-label="Fermer"><svg class="k-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
     </div>
+    <div id="invpick-reste"></div>
     <input id="invpick-search" type="text" oninput="renderInvPick()" placeholder="Chercher dans tout le stock" style="width:100%;box-sizing:border-box;padding:8px 11px;background:var(--bg);border:0.5px solid var(--border);border-radius:9px;color:var(--text);font-size:13px;outline:none;margin-bottom:8px;">
     <div id="invpick-tabs"></div>
     <div id="invpick-choix"></div>
@@ -775,7 +783,7 @@ div[id$="-overlay"] button:not([class*="k-"]):not(.inv-onglet):not(.mdp-oeil) { 
     <a id="set-guide" href="guide.pdf" target="_blank" rel="noopener" style="display:block;box-sizing:border-box;width:100%;margin-top:10px;padding:10px;background:transparent;border:0.5px solid var(--border);border-radius:8px;color:var(--text2);font-size:13px;text-align:center;text-decoration:none;">Guide d'utilisation (PDF)</a>
     <button onclick="closeSettings();deconnexion()" style="width:100%;margin-top:10px;padding:10px;background:transparent;border:0.5px solid color-mix(in srgb,var(--red) 40%,transparent);border-radius:8px;color:var(--red);font-size:13px;cursor:pointer;">Se déconnecter</button>
     <button onclick="closeSettings();demanderSuppressionCompte()" style="display:block;margin:14px auto 0;background:none;border:0;padding:6px 10px;color:var(--red);font-size:12px;cursor:pointer;font-family:inherit;text-decoration:underline;">Supprimer mon compte</button>
-    <div style="font-size:11px;color:var(--text3);text-align:center;margin-top:12px;">Dorayaki · build 2027-01-02 16h09 · <button class="k-touche" onclick="montrerNouveautes()" style="background:none;border:0;padding:0;color:var(--blue);font-size:11px;cursor:pointer;font-family:inherit;text-decoration:underline;">Quoi de neuf ?</button></div>
+    <div style="font-size:11px;color:var(--text3);text-align:center;margin-top:12px;">Dorayaki · build 2027-01-02 16h29 · <button class="k-touche" onclick="montrerNouveautes()" style="background:none;border:0;padding:0;color:var(--blue);font-size:11px;cursor:pointer;font-family:inherit;text-decoration:underline;">Quoi de neuf ?</button></div>
   </div>
 </div>
 
@@ -1053,12 +1061,19 @@ div[id$="-overlay"] button:not([class*="k-"]):not(.inv-onglet):not(.mdp-oeil) { 
     <button onclick="lookupBarcode(document.getElementById('scan-code').value)" style="padding:11px 17px;background:var(--or);border:none;border-radius:9px;color:var(--sur-or);font-size:14px;font-weight:700;cursor:pointer;">OK</button>
   </div>
 </div>
-<script src="catalogue.js?v=2027-01-02-1609"></script>
+<script src="catalogue.js?v=2027-01-02-1629"></script>
 <script>
 // Nouveautes : a chaque build, une entree en tete (BUILD_ID = sw.js CACHE sans
 // « macros- »). Montrees une fois par appareil, a la premiere ouverture qui suit.
-const BUILD_ID='2027-01-02-1609';
+const BUILD_ID='2027-01-02-1629';
 const NOUVEAUTES=[
+  {b:'2027-01-02-1629',points:[
+    'Bilan du lundi : tes journées sont comptées comme ta marge, activité comprise. Une bonne semaine ne s’appelle plus « en dents de scie ».',
+    'Le coach de la semaine tient compte de ton activité : il ne dit plus de resserrer quand elle couvre le dépassement.',
+    'Recettes s’ouvre sur ton prochain repas : le dîner le soir, le petit déjeuner le matin.',
+    'Dans « Qu’as-tu utilisé ? », tu vois en haut ce qu’il te reste pour ce repas et pour la journée, à chaque quantité.',
+    'Corrigé : les lignes ajoutées à la main ne disparaissent plus en passant par « Qu’as-tu utilisé ? », et les œufs proposés en grammes y sont bien comptés à la pièce.'
+  ]},
   {b:'2027-01-02-1609',points:[
     'Stock : « À ranger » est trié de A à Z, et tu peux le voir par rangement (frigo, congélateur, placards…), avec en bas ce que tu n’as encore jamais rangé.',
     'Maintien et prise de masse : le grand chiffre de Jour tient compte de ton activité, comme la marge (« 400 kcal restantes » et plus « 100 au-dessus »). Le coach aussi, en maintien.',
@@ -1605,7 +1620,7 @@ function selectProfile(n){
   S.dayMeals=JSON.parse(JSON.stringify(_h?MEALS_DEFAULT:{}));
   _archJours={};_archCharges={};_nettoyageFait=false;S.archives={};_schemaTropRecent=false;
   S.today=getToday();S.displayDate=S.today;
-  S.editMode=false;S.mealTab='breakfast';S.mainTab='accueil';
+  S.editMode=false;S.mealTab='breakfast';_recMoment='';S.mainTab='accueil';
   _lastMainTab='';_lastMealTab='';_lastDay='';   // pas d'animation de transition a l'arrivee
   render();
   document.getElementById('profile-screen').style.display='none';Etal.etat.porte=null;
@@ -4211,6 +4226,7 @@ function _refreshToday(){
   var suivait=(S.displayDate===S.today);   // l'utilisateur regardait "aujourd'hui"
   S.today=d;
   if(suivait)S.displayDate=d;
+  if(S.mainTab==='recipes'&&!S.openRec)_recettesAuMoment();   /* Recettes restee ouverte la nuit : « Dîner » a 8 h */
   return true;
 }
 // Retour au premier plan : on vérifie AVANT de pouvoir écrire quoi que ce soit
@@ -7547,7 +7563,7 @@ function renderRecettes(){
     +renderNightModal()
     +_htmlPourJour(urg?'':(fais?(fais>1?fais+' recettes faisables':'Une recette faisable')+' avec ton stock. ':''))
     +(!_iaPrevue(false)?'<div class="k-avis" style="margin:0 0 12px;"><b>Sans clé d\u2019IA</b>Pas d\u2019analyse des repas décrits ou photographiés, ni de recettes inventées. Le reste marche.<div class="b"><button class="k-pt" onclick="openSettings()">Configurer</button></div></div>':'')
-    +'<div class="k-puces" style="margin:0 -16px;padding:2px 16px;">'+MEAL_TABS.map(function(t){return '<button data-action="meal-tab" data-val="'+t.k+'" aria-pressed="'+(S.mealTab===t.k)+'">'+t.l+'</button>';}).join('')+'</div>'
+    +'<div class="k-puces k-onglets-rec" style="margin:0 -16px;padding:2px 16px;">'+MEAL_TABS.map(function(t){return '<button data-action="meal-tab" data-val="'+t.k+'" aria-pressed="'+(S.mealTab===t.k)+'">'+t.l+'</button>';}).join('')+'</div>'
     +(urg?renderDLCSection()+(l.length?'<div class="k-h2"><h2>À cuisiner sans attendre</h2></div>':''):'')
     +(urg&&!l.length?'':renderRecTri())
     +'<div id="mealpane">'+(l.length?'<div class="k-grille" data-tri="1">'+l.map(_carteListe).join('')+'</div>'
@@ -7593,6 +7609,12 @@ function _avantRendu(){
     if(S._anim==='tri'){_triAvant={};[].forEach.call(document.querySelectorAll('[data-tri] [data-cle]'),function(x){var r=x.getBoundingClientRect();_triAvant[x.getAttribute('data-cle')]=[r.left,r.top];});}
   }catch(e){}
 }
+/* la rangee des onglets de Recettes depasse l'ecran et repart a gauche a chaque rendu : on ramene l'onglet choisi a l'ecran */
+function _montrerPuce(){
+  var p=document.querySelector('.k-onglets-rec [aria-pressed="true"]'),l=p&&p.parentNode;if(!l||!p.getBoundingClientRect)return;
+  var a=p.getBoundingClientRect(),b=l.getBoundingClientRect();
+  if(a.left<b.left+16||a.right>b.right-16)l.scrollLeft+=a.left-b.left-(b.width-a.width)/2;
+}
 function _apresRendu(){
   try{
     var e=document.getElementById('recette-plein');
@@ -7606,6 +7628,7 @@ function _apresRendu(){
         a.animate([{transform:'translate('+(d.left+d.width/2-b.left-b.width/2)+'px,'+(d.top+d.height/2-b.top-b.height/2)+'px) scale('+Math.max(0.1,d.width/b.width)+') rotate(-40deg)'},{transform:'none'}],{duration:560,easing:'cubic-bezier(.2,1.1,.35,1)'});}
     }
     _recDepuis=null;
+    _montrerPuce();
     if(_triAvant&&!_mouvementReduit())[].forEach.call(document.querySelectorAll('[data-tri] [data-cle]'),function(x,i){
       if(!x.animate)return;
       var o=_triAvant[x.getAttribute('data-cle')],r=x.getBoundingClientRect();
@@ -8611,13 +8634,13 @@ function _jourComplet(day){
   return getDayMacros(day).kcal>=TARGETS.kcal*TDEE_SEUIL_JOUR;
 }
 function avgMacrosOverDays(nDays){
-  var sum={kcal:0,prot:0,gluc:0,lip:0};var n=0;
+  var sum={kcal:0,prot:0,gluc:0,lip:0},act=0;var n=0;
   for(var i=1;i<=nDays;i++){
     var day=shiftDate(S.today,-i);
-    if(_jourComplet(day)){var m=getDayMacros(day);sum.kcal+=m.kcal;sum.prot+=m.prot;sum.gluc+=m.gluc;sum.lip+=m.lip;n++;}
+    if(_jourComplet(day)){var m=getDayMacros(day);sum.kcal+=m.kcal;sum.prot+=m.prot;sum.gluc+=m.gluc;sum.lip+=m.lip;act+=_depenseDuJour(day);n++;}
   }
   if(!n)return null;
-  return {kcal:sum.kcal/n,prot:sum.prot/n,gluc:sum.gluc/n,lip:sum.lip/n,days:n};
+  return {act:act/n,kcal:sum.kcal/n,prot:sum.prot/n,gluc:sum.gluc/n,lip:sum.lip/n,days:n};
 }
 function estimateTDEE(){
   var arr=(S.weights||[]).slice().sort(function(a,b){return a.d<b.d?-1:1;});
@@ -8707,8 +8730,7 @@ function renderTDEEBlock(t){
     '<div style="font-size:12px;color:var(--accent2);margin-top:9px;line-height:1.45;">'+tip+'</div>'+
     // Conseil chiffre : on peut l'appliquer d'un geste (cible modifiable ensuite dans le profil)
     (function(){
-      if(!(t.perWeek<0.2)||_objectif()!=='perte'||!(rec<TARGETS.kcal))return '';   /* jamais de hausse de cible quand la perte ralentit */
-      var pas=_etapeCible(rec);if(!pas)return '';
+      var pas=(t.perWeek<0.2&&_objectif()==='perte')?_cibleConseillee(t):null;if(!pas)return '';
       return '<button data-action="appliquer-cible" data-val="'+pas+'" class="k-pt" style="margin-top:10px;width:100%;">'
         +(pas===rec?'Appliquer '+rec+' kcal comme cible':'Passer la cible à '+pas+' kcal (étape vers ~'+rec+')')+'</button>';
     })()+
@@ -8717,6 +8739,8 @@ function renderTDEEBlock(t){
 // Une cible ne bouge pas de plus de 300 kcal d'un coup : l'ecart conseille peut
 // depasser 600 kcal, et les glucides tomberaient trop bas. Le bilan suivant
 // reproposera l'etape d'apres si besoin. null = rien a appliquer.
+/* etape proposee d'apres la depense estimee ; jamais une hausse quand la perte ralentit ; null = rien a proposer */
+function _cibleConseillee(t){var rec=Math.round((t.tdee-DEFICIT_PREVU)/10)*10;return rec<TARGETS.kcal?_etapeCible(rec):null;}
 function _etapeCible(rec){
   if(!(rec>=1200))return null;
   var a=TARGETS.kcal,d=rec-a;
@@ -8756,42 +8780,49 @@ function renderBurnBlock(){
 /* Moyenne de proteines : « Attention aux protéines » du coach et couleur de la tuile du pilotage (90 % de la cible ;
    un jour « atteint », lui, reste _protOk a 95 %). Avant le 24/10/2026, tuile toujours verte. */
 function _protMoyOk(moy){return Math.round(moy)>=(TARGETS.prot||0)*0.9;}
-function _moyenneDansCible(moy,obj){
-  var t=TARGETS.kcal,pal=Math.round(t*MARGE_PALIER),ec=Math.round(moy)-t;
+/* act = activite moyenne des memes journees (02/01/2027) : a compenser en maintien et en prise ; en seche, un depassement qu'elle
+   couvre est « dans la marge ». Avant : « 400 au-dessus de ta cible chaque jour, resserre un peu » sous « 7 jours sur 7 dans ta marge ». */
+function _cibleMoyenne(obj,act){return TARGETS.kcal+(obj==='perte'?0:Math.round(act||0));}
+function _moyenneDansCible(moy,obj,act){
+  var t=_cibleMoyenne(obj,act),pal=Math.round(t*MARGE_PALIER),ec=Math.round(moy)-t;
   if(obj==='prise')return ec>=-pal;
   if(obj==='maintien')return Math.abs(ec)<=pal;
-  return ec<=pal;
+  return ec<=pal+Math.round(act||0)&&!_moyenneTropBasse(moy);
 }
+function _moyenneTropBasse(moy){return _objectif()==='perte'&&moy>0&&Math.round(moy)<_plancherKcal();}   /* 1 500 / 1 200 kcal : jamais en vert */
 function renderCoachSummary(){
   try{
     var T=TARGETS,bulk=_enPriseDeMasse();
     // moyenne sur les 7 jours precedents : meme base que le pilotage (hors
     // aujourd'hui, pas encore fini, et hors journees incompletes). Avant, les
     // deux moyennes du Bilan se contredisaient.
-    var n=0,sk=0,sp=0,jours=0,nb=0,nf=0,sf=0;
+    var n=0,sk=0,sp=0,sa=0,jours=0,nb=0,nf=0,sf=0;
     for(var i=1;i<=7;i++){
       var d=shiftDate(S.today,-i);
-      if(_jourComplet(d)){var dm=getDayMacros(d);n++;sk+=dm.kcal;sp+=dm.prot;if(_protOk(dm.prot))jours++;
+      if(_jourComplet(d)){var dm=getDayMacros(d);n++;sk+=dm.kcal;sp+=dm.prot;sa+=_depenseDuJour(d);if(_protOk(dm.prot))jours++;
         var _fd7=getDayFibres(d);if(_fd7.complet){nf++;sf+=_fd7.g;}}
       if(getBurn(d))nb++;
     }
     var obj=_objectif();
-    var mk=n?Math.round(sk/n):0, mp=n?Math.round(sp/n):0;
+    var mk=n?Math.round(sk/n):0, mp=n?Math.round(sp/n):0, ma=n?Math.round(sa/n):0, ct=_cibleMoyenne(obj,ma), comp=ct>T.kcal?' (activité comprise)':'';
     var tuile=function(lbl,val,unit,col){return '<div><b style="color:'+(col||'var(--text)')+';">'+_nb(val)+'</b>'+lbl+'<br>'+unit+'</div>';};
     // phrase du coach, croisant alimentation ET depense
-    var phrase,col,sur='Sur '+n+' jour'+(n>1?'s':'')+', moyenne de '+mk+' kcal',pal=Math.round(T.kcal*MARGE_PALIER);
+    var phrase,col,sur='Sur '+n+' jour'+(n>1?'s':'')+', moyenne de '+mk+' kcal',pal=Math.round(ct*MARGE_PALIER);
     if(!n){phrase='Pas encore de journée complète cette semaine (hors aujourd\'hui) : logue tes repas en entier pour voir ta moyenne.';col='var(--text3)';}
     else if(bulk){
-      if(_moyenneDansCible(mk,'prise')){phrase='Tu tiens ton surplus : '+mk+' kcal en moyenne sur '+n+' jour'+(n>1?'s':'')+'. C\'est là que la masse se construit.';col='var(--green)';}
-      else{phrase=sur+' : '+(T.kcal-mk)+' sous ta cible. Sur la semaine, ça freine la prise.';col='var(--warn)';}
+      if(_moyenneDansCible(mk,'prise',ma)){phrase='Tu tiens ton surplus : '+mk+' kcal en moyenne sur '+n+' jour'+(n>1?'s':'')+'. C\'est là que la masse se construit.';col='var(--green)';}
+      else{phrase=sur+' : '+(ct-mk)+' sous ta cible'+comp+'. Sur la semaine, ça freine la prise.';col='var(--warn)';}
       if(!_protMoyOk(mp))phrase+=' Tes protéines aussi sont courtes ('+mp+' g/jour).';
     }else{
       /* meme regle que la tuile « Calories/j » du pilotage (_moyenneDansCible, 5 % comme la marge) :
          avant, ±120 ici et +60 la-bas (« pile sur ta cible » en vert au-dessus d'un 2430 orange) */
-      var ec=mk-T.kcal;
-      if(Math.abs(ec)<=pal){phrase=sur+' : dans ta cible. '+(obj==='maintien'?'C\'est ce qui stabilise ton poids.':'C\'est la régularité qui fait la différence, et tu l\'as.');col='var(--green)';}
-      else if(ec>0){phrase=sur+' : '+ec+' au-dessus de ta cible chaque jour (≈ '+Math.round(ec*7/10)*10+' kcal sur une semaine). Resserre un peu.';col='var(--warn)';}   /* « au-dessus de ta cible », pas « surplus » : le deficit reel peut tenir (ligne suivante) */
-      else if(obj==='maintien'){phrase=sur+' : '+(-ec)+' sous ta cible. Pour un maintien, remonte un peu : sinon tu perdras du poids.';col='var(--warn)';}
+      var ec=mk-ct;
+      if(_moyenneTropBasse(mk)){phrase=sur+' : très bas, sous '+_plancherKcal()+'. Si ce sont des oublis de saisie, complète tes journées ; sinon remonte un peu, manger aussi peu fait perdre du muscle.';col='var(--warn)';}
+      else if(Math.abs(ec)<=pal){phrase=sur+' : dans ta cible'+comp+'. '+(obj==='maintien'?'C\'est ce qui stabilise ton poids.':'C\'est la régularité qui fait la différence, et tu l\'as.');col='var(--green)';}
+      else if(obj==='perte'&&ec>0&&ec<=ma+pal){phrase=sur+' : '+ec+' au-dessus de ta cible, mais ton activité couvre '+(ec<=ma?'':'presque tout ')+'(≈ '+ma+' kcal par jour).'+(ec<=ma?' Tu restes dans ta marge.':'');col='var(--green)';}
+      else if(obj==='perte'&&ec>0&&ma>=50){phrase=sur+' : '+ec+' au-dessus de ta cible chaque jour, et ton activité n\'en couvre que '+ma+'. Resserre un peu.';col='var(--warn)';}
+      else if(ec>0){phrase=sur+' : '+ec+' au-dessus de ta cible'+comp+' chaque jour (≈ '+Math.round(ec*7/10)*10+' kcal sur une semaine). Resserre un peu.';col='var(--warn)';}   /* « au-dessus de ta cible », pas « surplus » : le deficit reel peut tenir (ligne suivante) */
+      else if(obj==='maintien'){phrase=sur+' : '+(-ec)+' sous ta cible'+comp+'. Pour un maintien, remonte un peu : sinon tu perdras du poids.';col='var(--warn)';}
       else{phrase=sur+' : '+(-ec)+' sous ta cible. Le déficit est là ; veille juste à ne pas creuser trop vite.';col='var(--green)';}
       if(!_protMoyOk(mp))phrase+=' Attention aux protéines : '+mp+' g/jour en moyenne pour '+T.prot+' visés.';
       else phrase+=' Protéines tenues à '+mp+' g/jour, c\'est ce qui protège ton muscle.';
@@ -8817,12 +8848,12 @@ function renderCoachSummary(){
 // dimanche) en quelques chiffres. Masquable jusqu'a la semaine suivante.
 function _lundiDe(d){var j=new Date(d+'T12:00:00').getDay();return shiftDate(d,-((j+6)%7));}
 function _statsSemaine(debut){
-  var s={complets:0,kcal:0,prot:0,dansCible:0,protOk:0,fib:0,nFib:0};
+  var s={complets:0,kcal:0,prot:0,protOk:0,fib:0,nFib:0};
   for(var i=0;i<7;i++){
     var d=shiftDate(debut,i);if(!_jourComplet(d))continue;
-    var m=getDayMacros(d),e=_etatJour(d),f=getDayFibres(d);
+    var m=getDayMacros(d),f=getDayFibres(d);
     s.complets++;s.kcal+=m.kcal;s.prot+=m.prot;
-    if(e.etat==='cible')s.dansCible++;if(_protOk(m.prot))s.protOk++;
+    if(_protOk(m.prot))s.protOk++;
     if(f.complet){s.fib+=f.g;s.nFib++;}
   }
   if(s.complets){s.kcal=Math.round(s.kcal/s.complets);s.prot=Math.round(s.prot/s.complets);}
@@ -8864,6 +8895,9 @@ function _margeSemaine(lundi){
   return r;
 }
 function _kcalSigne(v){return (v>0?'+':(v<0?'−':''))+Math.abs(Math.round(v)).toLocaleString('fr-FR')+' kcal';}
+/* journees tenues : la meme regle que les couleurs de la marge, pour la semaine en cours comme pour le bilan du lundi */
+const _MARGE_TENUE=/^(large|ok|juste|atteinte)$/;
+function _joursTenus(r){return r.jours.filter(function(j){return _MARGE_TENUE.test(j.etat);}).length;}
 function renderMargeSemaine(){
   var r=_margeSemaine(_lundiDe(S.today));if(!r.n)return '';
   var perte=r.obj==='perte',col=r.couleur,moy=r.moy;
@@ -8873,6 +8907,8 @@ function renderMargeSemaine(){
     +' ('+(r.etat==='bas'?'≈ '+r.kcalMoy+' kcal notées':(moy>=0?'≈ '+moy+' kcal de marge':'≈ '+(-moy)+' kcal de trop'))+' par jour)';
   else phrase=(r.etat==='atteinte'?'Semaine dans ta cible':(/^trop/.test(r.etat)?'Semaine au-dessus de ta cible':'Semaine sous ta cible'))
     +' (≈ '+_kcalSigne(-moy)+' par jour, activité comprise).';
+  /* un ou deux jours ne font pas une semaine (avant : « Excellente semaine » des le mardi) */
+  if(r.n<3)phrase='Pour l\u2019instant, '+phrase.replace(/^Excellente semaine : ton déficit va au-delà du prévu\./,'bien sous ta cible.').replace(/^Semaine très basse/,'très bas').replace(/^Semaine /,'');
   var LJ=['Lun','Mar','Mer','Jeu','Ven','Sam','Dim'],vals=r.jours.map(function(j){return j.etat==='futur'?0:Math.round(getDayMacros(j.d).kcal);});
   var max=Math.max.apply(null,vals.concat([TARGETS.kcal*1.18]));
   var barres=r.jours.map(function(j,i){
@@ -8890,7 +8926,7 @@ function renderMargeSemaine(){
       +(d>=0?'Déficit':'Surplus')+' réel estimé cette semaine (selon tes pesées) : <strong style="color:var(--text2);">≈ '+Math.abs(d)+' kcal/jour</strong>, soit ≈ '+kg+' kg par semaine'
       +' (dépense estimée '+td.tdee+' kcal/jour, activité habituelle comprise).</div>';
   }
-  var bons=r.jours.filter(function(j){return /^(large|ok|juste|atteinte)$/.test(j.etat);}).length;
+  var bons=_joursTenus(r);
   return '<div id="marge-semaine"><div style="font-size:20px;font-weight:800;line-height:1.2;">'+bons+' jour'+(bons>1?'s':'')+' sur '+r.n+' dans ta '+(perte?'marge':'cible')+'</div>'
     +'<div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-top:5px;flex-wrap:wrap;">'
       +'<span style="font-size:13px;color:var(--text2);">'+(perte?'Marge cumulée':'Écart à ta cible')+' cette semaine</span>'
@@ -8900,18 +8936,33 @@ function renderMargeSemaine(){
     +reel
   +'</div>';
 }
+/* Verdict du bilan du lundi (02/01/2027, accord de Liam) : il compte les jours comme la marge. Avant, a ±10 % de la cible, activite
+   ignoree : du 21 au 27/12/2026, cinq jours sur cinq dans sa marge et −0,5 kg, et « Semaine en dents de scie, 2 / 5 ». */
+function _verdictSemaine(ms){
+  var n=ms.n,b=_joursTenus(ms),part=n?b/n:0,ta=ms.obj==='perte'?'marge':'cible',tenue=_MARGE_TENUE.test(ms.etat);
+  var jours=b+' jour'+(b>1?'s':'')+' sur '+n+' dans ta '+ta;
+  if(n<3)return {b:b,titre:'Semaine peu notée',msg:(n>1?n+' jours saisis':'Un seul jour saisi')+' en entier sur 7 : trop peu pour juger la semaine.'};
+  var r;
+  if(ms.etat==='bas')r={titre:'Semaine très basse',msg:'En moyenne sous '+_plancherKcal()+' kcal par jour. Si c\u2019est un oubli de saisie, complète tes journées ; sinon, manger aussi peu fait perdre du muscle.'};
+  else if(part>=0.7&&tenue)r={titre:'Semaine solide',msg:jours+' : c\u2019est exactement ce qui fait avancer.'};
+  else if(part>=0.7)r={titre:'Bonne base, à consolider',msg:jours+', mais '+(n-b>1?'les autres font':'l\u2019autre fait')+' finir la semaine '+(/^(serre|trop|manque)$/.test(ms.etat)?'un peu ':'')+(ms.moy<0?'au-dessus.':'en dessous.')};
+  else if(part>=0.4)r={titre:'Bonne base, à consolider',msg:jours+'. Vise un ou deux jours de plus cette semaine.'};
+  else{
+    /* « en dents de scie » seulement si la moyenne est bonne ; sept jours 5 % au-dessus sont une semaine au-dessus */
+    var peu=/^(serre|trop|manque)$/.test(ms.etat)?'un peu ':'',haut=ms.moy<0;
+    r={titre:tenue?'Semaine en dents de scie':'Semaine '+peu+(haut?'au-dessus de ta '+ta:'en dessous de ta '+ta),
+       msg:jours+'. Choisis un repas de la journée à '+(haut||tenue?'caler':'étoffer')+' en premier, le reste suivra.'};
+  }
+  if(n<5)r.msg+=' ('+n+' jours saisis en entier sur 7 : plus tu saisis, plus le bilan est juste.)';
+  r.b=b;return r;
+}
 function renderBilanSemaine(){
   var auj=S.today,jour=new Date(auj+'T12:00:00').getDay();
   if(jour!==1&&jour!==2)return '';                          // lundi et mardi
   var lundi=_lundiDe(auj);if(S.bilanVu===lundi)return '';
   var debut=shiftDate(lundi,-7),s=_statsSemaine(debut);
   if(!s.complets)return '';
-  var obj=_objectif(),T=TARGETS;
-  var titre=s.dansCible>=5?'Semaine solide':(s.dansCible>=3?'Bonne base, à consolider':'Semaine en dents de scie');
-  var msg=s.dansCible>=5?'Tu as tenu ta cible la plupart des jours : c\'est exactement ce qui fait avancer.'
-    :(s.dansCible>=3?'Plus de la moitié des jours dans la cible. Vise un ou deux jours de plus cette semaine.'
-    :'Peu de jours dans la cible. Choisis un repas de la journée à caler en premier, le reste suivra.');
-  if(s.complets<5)msg+=' ('+s.complets+' jour'+(s.complets>1?'s':'')+' saisi'+(s.complets>1?'s':'')+' en entier sur 7 : plus tu saisis, plus le bilan est juste.)';
+  var obj=_objectif(),ms=_margeSemaine(debut),v=_verdictSemaine(ms),titre=v.titre,msg=v.msg;
   var ligne=function(lbl,val,col){return '<div style="display:flex;justify-content:space-between;padding:5px 0;border-top:0.5px solid var(--border);font-size:12.5px;"><span style="color:var(--text2);">'+lbl+'</span><span style="color:'+(col||'var(--text)')+';font-weight:600;">'+val+'</span></div>';};
   var sg=function(v,u){return (v>0?'+':(v<0?'\u2212':''))+String(Math.abs(v)).replace('.',',')+' '+u;};
   var bonPoids=function(v){return obj==='prise'?v>0:(obj==='perte'?v<0:Math.abs(v)<=0.2);};
@@ -8920,15 +8971,15 @@ function renderBilanSemaine(){
     +'<button onclick="masquerBilanSemaine()" aria-label="Masquer le bilan" style="background:none;border:none;color:var(--text3);width:36px;height:36px;margin:-10px -10px -10px 0;cursor:pointer;">'+_ic('croix')+'</button></div>'
     +'<div style="font-size:17px;font-weight:800;margin-bottom:4px;">'+titre+'</div>'
     +'<div style="font-size:12.5px;color:var(--text2);line-height:1.5;margin-bottom:8px;">'+msg+'</div>'
-    +ligne('Jours dans la cible',s.dansCible+' / '+s.complets,s.dansCible>=5?'var(--green)':'var(--text)')
-    +ligne('Calories moyennes',s.kcal+' kcal (cible '+T.kcal+')')
-    +(function(){var ms=_margeSemaine(debut);if(!ms.n)return '';return ligne(obj==='perte'?'Marge de la semaine':'Écart à ta cible (semaine)',_kcalSigne(obj==='perte'?ms.somme:-ms.somme),ms.couleur);})()
+    +ligne('Jours dans ta '+(obj==='perte'?'marge':'cible'),v.b+' / '+ms.n,v.b>=5?'var(--green)':'var(--text)')
+    +ligne('Calories moyennes',s.kcal+' kcal (cible '+_cibleMoyenne(obj,ms.act/ms.n)+(obj!=='perte'&&ms.act>0?', activité comprise':'')+')')
+    +ligne(obj==='perte'?'Marge de la semaine':'Écart à ta cible (semaine)',_kcalSigne(obj==='perte'?ms.somme:-ms.somme),ms.couleur)
     +ligne('Protéines',s.prot+' g/j \u00b7 atteintes '+s.protOk+' j',s.protOk>=5?'var(--green)':'var(--text)')
     +(s.fib!==null?ligne('Fibres',s.fib+' g/j (repère 30)',s.fib>=25?'var(--green)':'var(--text)'):'')
     +(s.poids!==null?ligne('Poids (moyenne vs semaine d\u2019avant)',sg(s.poids,'kg'),bonPoids(s.poids)?'var(--green)':'var(--text2)'):'')
     +(s.taille!==null?ligne('Tour de taille',sg(s.taille,'cm'),(obj==='prise'?false:s.taille<0)?'var(--green)':'var(--text2)'):'');
   var td=null;try{td=estimateTDEE();}catch(e){}
-  if(obj==='perte'&&td&&td.ok&&td.perWeek<0.2)h+='<div style="font-size:12px;color:var(--accent2);margin-top:9px;line-height:1.45;">Ta perte ralentit : la carte « Dépense estimée » plus bas propose une nouvelle cible.</div>';
+  if(obj==='perte'&&td&&td.ok&&td.perWeek<0.2&&_cibleConseillee(td))h+='<div style="font-size:12px;color:var(--accent2);margin-top:9px;line-height:1.45;">Ta perte ralentit : la carte « Dépense réelle estimée » plus bas propose une nouvelle cible.</div>';
   return h+'</div>';
 }
 function renderCockpit(){
@@ -8937,8 +8988,8 @@ function renderCockpit(){
   if(avg){
     var dW=null;var arr=(S.weights||[]).slice().sort(function(a,b){return a.d<b.d?-1:1;});
     if(arr.length){var a7=_wAgo(arr,7);var last=arr[arr.length-1];if(a7&&a7.off<=4&&a7.x.d!==last.d)dW=last.w-a7.x.w;}
-    var calCol=_moyenneDansCible(avg.kcal,_o)?'var(--green)':'var(--orange)';
-    html+='<div class="k-tuiles">'+_statBox('Calories/j',Math.round(avg.kcal),TARGETS.kcal,'',calCol)+_statBox('Protéines/j',Math.round(avg.prot),TARGETS.prot,'g',_protMoyOk(avg.prot)?'var(--green)':'var(--orange)')
+    var calCol=_moyenneDansCible(avg.kcal,_o,avg.act)?'var(--green)':'var(--orange)';
+    html+='<div class="k-tuiles">'+_statBox('Calories/j',Math.round(avg.kcal),_cibleMoyenne(_o,avg.act),'',calCol)+_statBox('Protéines/j',Math.round(avg.prot),TARGETS.prot,'g',_protMoyOk(avg.prot)?'var(--green)':'var(--orange)')
       +(dW!==null?'<div><b style="color:'+(dW<-0.05?'var(--green)':(dW>0.05?'var(--orange)':'var(--text2)'))+';">'+_signe(dW)+_virg(Math.abs(dW),1)+'</b>Poids 7 j<br>kg</div>':'')
       +'</div><div class="k-note">Moyenne sur '+avg.days+' jour'+(avg.days>1?'s':'')+' complet'+(avg.days>1?'s':'')+', hors aujourd\'hui.</div>';
     html+=renderTDEEBlock(estimateTDEE());
@@ -10048,7 +10099,13 @@ function _htmlIdees(dd){
   return '<div class="k-h2"><h2>Pour '+_POUR_MOMENT[s.moment.id]+'</h2><button class="k-lien" onclick="voirRecettes(\''+s.moment.id+'\')">Tout voir</button></div>'
     +'<div class="k-rang">'+s.recettes.map(function(x){return _carteRecette(x.r,x.m);}).join('')+'</div>';
 }
-function voirRecettes(slot){S.mainTab='recipes';if(moment(slot))S.mealTab=slot;S.openRec=null;render();try{window.scrollTo(0,0);}catch(e){}}
+/* En arrivant dans Recettes, l'onglet est celui du prochain repas, comme le + (02/01/2027, accord de Liam ; avant : toujours
+   « Petit-déj », meme le soir). Une seule fois par repas : un onglet choisi a la main (Favoris…) reste en revenant d'un autre
+   ecran, tant que le prochain repas n'a pas change. */
+var _recMoment='';
+function _cleMomentRec(){return S.today+'|'+_momentDefaut(S.today);}
+function _recettesAuMoment(){var c=_cleMomentRec();if(c!==_recMoment){_recMoment=c;S.mealTab=_momentDefaut(S.today);}}
+function voirRecettes(slot){S.mainTab='recipes';if(moment(slot)){S.mealTab=slot;_recMoment=_cleMomentRec();}S.openRec=null;render();try{window.scrollTo(0,0);}catch(e){}}
 function _htmlTuilesJour(dd){
   if(dd>S.today)return '';
   var b=null;try{b=getBurn(dd);}catch(e){}
@@ -10908,6 +10965,7 @@ function _onActionClick(e){
       if(val==='accueil'&&S.displayDate!==S.today){S.displayDate=S.today;render();}
       try{window.scrollTo({top:0,behavior:'smooth'});}catch(e2){}return;}
     S.mainTab=val;if(val==='inventory'||val==='courses')_vueStock=val;
+    if(val==='recipes')_recettesAuMoment();
     render();try{window.scrollTo(0,0);}catch(e2){}return;
   }
   else if(action==='cal-mois'){var _cm=(_calMois||S.today.slice(0,7)).split('-'),_cd=new Date(+_cm[0],+_cm[1]-1+parseInt(val,10),1);
@@ -11282,7 +11340,17 @@ function openInvPick(){
     var cb=document.getElementById('inv-cb-'+i);
     if(cb&&!cb.checked)return;
     var qi=document.getElementById('inv-qty-'+i);
-    _invPick[s.id]=qi?(parseFloat(qi.value)||0):(s.qty||0);   // pré-coché : ce que l'IA a déjà proposé
+    /* pré-coché : ce que l'IA a déjà proposé, dans l'unité de l'article (elle répond en grammes : 110 g d'œufs = 2 œufs, pas 110) ;
+       poids d'une pièce inconnu : une pièce, à corriger sur place */
+    var it=findItem(s.id),q=qi?(parseFloat(qi.value)||0):(s.qty||0),c=it?_enUniteDe(it,q,s.unit):q;
+    if(c===null)c=q>0?1:0;else if(it&&c!==q&&!_itemAuPoids(it))c=_arrPieces(c);
+    if(c>0)_invPick[s.id]=(_invPick[s.id]||0)+c;
+  });
+  /* lignes « + Ajouter manuellement » : reprises ici, sinon « Ajouter au repas » les remplacait sans le dire */
+  [].forEach.call(document.querySelectorAll('#inv-custom-items [id^="inv-row-"]')||[],function(row){
+    var x=row.id.replace('inv-row-',''),cb=document.getElementById('inv-cb-'+x),sel=document.getElementById('inv-sel-'+x),qi=document.getElementById('inv-qty-'+x);
+    var q=qi?parseFloat(qi.value)||0:0;if(!sel||!(q>0)||(cb&&!cb.checked)||!findItem(sel.value))return;
+    _invPick[sel.value]=(_invPick[sel.value]||0)+q;
   });
   var s=document.getElementById('invpick-search');if(s)s.value='';
   _pickOnglet=_ongletPickInitial();
@@ -11313,6 +11381,32 @@ function _fmtMacG(v){
   if(Math.abs(r-Math.round(r))<0.05)return String(Math.round(r));
   return String(r).replace('.',',');
 }
+/* « Reste pour le diner » et « Reste pour la journee » dans « Qu'as-tu utilisé ? » (02/01/2027, accord de Liam : doser avant de cuire sans
+   quitter la saisie). Part du repas et cible du jour, moins ce qui est deja note, moins ce que ce repas contient hors du stock (lignes
+   estimees), moins la selection. En haut de la fenetre : le clavier cache le bas. Memes regles que les cartes de Jour : pas de rouge,
+   5 % de tolerance sur la part ; en seche, l'activite ne s'ajoute pas. */
+function _resteRepas(choix){
+  var j=_addMealDay||S.today,x=_kcalParMoment(j)[_amSlot]||null,d=getDayMacros(j),c=Math.round(_cibleDuJour(j));
+  var b=_addMealBase||{},k=(choix.kcal||0)+(+b.kcal||0),p=(choix.prot||0)+(+b.prot||0);
+  (_addMealFreeItems||[]).forEach(function(f){var m=(f&&(f.pu||f.m))||{},q=f&&f.pu?(+f.qty||0):1;k+=(m.kcal||0)*q;p+=(m.prot||0)*q;});
+  var o={jour:{k:Math.round(c-d.kcal-k),p:Math.round(TARGETS.prot-d.prot-p),tol:0}};
+  if(x&&x.partK>0){
+    var r={k:Math.round(x.partK-x.k-k),p:Math.round(x.partP-x.p-p),tol:Math.round(x.partK*(REPAS_TOLERANCE-1))};
+    /* jamais plus que la journee : « 660 pour le dîner » a cote de « 300 pour la journée » se contredisait */
+    if(r.k>0&&r.k>o.jour.k)r.k=o.jour.k;if(r.p>o.jour.p)r.p=o.jour.p;
+    if(r.k>0||x.partK-x.k-k<=0)o.repas=r;   /* journee deja pleine : elle seule est dite */
+  }
+  return o;
+}
+function _htmlResteRepas(choix){
+  var r=_resteRepas(choix),mo=moment(_amSlot);
+  var bloc=function(x,nom,cls){
+    var haut=x.k<-x.tol,fait=!haut&&x.k<=0;
+    return '<div class="'+cls+'"><span>'+(haut?'Au-dessus ':'Reste ')+nom+'</span><b'+(haut?' class="haut"':'')+'>'+(haut?_nb(-x.k)+' kcal':(fait?'Complet':_nb(x.k)+' kcal'))+'</b>'
+      +'<i>'+(x.p>0?(haut?'encore ':'')+_nb(x.p)+' g de protéines':'Protéines : c\u2019est bon')+'</i></div>';
+  };
+  return '<div class="pk-restes">'+(r.repas&&mo?bloc(r.repas,'pour '+_POUR_MOMENT[mo.id],'m-'+mo.id):'')+bloc(r.jour,'pour la journée','')+'</div>';
+}
 function _invPickSum(){
   var el=document.getElementById('invpick-sum');if(!el)return;
   var n=0,t={kcal:0,prot:0,gluc:0,lip:0};
@@ -11321,6 +11415,7 @@ function _invPickSum(){
     var m=itemMealMacros(it,_invPick[id])||{};
     n++;t.kcal+=m.kcal||0;t.prot+=m.prot||0;t.gluc+=m.gluc||0;t.lip+=m.lip||0;
   });
+  var er=document.getElementById('invpick-reste');if(er)er.innerHTML=_htmlResteRepas(t);
   if(!n){el.innerHTML='Rien de sélectionné pour l\'instant.';return;}
   el.innerHTML='<div style="display:flex;flex-wrap:wrap;justify-content:flex-end;align-items:baseline;gap:3px 10px;">'
     +'<span style="color:var(--text3);">'+n+' ingrédient'+(n>1?'s':'')+'</span>'
