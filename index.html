@@ -752,10 +752,6 @@ body.k-plein #k-annuler { bottom: calc(140px + env(safe-area-inset-bottom, 12px)
 .sig-vue ~ .sig-plus { flex-direction: column; width: 92px; height: 92px; padding: 6px; font-size: 12px; }
 .sig-det summary { padding: 6px 0; color: var(--text2); font-size: 12.5px; font-weight: 700; cursor: pointer; }
 .sig-det pre { max-height: 150px; margin: 6px 0 0; padding: 10px 12px; overflow: auto; border-radius: 10px; background: var(--bg); color: var(--text2); font: inherit; font-size: 11px; line-height: 1.5; white-space: pre-wrap; overflow-wrap: anywhere; }
-.essai-ia { padding: 7px 0; border-top: 1px solid var(--border); }
-.essai-ia:first-child { border-top: 0; padding-top: 0; }
-.essai-ia span { display: block; font-size: 11.5px; color: var(--text3); line-height: 1.4; }
-#addmeal-ia-faite .k-pt { margin-top: 4px; }
 .sig-lien { display: block; margin-top: 8px; padding: 4px 0; border: 0; background: none; color: inherit; font-size: 12.5px; font-weight: 700; text-decoration: underline; }
 /* clavier du telephone ouvert (_caleClavier) : les fenetres occupent la partie visible, rien ne passe dessous */
 html.clavier-la div[id$="-overlay"]:not(#scan-overlay), html.clavier-la #menu-ajout, html.clavier-la #dz-dlg, html.clavier-la #dz-suppr, html.clavier-la #recette-plein { top: var(--vue-y, 0px) !important; bottom: auto !important; height: var(--vue-h, 100%) !important; }
@@ -832,7 +828,7 @@ div[id$="-overlay"] button:not([class*="k-"]):not(.inv-onglet):not(.mdp-oeil) { 
     <a id="set-guide" href="guide.pdf" target="_blank" rel="noopener" style="display:block;box-sizing:border-box;width:100%;margin-top:10px;padding:10px;background:transparent;border:0.5px solid var(--border);border-radius:8px;color:var(--text2);font-size:13px;text-align:center;text-decoration:none;">Guide d'utilisation (PDF)</a>
     <button onclick="closeSettings();deconnexion()" style="width:100%;margin-top:10px;padding:10px;background:transparent;border:0.5px solid color-mix(in srgb,var(--red) 40%,transparent);border-radius:8px;color:var(--red);font-size:13px;cursor:pointer;">Se déconnecter</button>
     <button onclick="closeSettings();demanderSuppressionCompte()" style="display:block;margin:14px auto 0;background:none;border:0;padding:6px 10px;color:var(--red);font-size:12px;cursor:pointer;font-family:inherit;text-decoration:underline;">Supprimer mon compte</button>
-    <div style="font-size:11px;color:var(--text3);text-align:center;margin-top:12px;">Dorayaki · build 2027-01-02 21h07 · <button class="k-touche" onclick="montrerNouveautes()" style="background:none;border:0;padding:0;color:var(--blue);font-size:11px;cursor:pointer;font-family:inherit;text-decoration:underline;">Quoi de neuf ?</button></div>
+    <div style="font-size:11px;color:var(--text3);text-align:center;margin-top:12px;">Dorayaki · build 2027-01-02 21h27 · <button class="k-touche" onclick="montrerNouveautes()" style="background:none;border:0;padding:0;color:var(--blue);font-size:11px;cursor:pointer;font-family:inherit;text-decoration:underline;">Quoi de neuf ?</button></div>
   </div>
 </div>
 
@@ -1111,12 +1107,15 @@ div[id$="-overlay"] button:not([class*="k-"]):not(.inv-onglet):not(.mdp-oeil) { 
     <button onclick="lookupBarcode(document.getElementById('scan-code').value)" style="padding:11px 17px;background:var(--or);border:none;border-radius:9px;color:var(--sur-or);font-size:14px;font-weight:700;cursor:pointer;">OK</button>
   </div>
 </div>
-<script src="catalogue.js?v=2027-01-02-2107"></script>
+<script src="catalogue.js?v=2027-01-02-2127"></script>
 <script>
 // Nouveautes : a chaque build, une entree en tete (BUILD_ID = sw.js CACHE sans
 // « macros- »). Montrees une fois par appareil, a la premiere ouverture qui suit.
-const BUILD_ID='2027-01-02-2107';
+const BUILD_ID='2027-01-02-2127';
 const NOUVEAUTES=[
+  {b:'2027-01-02-2127',points:[
+    'Photos de repas : l’analyse passe au dernier modèle gratuit de Gemini, plus poussé. Compte une trentaine de secondes par photo. Il suffit d’avoir une clé Gemini (Réglages), rien d’autre à faire.'
+  ]},
   {b:'2027-01-02-2107',points:[
     'Ajout d’un repas en photo : plus de « Aucun ingrédient identifié » affiché juste au-dessus des aliments trouvés.'
   ]},
@@ -3084,13 +3083,10 @@ const MODELE_RECETTES='openai/gpt-oss-120b';
    LEGER (« dernier Flash-Lite », 3.5 Flash Lite : 15/min, 500/jour) prend le relais si Flash est retire,
    sature (503) ou a epuise son quota (429), avant Groq. */
 const MODELE_GEMINI='gemini-flash-latest',MODELE_GEMINI_LEGER='gemini-flash-lite-latest';
-/* Photos : essai de Gemini Helium (sorti le 18/12/2026, ouvert au gratuit), accord de Liam le 02/01/2027, sur mon compte
-   seulement (HELIUM_TOUS=false). Ordre : Helium, dernier Flash, Flash-Lite, Groq. Apres une analyse, le resultat montre le
-   modele et le temps, et propose de refaire la meme photo avec l'autre (_essaiIA). */
-const MODELE_HELIUM='gemini-helium',HELIUM_TOUS=false,HELIUM_REFLEXION='MEDIUM',HELIUM_DELAI=35000;
-var _photoForce='';   /* modele impose pour une seule analyse (« Refaire avec… ») */
-function _modelePhoto(){return _photoForce||((HELIUM_TOUS||_catalogue()===PROFIL_HERITE)?MODELE_HELIUM:MODELE_GEMINI);}
-function _nomModele(m){return String(m||'Gemini').replace(/-latest$/,'').split('-').map(function(x){return x.charAt(0).toUpperCase()+x.slice(1);}).join(' ');}
+/* Photos : Gemini Helium (sorti le 18/12/2026, ouvert au gratuit), essaye puis adopte par Liam le 02/01/2027, pour tous les
+   comptes. Ordre : Helium, dernier Flash, Flash-Lite, Groq. 25 s mesurees sur son iPhone pour une photo : delai large, et
+   un peu plus par photo supplementaire. Le texte reste au dernier Flash, en secours de Groq. */
+const MODELE_HELIUM='gemini-helium',HELIUM_REFLEXION='MEDIUM',HELIUM_DELAI=45000,HELIUM_DELAI_PHOTO=5000;
 var _modeleGemini='';   /* modele qui a vraiment repondu (modelVersion), montre dans le rapport « Un souci ? » */
 try{_modeleGemini=String(localStorage.getItem('dz_modele_gemini')||'');}catch(e){}
 function _noterModeleGemini(m){m=String(m||'').replace(/[^A-Za-z0-9._-]/g,'').slice(0,60);if(!m)return;_modeleGemini=m;try{localStorage.setItem('dz_modele_gemini',m);}catch(e){}}
@@ -6986,17 +6982,17 @@ async function _callGemini(messages,maxTokens,system,temperature,_modele,_sansBo
   /* Photo de repas : reflexion bornee (06/11/2026, Liam : analyse de photo tres longue). Sans borne, Flash
      reflechit autant qu'il veut avant de repondre ; reconnaitre et peser une assiette n'en demande pas tant.
      Un modele qui refuserait le reglage est relance une fois sans lui. */
-  const _photo=contents.some(function(c){return c.parts.some(function(x){return !!x.inline_data;});});
-  const modele=_modele||(_photo?_modelePhoto():MODELE_GEMINI),helium=modele===MODELE_HELIUM;
+  const _nbPhotos=contents.reduce(function(n,c){return n+c.parts.filter(function(x){return !!x.inline_data;}).length;},0),_photo=_nbPhotos>0;
+  const modele=_modele||(_photo?MODELE_HELIUM:MODELE_GEMINI),helium=modele===MODELE_HELIUM;
   /* Helium (famille Gemini 4) : un niveau de reflexion au lieu d'un nombre de jetons, et plus de temperature (ignoree, bientot
      refusee). Sa reflexion compte dans la sortie : plafond large, ce n'est pas une depense. */
   const body={contents:contents,generationConfig:{maxOutputTokens:helium?16384:Math.max(2048,(maxTokens||300)*4)}};
   if(!helium&&!_sansBorne)body.generationConfig.temperature=temperature==null?0.2:temperature;
   if(_photo&&!_sansBorne)body.generationConfig.thinkingConfig=helium?{thinkingLevel:HELIUM_REFLEXION}:{thinkingBudget:GEMINI_REFLEXION_PHOTO};
-  const parFlash=function(){try{_etapeIA('Gemini 3.8 Flash','Gemini Helium');}catch(_){}return _callGemini(messages,maxTokens,system,temperature,MODELE_GEMINI);};
+  const parFlash=function(){try{_etapeIA('Gemini Flash','Gemini Helium');}catch(_){}return _callGemini(messages,maxTokens,system,temperature,MODELE_GEMINI);};
   if(system)body.systemInstruction={parts:[{text:system}]};
   /* longue reponse (recettes) : 45 s ne suffisent pas a Gemini pour reflechir puis tout rediger */
-  const ctrl=new AbortController(),tid=setTimeout(function(){ctrl.abort();},helium?HELIUM_DELAI:((maxTokens||0)>=2000?GEMINI_DELAI_LONG:45000));
+  const ctrl=new AbortController(),tid=setTimeout(function(){ctrl.abort();},helium?HELIUM_DELAI+(_nbPhotos-1)*HELIUM_DELAI_PHOTO:((maxTokens||0)>=2000?GEMINI_DELAI_LONG:45000));
   let resp,data;
   try{
     resp=await fetch('https://generativelanguage.googleapis.com/v1beta/models/'+modele+':generateContent',
@@ -9541,7 +9537,7 @@ function scanQtyChanged(){
   var put=function(id,v,ent){var e=document.getElementById(id);if(e)e.value=ent?Math.round(v*f):Math.round(v*f*10)/10;};
   put('addmeal-kcal',_scanBase.kcal,true);put('addmeal-prot',_scanBase.prot);
   put('addmeal-gluc',_scanBase.gluc);put('addmeal-lip',_scanBase.lip);
-  var _ef=document.getElementById('addmeal-fib');if(_ef)_ef.value=(typeof _scanBase.fib==='number')?Math.round(_scanBase.fib*f*10)/10:'';
+  var _ef=document.getElementById('addmeal-fib');if(_ef)_ef.value=(typeof _scanBase.fib==='number')?_qte(_scanBase.fib*f):'';
   var hint=document.getElementById('addmeal-qty-hint');
   if(hint)hint.textContent=Math.round(_scanBase.kcal||0)+' kcal / 100'+(_scanBase.unit||'g');
   var g=function(id){return parseFloat((document.getElementById(id)||{}).value)||0;};
@@ -11359,7 +11355,7 @@ var _fibAjoutPartiel=false;
 function _majFibAjout(v,partiel){
   _fibAjoutPartiel=!!partiel;
   var e=document.getElementById('addmeal-fib'),n=document.getElementById('addmeal-fib-note');
-  if(e)e.value=(typeof v==='number')?String(Math.round(v*10)/10):'';
+  if(e)e.value=(typeof v==='number')?_qte(v):'';
   if(n)n.textContent=(typeof v!=='number')?'inconnues':(partiel?'au moins (aliment sans valeur)':'estimées');
 }
 // Jour auquel le repas sera rattache. Fige a l'ouverture du modal : si le
@@ -12221,17 +12217,15 @@ function _consignePhotos(n,precision){
     +(n>1?' Les '+n+' photos montrent le MÊME repas (plusieurs assiettes ou services) : liste tout ce qui a été mangé sur l\'ensemble des photos, sans compter deux fois un aliment visible sur deux photos.':'')
     +(precision?'\nPrécision donnée par la personne (elle prime sur ce que tu crois voir ; ajoute aussi ce qu\'elle cite et qui n\'est pas sur la photo) : '+precision:'');
 }
-async function analyserPhotos(modele){
+async function analyserPhotos(){
   if(!_amPhotos.length)return;
-  if(!modele)_essaiIA=[];
   var precision=String((document.getElementById('amp-precision')||{}).value||'').trim().slice(0,600);
   var z=document.getElementById('addmeal-photos');if(z)z.style.display='none';
   var prev=document.getElementById('addmeal-photo-preview');if(prev){prev.src=_amPhotos[0].url;prev.style.display='block';}
   _ecranAnalyse(true);
   var contenu=_amPhotos.map(function(ph){return {type:'image',source:{type:'base64',media_type:'image/jpeg',data:ph.b64}};});
   contenu.push({type:'text',text:_consignePhotos(_amPhotos.length,precision)});
-  _photoForce=modele||'';var fini=runAddMealAI([{role:'user',content:contenu}]);_photoForce='';   /* lu des le depart de l'appel */
-  await fini;
+  await runAddMealAI([{role:'user',content:contenu}]);
 }
 /* Ecran d'analyse : l'IA en cours est nommee, le passage a l'IA de secours est dit (callAI → _etapeIA), une note
    rassure au bout de 12 s, et « Annuler » rend la main (la reponse qui arriverait ensuite est ignoree). */
@@ -12245,7 +12239,7 @@ function _ecranAnalyse(photo){
   var gen=_amGen;
   try{setTimeout(function(){
     var n=document.getElementById('addmeal-analyzing-note'),a=document.getElementById('addmeal-analyzing');
-    if(gen===_amGen&&n&&a&&a.style.display!=='none'&&!n.textContent)n.textContent='Ça peut prendre jusqu’à une minute quand une IA est très demandée.';
+    if(gen===_amGen&&n&&a&&a.style.display!=='none'&&!n.textContent)n.textContent=photo?'Une photo prend souvent une trentaine de secondes, parfois une minute.':'Ça peut prendre jusqu’à une minute quand une IA est très demandée.';
   },12000);}catch(e){}
 }
 function _etapeIA(nom,avant){
@@ -14475,30 +14469,6 @@ function manualAddMeal(){_scanBase=null;_iaAnalyse='';_addMealFreeItems=[];
   var n=document.getElementById('addmeal-name');
   if(n){n.value='';n.placeholder='Ex : Sandwich poulet crudit\u00e9s';try{n.focus();}catch(e){}}
 }
-/* Essai de Helium (mon compte, photos) : ce que chaque modele a trouve sur la meme photo, et le bouton pour refaire avec l'autre */
-var _essaiIA=[];
-function _essaiHelium(){return !HELIUM_TOUS&&_catalogue()===PROFIL_HERITE&&!!getGeminiKey();}
-function _noterEssai(ms){
-  var v=function(c){return !_addMealUseStock&&_pendingMeal?_pendingMeal[c]:Math.round(parseFloat((document.getElementById('addmeal-'+c)||{}).value)||0);};
-  var l=(_addMealFreeItems.length?_addMealFreeItems.map(function(x){return x.n+(x.qty>0?'\u00a0'+_qte(x.qty)+'\u00a0'+(x.unit||'g'):'');}):_addMealInvSuggestions.map(function(x){return x.name+'\u00a0'+_qte(x.qty)+'\u00a0'+x.unit;}));
-  _essaiIA.push({nom:_iaAnalyse==='gemini'?_nomModele(_modeleGemini):'Groq',s:Math.max(1,Math.round(ms/1000)),kcal:v('kcal'),prot:v('prot'),l:l.join(', ')});
-  _majIAFaite();
-}
-function _majIAFaite(){
-  var f=document.getElementById('addmeal-ia-faite');if(!f)return;
-  if(!_iaAnalyse){f.style.display='none';return;}
-  f.style.display='block';
-  if(!_essaiIA.length){f.textContent='Analysé par '+(_iaAnalyse==='gemini'?'Gemini':'Groq')+'. Vérifie avant d\u2019ajouter.';return;}
-  var der=_essaiIA[_essaiIA.length-1],autre=/Helium/.test(der.nom)?[MODELE_GEMINI,'Gemini 3.8 Flash']:[MODELE_HELIUM,'Gemini Helium'];
-  f.innerHTML=_essaiIA.map(function(e,i){return '<div class="essai-ia'+(i===_essaiIA.length-1?' on':'')+'"><b>'+_attr(e.nom)+'</b> · '+e.s+' s · '+_nb(e.kcal)+' kcal · '+e.prot+' g de protéines'+(e.l?'<span>'+_attr(e.l)+'</span>':'')+'</div>';}).join('')
-    +'<button type="button" class="k-pt b" onclick="refaireAnalyse(\''+autre[0]+'\')">Refaire avec '+autre[1]+'</button>';
-}
-/* meme photo, autre modele : le resultat affiche est remplace, les precedents restent listes */
-function refaireAnalyse(modele){
-  if(!_amPhotos.length)return;
-  document.getElementById('addmeal-confirm').style.display='none';
-  return analyserPhotos(modele===MODELE_HELIUM?MODELE_HELIUM:MODELE_GEMINI);
-}
 function applyPendingMealToConfirm(){
   if(!_pendingMeal)return;
   document.getElementById('addmeal-name').value=_pendingMeal.name;_amBaseName=_pendingMeal.name||'';
@@ -14510,7 +14480,7 @@ function applyPendingMealToConfirm(){
   document.getElementById('addmeal-gluc').value=_pendingMeal.gluc;
   document.getElementById('addmeal-lip').value=_pendingMeal.lip;
   _majFibAjout((typeof _pendingMeal.fib==='number')?_pendingMeal.fib:null,!!_pendingMeal.fibPartiel);
-  _majIAFaite();
+  {var _f=document.getElementById('addmeal-ia-faite');if(_f){if(_iaAnalyse){_f.style.display='block';_f.textContent='Analysé par '+(_iaAnalyse==='gemini'?'Gemini':'Groq')+'. Vérifie avant d\u2019ajouter.';}else _f.style.display='none';}}
   _addMealInvSuggestions=[];
   // Si le detail existe, ce sont les lignes qui portent le total : la base
   // repart de zero, sans quoi tout serait compte deux fois.
@@ -14635,11 +14605,10 @@ Réponds UNIQUEMENT en JSON sans markdown:
 - En cas de doute, arrondis les kcal vers le HAUT (légère surestimation), jamais vers le bas.
 - JSON COMPACT sur une seule ligne, sans espaces inutiles, noms d'aliments courts (5 mots au plus) : une assiette de buffet compte souvent plus de 10 lignes.`;
   }
-  const _t0=Date.now();let _ms=0;if(!_nImg)_essaiIA=[];
   try {
     const data = await callAI(msgs, 1300+Math.max(0,_nImg-1)*500, sys, _nImg?null:'openai/gpt-oss-120b');
     if(_gen!==_amGen)return;
-    _iaAnalyse=_derniereIA;_ms=Date.now()-_t0;
+    _iaAnalyse=_derniereIA;
     const raw = data.content.map(i=>i.text||'').join('');
     if(data.empty)throw new Error('Réponse vide, réessaie.');
     // extractJSON : balises <think>, texte autour du JSON, et surtout _neutre
@@ -14697,7 +14666,6 @@ Réponds UNIQUEMENT en JSON sans markdown:
       else{applyPendingMealToConfirm();}
       _prevenirCoupe();
     }
-    if(_nImg&&_essaiHelium()){try{_noterEssai(_ms);}catch(e){}}
   } catch(err) {
     if(_gen!==_amGen)return;
     document.getElementById('addmeal-analyzing').style.display = 'none';

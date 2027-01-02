@@ -177,7 +177,7 @@ noms, donc l'inventaire réel de production.
 | `t142.js` | 02/01/2027 : « Il ne manque qu’un ingrédient » (calcul, écran, « Aux courses » et son annulation), rayon deviné d’un article |
 | `t143.js` | 02/01/2027 : clavier du téléphone, les fenêtres se calent sur la partie visible de l’écran ; toucher le poids le sélectionne en entier |
 | `t144.js` | 02/01/2027 : « Signaler un bug », fenêtre, file d’attente hors ligne et script Google (`outils/signalement/Code.gs`) |
-| `t145.js` | Essai de Gemini Helium pour les photos : mon compte seulement, réglages propres au modèle, ordre des secours, comparaison sur la même photo |
+| `t145.js` | Photos par Gemini Helium : tous les comptes, réglages propres au modèle, délai, ordre des secours, messages pendant l’attente |
 
 ## Ce que les tests ne couvrent pas
 

@@ -17,8 +17,6 @@ function serveur(gem,groqSeq){appels=[];let k=0;sb.fetch=async(url,opt)=>{const 
 const OK={choices:[{message:{content:'{"ok":true}'},finish_reason:'stop'}]};
 let echelles=[];X("_reduireImageB64=function(b,m,e){globalThis.__ech.push(e);return Promise.resolve('PETITE');}");sb.__ech=echelles;
 
-/* parcours des autres comptes (dernier Flash) ; l'essai de Helium sur mon compte est dans t145 */
-vm.runInContext("S.catalogue='autre'",sb);
 console.log('\n=== XXV. Photo : Gemini refuse, Groq trop lourd ===');
 t('*** Groq « Request too large » sur une photo : image reduite puis renvoyee une fois ***',async()=>{
   LS.anthropic_key='gsk_x';delete LS.gemini_key;echelles.length=0;serveur(null,[TROP,OK]);
@@ -65,14 +63,14 @@ function serveurGem(parModele){appels=[];sb.fetch=async(url,opt)=>{appels.push({
   if(/generativelanguage/.test(url)){const m=(url.match(/models\/([^:]+):/)||[])[1];return {ok:true,status:200,json:async()=>parModele[m]};}
   return {ok:true,status:200,json:async()=>OK};};}
 t('*** Gemini sature (503) : Flash-Lite prend le relais avant Groq ***',async()=>{
-  LS.anthropic_key='gsk_x';LS.gemini_key=GK;serveurGem({'gemini-flash-latest':SATURE,'gemini-flash-lite-latest':OKG});
+  LS.anthropic_key='gsk_x';LS.gemini_key=GK;serveurGem({'gemini-helium':SATURE,'gemini-flash-latest':SATURE,'gemini-flash-lite-latest':OKG});
   const r=await X('callAI')(photo,1300,'s');eq(r.content[0].text,'{"via":"lite"}');eq(X('_derniereIA'),'gemini');
   if(appels.some(a=>/groq/.test(a.url)))throw new Error('Groq appele');
 });
 t('Flash-Lite echoue aussi : erreur de saturation d\'origine, puis Groq en secours',async()=>{
-  LS.anthropic_key='gsk_x';LS.gemini_key=GK;serveurGem({'gemini-flash-latest':SATURE,'gemini-flash-lite-latest':SATURE});
+  LS.anthropic_key='gsk_x';LS.gemini_key=GK;serveurGem({'gemini-helium':SATURE,'gemini-flash-latest':SATURE,'gemini-flash-lite-latest':SATURE});
   const r=await X('callAI')(photo,1300,'s');eq(X('_derniereIA'),'groq');
-  eq(appels.filter(a=>/generativelanguage/.test(a.url)).length,2,'pas de boucle');
+  eq(appels.filter(a=>/generativelanguage/.test(a.url)).length,3,'pas de boucle');
 });
 t('message de saturation traduit',()=>{
   const s=X('_aiFriendly')('GEMINI:This model is currently experiencing high demand. Spikes in demand are usually temporary. Please try again later. [UNAVAILABLE]');
