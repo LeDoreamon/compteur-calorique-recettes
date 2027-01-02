@@ -14,6 +14,8 @@ function serveur(gem,groq){appels=[];sb.fetch=async(url,opt)=>{appels.push({url,
   return {ok:true,status:200,json:async()=>null};};}
 const photo=[{role:'user',content:[{type:'text',text:'Analyse ce repas'},{type:'image',source:{type:'base64',media_type:'image/jpeg',data:'AAAA'}}]}];
 const OKG={candidates:[{content:{parts:[{text:'{"via":"gemini"}'}]},finishReason:'STOP'}]};
+/* parcours des autres comptes (dernier Flash) ; l'essai de Helium sur mon compte est dans t145 */
+vm.runInContext("S.catalogue='autre'",sb);
 console.log('\n=== XXII. Photos via Gemini, recettes sur gpt-oss-120b ===');
 t('*** photo + cle Gemini : appel Gemini (image en inline_data, consigne systeme) ***',async()=>{
   LS.anthropic_key='gsk_x';LS.gemini_key=GK;serveur(OKG);

@@ -19,6 +19,8 @@ function serveur(parModele){appels=[];sb.fetch=async(url,opt)=>{appels.push(url)
 const gem=()=>appels.filter(u=>/generativelanguage/.test(u)).map(u=>(u.match(/models\/([^:]+):/)||[])[1]);
 const prepa=()=>{Object.keys(LS).forEach(k=>delete LS[k]);LS.anthropic_key='gsk_x';LS.gemini_key=GK;X("_modeleGemini=''");};
 
+/* parcours des autres comptes (dernier Flash) ; l'essai de Helium sur mon compte est dans t145 */
+vm.runInContext("S.catalogue='autre'",sb);
 console.log('\n=== XCI. Gemini : dernier Flash, puis Flash-Lite, puis Groq ===');
 t('*** un seul appel : directement le dernier Flash (plus d\'essai perdu sur 2.5 Flash, retire) ***',async()=>{
   prepa();serveur({'gemini-flash-latest':rep('{"via":"flash"}','gemini-3.8-flash')});

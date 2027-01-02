@@ -17,6 +17,8 @@ function serveur(gem,groqSeq){appels=[];let k=0;sb.fetch=async(url,opt)=>{const 
 const OK={choices:[{message:{content:'{"ok":true}'},finish_reason:'stop'}]};
 let echelles=[];X("_reduireImageB64=function(b,m,e){globalThis.__ech.push(e);return Promise.resolve('PETITE');}");sb.__ech=echelles;
 
+/* parcours des autres comptes (dernier Flash) ; l'essai de Helium sur mon compte est dans t145 */
+vm.runInContext("S.catalogue='autre'",sb);
 console.log('\n=== XXV. Photo : Gemini refuse, Groq trop lourd ===');
 t('*** Groq « Request too large » sur une photo : image reduite puis renvoyee une fois ***',async()=>{
   LS.anthropic_key='gsk_x';delete LS.gemini_key;echelles.length=0;serveur(null,[TROP,OK]);
