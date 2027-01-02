@@ -44,6 +44,7 @@ const fenetre=()=>String((docEl('signal-overlay')||{}).innerHTML||'');
   });
   await t('le lien livre dans l\'appli est un vrai lien de script (ou vide)',()=>{
     const l=html.match(/^var SIGNAL_URL='([^']*)';$/m);ok(l);if(!l[1])return;neuf();dispo(l[1],true);eq(X('_signalDispo()'),true,l[1]);
+    ok(/^var SIGNAL_TOUS=true;$/m.test(html),'ouvert a tous depuis le 02/01/2027');
   });
   await t('*** envoi : message, captures, rapport et jeton partent ; le fil le confirme ***',async()=>{
     neuf();rep=()=>({ok:true});ecrire('Ça plante &lt;b&gt;');X("_sig.captures=['QUJD']");await X('envoyerSignal()');
