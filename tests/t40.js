@@ -107,6 +107,6 @@ t('il precede l\'ecriture locale et distante',()=>{
   if(iA>iL)throw new Error('assainissement apres l\'ecriture locale');
 });
 t('le message d\'erreur explique le 400',()=>{
-  if(!/caractere interdit/.test(src))throw new Error('message non explicite');
+  if(!/caractère interdit/.test(src))throw new Error('message non explicite');
 });
 console.log('\n---- '+pass+' ok, '+fail+' KO ----');

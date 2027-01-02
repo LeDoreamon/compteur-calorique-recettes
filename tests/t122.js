@@ -15,11 +15,11 @@ t('*** delai depasse a la lecture (reseau faible) : explication en francais, auc
   if(m.indexOf('copie enregistrée sur ce téléphone')<0||m.indexOf('dès que le réseau le permettra')<0)throw new Error(m);
 });
 t('aucun reseau (iPhone : « Load failed », Chrome : « Failed to fetch »)',()=>{
-  ['Lecture — TypeError: Load failed','Ecriture — TypeError: Failed to fetch'].forEach(x=>{const m=lib(x);if(!/^Pas de connexion au cloud/.test(m)||/TypeError/.test(m))throw new Error(m);});
-  if(lib('Ecriture — TypeError: Load failed').indexOf('Ta saisie est gardée sur ce téléphone')<0)throw new Error('ecriture');
+  ['Lecture — TypeError: Load failed','Écriture — TypeError: Failed to fetch'].forEach(x=>{const m=lib(x);if(!/^Pas de connexion au cloud/.test(m)||/TypeError/.test(m))throw new Error(m);});
+  if(lib('Écriture — TypeError: Load failed').indexOf('Ta saisie est gardée sur ce téléphone')<0)throw new Error('ecriture');
 });
 t('autre erreur (refus du serveur, session) : le message d\'origine reste',()=>{
-  eq(lib('Ecriture refusee — HTTP 401 Unauthorized'),'Ecriture refusee — HTTP 401 Unauthorized');
+  eq(lib('Écriture refusée — HTTP 401 Unauthorized'),'Écriture refusée — HTTP 401 Unauthorized');
   eq(lib(''),'');
 });
 t('*** le badge montre le message en clair ; le rapport garde le detail technique ***',()=>{

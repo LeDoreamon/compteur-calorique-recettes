@@ -96,6 +96,8 @@ t('les deux sections coexistent sans se melanger',()=>{
   inv();
   sb.openAddMeal('text');G('invAddMeal')();
   sb.invPickQty('p',200);sb.applyInvPick();
+  /* faux DOM : sans hydratation la case n'existe pas cochee, et une ligne decochee le reste au rendu suivant */
+  hydrate('inv-items-section');sb.recalcAddMealMacros();
   G('__setFree')([{n:'Sauce cantine',qty:50,baseQty:50,unit:'g',
                    m:{kcal:100,prot:1,gluc:5,lip:9},pu:{kcal:2,prot:0.02,gluc:0.1,lip:0.18}}]);
   sb.renderInvSuggestions(sb.__getSugg());
