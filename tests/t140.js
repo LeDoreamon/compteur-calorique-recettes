@@ -53,6 +53,14 @@ t('« D\'ou viennent ces calories ? » : meme reste, et l\'activite est nommee',
   const b=docEl('macroinfo-body');jour('maintien',2300,500);X("ouvrirInfoMacro('kcal')");let h=plat(b.innerHTML);ok(/2300 \/ 2700 kcal Reste 400 kcal/.test(h)&&/cible de 2200 kcal/.test(h)&&/500 kcal d’activité à compenser/.test(h),h);
   jour('perte',2300,500);X("ouvrirInfoMacro('kcal')");h=plat(b.innerHTML);ok(/2300 \/ 2200 kcal Dépassement de 100/.test(h)&&!/à compenser/.test(h),h);
 });
+t('*** maintien : le coach dit la meme chose que la marge, et ne reproche pas les glucides manges pour compenser l\'activite ***',()=>{
+  const c=(o,k,act,g,p)=>{jour(o,k,act,2200,HIER);S.dayMeals[HIER][0].macros.gluc=g;S.dayMeals[HIER][0].macros.prot=p;const a=X("coachAdvice('"+HIER+"')");return a.titre+' # '+a.corps+' # '+a.humeur;};
+  const G=()=>X('TARGETS.gluc'),P=()=>X('TARGETS.prot');
+  let a=c('maintien',2300,500,G()*1.1,P());ok(/un peu courte/.test(a)&&/soit 400 sous ta cible \(activité comprise\)\. Protéines validées/.test(a)&&/gargouille/.test(a),a);
+  a=c('maintien',1500,500,G()*0.5,20);ok(/bien trop courte/.test(a)&&/Il manquait \d+ g de protéines/.test(a)&&/assis_bas/.test(a),a);
+  a=c('maintien',2700,500,G()*1.2,P());ok(!/glucides/.test(a)&&/bouclée, beau travail/.test(a),a);a=c('maintien',2700,500,G()*1.5,P());ok(/glucides/.test(a),a);a=c('maintien',2200,0,G()*1.2,P());ok(/glucides/.test(a),'sans activite, le repere reste '+a);
+  a=c('perte',2200,500,G()*1.2,P());ok(/glucides/.test(a),'seche inchangee : '+a);
+});
 t('Bilan : en maintien, une journee pile avec son activite est verte dans le graphique des calories, comme le calendrier',()=>{
   jour('maintien',2700,500,2200,HIER);eq(X("_kcalColor(2700,'"+HIER+"')"),'var(--green)');eq(X("_etatJour('"+HIER+"').etat"),'cible');jour('perte',2700,500,2200,HIER);eq(X("_kcalColor(2700,'"+HIER+"')"),'var(--orange)');
   ok(/fill="var\(--green\)"/.test((jour('maintien',2700,500,2200,HIER),X("_mtChart([{d:'"+HIER+"',kcal:2700}],'kcal',2200,'',_kcalColor)"))),'graphique');

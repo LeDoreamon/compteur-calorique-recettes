@@ -775,7 +775,7 @@ div[id$="-overlay"] button:not([class*="k-"]):not(.inv-onglet):not(.mdp-oeil) { 
     <a id="set-guide" href="guide.pdf" target="_blank" rel="noopener" style="display:block;box-sizing:border-box;width:100%;margin-top:10px;padding:10px;background:transparent;border:0.5px solid var(--border);border-radius:8px;color:var(--text2);font-size:13px;text-align:center;text-decoration:none;">Guide d'utilisation (PDF)</a>
     <button onclick="closeSettings();deconnexion()" style="width:100%;margin-top:10px;padding:10px;background:transparent;border:0.5px solid color-mix(in srgb,var(--red) 40%,transparent);border-radius:8px;color:var(--red);font-size:13px;cursor:pointer;">Se déconnecter</button>
     <button onclick="closeSettings();demanderSuppressionCompte()" style="display:block;margin:14px auto 0;background:none;border:0;padding:6px 10px;color:var(--red);font-size:12px;cursor:pointer;font-family:inherit;text-decoration:underline;">Supprimer mon compte</button>
-    <div style="font-size:11px;color:var(--text3);text-align:center;margin-top:12px;">Dorayaki · build 2027-01-02 16h05 · <button class="k-touche" onclick="montrerNouveautes()" style="background:none;border:0;padding:0;color:var(--blue);font-size:11px;cursor:pointer;font-family:inherit;text-decoration:underline;">Quoi de neuf ?</button></div>
+    <div style="font-size:11px;color:var(--text3);text-align:center;margin-top:12px;">Dorayaki · build 2027-01-02 16h09 · <button class="k-touche" onclick="montrerNouveautes()" style="background:none;border:0;padding:0;color:var(--blue);font-size:11px;cursor:pointer;font-family:inherit;text-decoration:underline;">Quoi de neuf ?</button></div>
   </div>
 </div>
 
@@ -1053,15 +1053,15 @@ div[id$="-overlay"] button:not([class*="k-"]):not(.inv-onglet):not(.mdp-oeil) { 
     <button onclick="lookupBarcode(document.getElementById('scan-code').value)" style="padding:11px 17px;background:var(--or);border:none;border-radius:9px;color:var(--sur-or);font-size:14px;font-weight:700;cursor:pointer;">OK</button>
   </div>
 </div>
-<script src="catalogue.js?v=2027-01-02-1605"></script>
+<script src="catalogue.js?v=2027-01-02-1609"></script>
 <script>
 // Nouveautes : a chaque build, une entree en tete (BUILD_ID = sw.js CACHE sans
 // « macros- »). Montrees une fois par appareil, a la premiere ouverture qui suit.
-const BUILD_ID='2027-01-02-1605';
+const BUILD_ID='2027-01-02-1609';
 const NOUVEAUTES=[
-  {b:'2027-01-02-1605',points:[
+  {b:'2027-01-02-1609',points:[
     'Stock : « À ranger » est trié de A à Z, et tu peux le voir par rangement (frigo, congélateur, placards…), avec en bas ce que tu n’as encore jamais rangé.',
-    'Maintien et prise de masse : le grand chiffre de Jour tient compte de ton activité, comme la marge (« 400 kcal restantes » et plus « 100 au-dessus »).',
+    'Maintien et prise de masse : le grand chiffre de Jour tient compte de ton activité, comme la marge (« 400 kcal restantes » et plus « 100 au-dessus »). Le coach aussi, en maintien.',
     'Bilan : une pesée isolée, après des fêtes par exemple, ne suffit plus à annoncer que tu stagnes ni à te proposer de baisser ta cible.',
     'Réglages › Voir les sauvegardes : les 6 dernières versions mises de côté sont gardées, avec leur date, au lieu d’une seule.'
   ]},
@@ -10554,6 +10554,8 @@ function _suggereRecette(resteK,resteP){
 function coachAdvice(day){
   var _j=day||S.today,m=getDayMacros(_j), bulk=_enPriseDeMasse();
   var T=Object.assign({},TARGETS,{kcal:_cibleDuJour(_j)});   /* activite comptee hors seche */
+  /* maintien : ce qu'on mange pour compenser l'activite contient des glucides et des lipides, leur cible suit donc les calories */
+  if(!bulk&&TARGETS.kcal>0&&T.kcal>TARGETS.kcal){var _kf=T.kcal/TARGETS.kcal;T.gluc=TARGETS.gluc*_kf;T.lip=TARGETS.lip*_kf;}
   var phase=_phaseJournee(day);
   var enCours=(phase==='debut'||phase==='milieu');
   var r={kcal:Math.round(T.kcal-m.kcal),prot:Math.round(T.prot-m.prot),
@@ -10671,8 +10673,13 @@ function coachAdvice(day){
     corps='Tu débordes en '+libs.join(' et ')+(couvre?', et ta cible est dépassée de '+(-r.kcal)+' kcal, mais ton activité couvre. ':', mais tu restes dans tes calories. ')+
       (protOk?'Protéines validées, c\'est le principal.':'Il te reste '+Math.max(0,r.prot)+' g de protéines à prendre.');
   }
-  /* maintien : une journée finie trop basse se dit aussi assis par terre */
-  if(obj!=='perte'&&!depKcal&&humeur!=='loupe'){if(em==='manqueFort')humeur='assis_bas';else if(em==='manque')humeur='gargouille';}
+  /* maintien : une journée finie trop basse est dite, comme dans l'encadré « Marge du jour » (02/01/2027 : avant, seul Kakin
+     le montrait, et la bulle pouvait dire « Calories et protéines sont bonnes ») */
+  if(obj!=='perte'&&(em==='manque'||em==='manqueFort')){
+    ton='mixte';humeur=em==='manqueFort'?'assis_bas':'gargouille';
+    titre=em==='manqueFort'?'⚠️ Journée bien trop courte':'🍽️ Journée un peu courte';
+    corps='Journée bouclée à '+Math.round(m.kcal)+' kcal, soit '+r.kcal+' sous ta cible'+(act>0?' (activité comprise)':'')+'.'+(protOk?' Protéines validées.':(r.prot>5?' Il manquait '+r.prot+' g de protéines.':''));
+  }
   // Fibres, en fin de journee seulement, et si toutes les valeurs du jour sont connues
   if(!enCours){var _fd=getDayFibres(_j);if(_fd.complet&&_fd.n>0&&_fd.g<20)corps+=' Fibres : '+String(_fd.g).replace('.',',')+' g aujourd\'hui (repère 30 g) : légumes, fruits ou légumineuses demain.';}
   return {titre:titre,corps:corps,ton:ton,humeur:humeur};

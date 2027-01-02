@@ -13,6 +13,8 @@ from zoneinfo import ZoneInfo
 def main(args):
     muet = '--muet' in args
     points = [a for a in args if a != '--muet']
+    if any(p.startswith('-') for p in points):   # « --help » publié comme nouveauté, 02/01/2027
+        sys.exit(__doc__)
     if not muet and not points:
         sys.exit('Indique au moins un point, ou --muet.')
     h = open('index.html', encoding='utf-8').read()
