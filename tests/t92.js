@@ -24,6 +24,8 @@ t('*** chaque service appele par fetch() est autorise, et rien de plus ***',()=>
   const appeles=new Set();
   (html.match(/fetch\(\s*['`]https:\/\/[^'`?]+/g)||[]).forEach(s=>appeles.add(hote(s.replace(/fetch\(\s*['`]/,''))));
   const fb=html.match(/const FB\s*=\s*'(https:\/\/[^']+)'/);if(fb)appeles.add(hote(fb[1]));
+  /* « Signaler un bug » : fetch(SIGNAL_URL) ; Google renvoie la reponse depuis un second hote, bloque en silence s'il manque (02/01/2027) */
+  if(/fetch\(SIGNAL_URL/.test(html)&&html.includes('https:\\/\\/script\\.google\\.com\\/macros'))['script.google.com','script.googleusercontent.com'].forEach(x=>appeles.add(x));
   const ok=new Set((pol['connect-src']||[]).filter(x=>/^https:/.test(x)).map(hote));
   const manque=[...appeles].filter(h=>!ok.has(h)),enTrop=[...ok].filter(h=>!appeles.has(h));
   if(manque.length)throw new Error('appele mais bloque : '+manque.join(', '));
