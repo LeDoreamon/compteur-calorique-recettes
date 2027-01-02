@@ -118,7 +118,7 @@ t('elle change aussi sur l\'inventaire',()=>{
 });
 t('*** rien de modifie : rechargement silencieux, pas de question ***',()=>{
   const src=fs.readFileSync('index.html','utf8');
-  const i=src.indexOf('if(_rr!==null&&_rr>_stateRev){');
+  const i=src.indexOf('  if(_rr>_stateRev){\n    // L');
   const bloc=src.slice(i,i+520);
   if(!/_emp===_empreinteRef/.test(bloc))throw new Error('comparaison absente');
   if(!/_reloadFromServer\(true\)/.test(bloc))throw new Error('rechargement non silencieux');
@@ -127,13 +127,13 @@ t('*** rien de modifie : rechargement silencieux, pas de question ***',()=>{
 });
 t('vrai conflit : la question est toujours posee',()=>{
   const src=fs.readFileSync('index.html','utf8');
-  const i=src.indexOf('if(_rr!==null&&_rr>_stateRev){');
+  const i=src.indexOf('  if(_rr>_stateRev){\n    // L');
   if(!/await _onSaveConflict\(\);return;/.test(src.slice(i,i+520)))
     throw new Error('conflit reel non signale');
 });
 t('la reference est posee au chargement et a l\'enregistrement',()=>{
   const src=fs.readFileSync('index.html','utf8');
-  const n=(src.match(/_empreinteRef=_empreinteEtat\(\)/g)||[]).length;
+  const n=(src.match(/_empreinteRef=_empreinteEtat\(\)/g)||[]).length+(src.match(/_empreinteRef=_eImp/g)||[]).length;   /* chargement (cloud, copie), envoi confirme */
   if(n<3)throw new Error('seulement '+n+' points de reference');
 });
 console.log('\n---- '+pass+' ok, '+fail+' KO ----');

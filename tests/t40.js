@@ -102,7 +102,7 @@ t('*** le payload est assaini avant envoi ***',()=>{
 });
 t('il precede l\'ecriture locale et distante',()=>{
   const iA=src.indexOf('_assainirCles(JSON.parse(payload))');
-  const iL=src.indexOf("localStorage.setItem(ACTIVE_PROFILE+'_st',payload)");
+  const iL=src.indexOf('_ecrireIci(payload)');
   if(iA<0||iL<0)throw new Error('reperes introuvables');
   if(iA>iL)throw new Error('assainissement apres l\'ecriture locale');
 });

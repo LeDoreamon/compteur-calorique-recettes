@@ -2981,9 +2981,11 @@ async function fbAuthToken(){
   var _ses=(typeof sessionActive==='function')?sessionActive():null;
   if(_ses){
     try{
-      const rr=await fetch('https://securetoken.googleapis.com/v1/token?key='+_FBK.key,{method:'POST',
+      const _jc=new AbortController(),_jt=setTimeout(function(){_jc.abort();},DELAI_DEMARRAGE);   /* reseau muet : jamais d'attente sans fin */
+      const rr=await fetch('https://securetoken.googleapis.com/v1/token?key='+_FBK.key,{method:'POST',signal:_jc.signal,
         headers:{'Content-Type':'application/x-www-form-urlencoded'},
         body:'grant_type=refresh_token&refresh_token='+encodeURIComponent(_ses.rtok)});
+      clearTimeout(_jt);
       if(rr.ok){const dd=await rr.json();_fbTok=dd.id_token;_fbTokExp=now+(parseInt(dd.expires_in,10)||3600)*1000;
         if(dd.refresh_token&&dd.refresh_token!==_ses.rtok){_ses.rtok=dd.refresh_token;try{localStorage.setItem('dz_auth',JSON.stringify(_ses));}catch(e){}}
         return _fbTok;}
@@ -3028,13 +3030,92 @@ function _burnDays(n){
   }
   return out;
 }
+/* Pas et activites (audit du 02/01/2027). Avant : un seul envoi, sans copie ici, sans verifier la reponse ni relire le
+   jour : perdus hors ligne (« Activite enregistree » et « Synchronise » a l'ecran), et le telephone effacait la seance
+   notee sur le PC. Maintenant : copie sur l'appareil (<profil>_burn), jours en attente (_burnAtt) renvoyes jusqu'a
+   confirmation, et le jour du cloud est relu et fusionne avant d'ecrire. _burnRef = dernier contenu connu du cloud. */
+var _burnRef={},_burnAtt={},_burnChaine=Promise.resolve();
+function _burnVide(d){return !d||(!d.active&&!d.rest&&!d.steps&&(!d.activities||!d.activities.length));}
+function _burnCanon(v){if(Array.isArray(v))return v.map(_burnCanon);if(!v||typeof v!=='object')return v;var o={};Object.keys(v).sort().forEach(function(k){if(v[k]!==null&&v[k]!==undefined)o[k]=_burnCanon(v[k]);});return o;}
+function _burnSig(d){return _burnVide(d)?'':JSON.stringify(_burnCanon(Object.assign({},d,{steps:+d.steps||null,active:+d.active||null,rest:+d.rest||null,activities:d.activities&&d.activities.length?d.activities:null})));}
+function _burnCopie(d){return d?JSON.parse(JSON.stringify(d)):null;}
+/* ce qui a change ici depuis la derniere lecture est reporte sur ce que dit le cloud maintenant */
+function _burnFusion(ref,ici,la){
+  ref=ref||{};ici=ici||{};la=la||{};
+  var o=_burnCopie(la)||{},sig=function(a){return JSON.stringify(_burnCanon(a));};
+  ['steps','active','rest'].forEach(function(k){if((+ici[k]||0)!==(+ref[k]||0))o[k]=+ici[k]||0;});
+  var I=(ici.activities||[]).map(sig),R=(ref.activities||[]).map(sig),l=(la.activities||[]).slice();
+  R.forEach(function(x){var i=I.indexOf(x);if(i>=0){I[i]=null;return;}var j=l.map(sig).indexOf(x);if(j>=0)l.splice(j,1);});   /* retiree ici */
+  (ici.activities||[]).forEach(function(a,i){if(I[i]!==null)l.push(a);});                                                    /* ajoutee ici */
+  o.activities=l;
+  return o;
+}
+function _burnGarder(){
+  try{var r={};Object.keys(_burnAtt).forEach(function(d){r[d]=_burnRef[d]||null;});
+    localStorage.setItem(ACTIVE_PROFILE+'_burn',JSON.stringify({d:_burnData,att:_burnAtt,ref:r}));}catch(e){}
+}
+function _burnLocal(){
+  var l=null;try{l=JSON.parse(localStorage.getItem(ACTIVE_PROFILE+'_burn')||'null');}catch(e){}
+  if(!l||typeof l!=='object')return;
+  _burnData=_burnSur(l.d);_burnRef=Object.assign(_burnSur(l.d),_burnSur(l.ref));_burnAtt={};
+  Object.keys(l.att||{}).forEach(function(d){if(_cleSure(d)){_burnAtt[d]=1;if(!(l.ref||{})[d])delete _burnRef[d];}});
+}
+/* contenu du cloud recu : il fait foi, sauf pour les jours qui attendent encore d'y partir */
+function _burnRecevoir(cloud){
+  var ici=_burnData,ref=_burnRef;
+  _burnData=_burnSur(cloud);_burnRef=_burnSur(cloud);
+  Object.keys(_burnAtt).forEach(function(d){
+    var f=_burnFusion(ref[d],ici[d],_burnData[d]);
+    if(_burnVide(f))delete _burnData[d];else _burnData[d]=f;
+    if(_burnSig(f)===_burnSig(_burnRef[d]))delete _burnAtt[d];
+  });
+  _burnGarder();
+}
+async function _burnCharger(dem){
+  if(!Object.keys(_burnAtt).length)_burnLocal();
+  try{
+    const r=await _course(fetch(await _course(fbUrl(ACTIVE_PROFILE+'/burn'),dem),dem?{signal:dem.ctrl.signal}:{}),dem);
+    if(r.ok){_burnRecevoir(await _course(r.json(),dem));_burnRenvoyer();return true;}
+    _noterErreur('synchro','activité non lue — HTTP '+r.status);
+  }catch(e){_noterErreur('synchro','activité non lue : '+(e&&e.message));}
+  return false;
+}
+async function _burnRafraichir(){
+  var av=JSON.stringify(_burnData);
+  if(await _burnCharger(null)&&JSON.stringify(_burnData)!==av&&!_fenetreDevant())render();
+}
+function _burnRenvoyer(){Object.keys(_burnAtt).forEach(function(d){_burnFile(d);});}
 function _burnSave(day){
-  var d=_burnData[day];
-  if(d&&!d.active&&!d.rest&&!d.steps&&(!d.activities||!d.activities.length)){delete _burnData[day];}
-  var _body=JSON.stringify(_burnData[day]||null);   // fige la valeur avant l'await
-  fbUrl(ACTIVE_PROFILE+'/burn/'+day).then(function(u){
-    try{fetch(u,{method:'PUT',headers:{'Content-Type':'application/json'},body:_body});}catch(e){}
-  },function(){});
+  if(_burnVide(_burnData[day]))delete _burnData[day];
+  _burnAtt[day]=1;_burnGarder();                       /* sur l'appareil tout de suite */
+  return _burnFile(day);
+}
+function _burnFile(day){var f=function(){return _burnEnvoyer(day);};return _burnChaine=_burnChaine.then(f,f);}
+async function _burnEnvoyer(day){
+  if(!_burnAtt[day])return;
+  try{
+    var c=new AbortController(),t=setTimeout(function(){c.abort();},12000);
+    var u=await fbUrl(ACTIVE_PROFILE+'/burn/'+day),r=await fetch(u,{signal:c.signal});
+    if(!r.ok)throw new Error('HTTP '+r.status);
+    var o={};o[day]=await r.json();
+    var la=_burnSur(o)[day]||null;
+    if(_burnSig(la)!==_burnSig(_burnRef[day])){           /* un autre appareil a ecrit ce jour-la */
+      var f=_burnFusion(_burnRef[day],_burnData[day],la);
+      if(_burnVide(f))delete _burnData[day];else _burnData[day]=f;
+      if(la)_burnRef[day]=la;else delete _burnRef[day];
+      if(!_fenetreDevant())render();
+    }
+    var corps=JSON.stringify(_burnData[day]||null);
+    var p=await fetch(u,{method:'PUT',headers:{'Content-Type':'application/json'},body:corps,signal:c.signal});
+    clearTimeout(t);
+    if(!p.ok)throw new Error('HTTP '+p.status);
+    if(corps==='null')delete _burnRef[day];else _burnRef[day]=JSON.parse(corps);
+    if(JSON.stringify(_burnData[day]||null)===corps)delete _burnAtt[day];
+  }catch(e){
+    _syncStatus='offline';_lastSyncErr='Écriture — '+((e&&e.name)||'Erreur')+': activité du '+day+' en attente ('+((e&&e.message)||'')+')';
+    _noterErreur('synchro',_lastSyncErr);_majBadgesSync();_reessayerPlusTard();
+  }
+  _burnGarder();
 }
 const PAS_BASE_DEFAUT={liam:9679};
 function pasBase(){
@@ -3408,14 +3489,17 @@ let _lastSyncErr='';
 // Ce noeud fait foi : une cle supprimee sur un appareil disparait des autres.
 // Migration unique (S.clesSorties) : cles de l'etat recopiees ici, puis retirees des
 // sauvegardes et du filet deja ecrits.
+/* cle saisie ou retiree hors ligne : elle repart au lancement suivant, au lieu d'etre remplacee par celle du cloud */
+function _clesEnAttente(v){try{if(v)localStorage.setItem(ACTIVE_PROFILE+'_clesAtt','1');else localStorage.removeItem(ACTIVE_PROFILE+'_clesAtt');}catch(e){}}
 async function _ecrireCles(){
   try{
     var c={maj:new Date().toISOString()},g=getApiKey(),m=getGeminiKey();
     if(g)c.groq=g;if(m)c.gemini=m;
     var r=await fetch(await fbUrl(ACTIVE_PROFILE+'/cles'),{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify(c)});
     if(!r.ok)_noterErreur('synchro','clés IA non enregistrées — HTTP '+r.status);
+    _clesEnAttente(!r.ok);
     return r.ok;
-  }catch(e){_noterErreur('synchro','clés IA non enregistrées : '+(e&&e.message));return false;}
+  }catch(e){_noterErreur('synchro','clés IA non enregistrées : '+(e&&e.message));_clesEnAttente(true);return false;}
 }
 function _sansCles(st){if(st&&typeof st==='object'){delete st.groqKey;delete st.geminiKey;}return st;}
 async function _purgerClesSauvegardes(){
@@ -3437,6 +3521,7 @@ async function _purgerClesSauvegardes(){
 async function _synchroCles(){
   try{if(!sessionActive())return;}catch(e){return;}
   try{
+    if(localStorage.getItem(ACTIVE_PROFILE+'_clesAtt')&&!(await _ecrireCles()))return;
     var r=await fetch(await fbUrl(ACTIVE_PROFILE+'/cles'));if(!r.ok)return;
     var c=await r.json();
     if(c&&c.maj){                                                     /* le cloud fait foi */
@@ -3725,7 +3810,7 @@ function _applyState(d){
   // Restaurer les épices par défaut de Liam (staples toujours présents, ne disparaissent jamais)
   if(_catalogue()===PROFIL_HERITE){
     if(!S.inv.epices)S.inv.epices=[];
-    if(d.removedSpices&&Array.isArray(d.removedSpices))S.removedSpices=d.removedSpices;const rm=new Set(S.removedSpices||[]);const byId={};S.inv.epices.forEach(s=>{byId[s.id]=s;});
+    S.removedSpices=Array.isArray(d.removedSpices)?d.removedSpices:[];   /* liste vide = absente du cloud */const rm=new Set(S.removedSpices||[]);const byId={};S.inv.epices.forEach(s=>{byId[s.id]=s;});
     INV_DEFAULT.epices.forEach(sp=>{if(rm.has(sp.id)){if(byId[sp.id])S.inv.epices=S.inv.epices.filter(x=>x.id!==sp.id);return;}
       if(byId[sp.id]){byId[sp.id].qty=null;} // staple → forcer présent (même si check l'avait mis à 0)
       else{S.inv.epices.push(JSON.parse(JSON.stringify(sp)));}
@@ -3838,6 +3923,18 @@ function _syncBadge(){
 }
 // ─────────────────────────────────────────────────────────────────────────────
 
+/* Revision du cloud en avance sur son contenu : un autre appareil l'a reservee et son contenu est en route, ou n'est jamais
+   arrive (envoi coupe). On lui laisse RESA_DELAI (un envoi s'arrete a 8 s), puis on reprend la main. Reservee par cet
+   appareil (_resaMoi) : rien a attendre. 'libre', 'attend', ou '' (le contenu a change : vraie ecriture ailleurs). */
+const RESA_DELAI=25000;
+var _resaMoi=0,_resaVue={rev:0,t:0},_resaKo=0;
+function _revContenu(d){var r=(d&&typeof d.rev==='number')?d.rev:0;return (d&&typeof d.revOk==='number')?Math.min(r,d.revOk):r;}
+async function _reservation(rr){
+  if(!(await _cloudInchange()))return '';
+  if(rr===_resaMoi)return 'libre';
+  if(_resaVue.rev!==rr)_resaVue={rev:rr,t:Date.now()};
+  return Date.now()-_resaVue.t>=RESA_DELAI?'libre':'attend';
+}
 // ─── 🔒 Protection contre l'écrasement mutuel ───────────────────────────────
 let _stateRev=0;                                   // révision chargée depuis le serveur
 const _sessionId=Math.random().toString(36).slice(2,10);
@@ -3856,7 +3953,7 @@ async function _remoteVol(){
 // Firebase, puis « reservee » par un PUT if-match avant d'envoyer les donnees.
 // Deux appareils ne peuvent donc plus prendre la meme revision. Si le navigateur
 // ne laisse pas passer l'ETag (CORS), on revient a l'ancien fonctionnement.
-var _ETAG_OK=null,_revEtag=null;
+var _ETAG_OK=null,_revEtag=null,_revErr='';
 async function _remoteRev(){
   _revEtag=null;
   var lire=async function(avecEtag){
@@ -3868,23 +3965,23 @@ async function _remoteRev(){
     var r;
     if(_ETAG_OK!==false){
       try{r=await lire(true);}catch(e){
-        if(e&&e.name==='AbortError')return null;
+        if(e&&e.name==='AbortError'){_revErr='AbortError: délai dépassé';return null;}
         r=await lire(false);                       /* en-tete refuse (CORS) : sans ETag desormais */
         if(_ETAG_OK===null){_ETAG_OK=false;_noterErreur('synchro','ETag indisponible : ecriture sans reservation');}
       }
     }else r=await lire(false);
-    if(!r.ok)return null;
+    if(!r.ok){_revErr='HTTP '+r.status;return null;}
     if(_ETAG_OK!==false){var et=null;try{et=r.headers&&r.headers.get?r.headers.get('ETag'):null;}catch(e){}
       if(et)_revEtag=et;else if(_ETAG_OK===null){_ETAG_OK=false;_noterErreur('synchro','ETag absent de la reponse : ecriture sans reservation');}}
     const v=await r.json();
     return (typeof v==='number')?v:0;
-  }catch(e){return null;}                          // réseau indisponible : on ne bloque pas
+  }catch(e){_revErr=((e&&e.name)||'Erreur')+': '+((e&&e.message)||'');return null;}   /* révision illisible : l'appelant n'écrit pas */
 }
 // Enregistrement partiel (07/10/2026) : seules les sections modifiees depuis le
 // dernier envoi accepte partent (PATCH multi-chemins) ; repas et inventaire au
 // grain du jour et de la categorie. Premier envoi d'une session : etat complet (PUT).
 var _envoye=null;
-const _META_ETAT={rev:1,vol:1,savedAt:1,savedBy:1,todaySummary:1,_profile:1};
+const _META_ETAT={rev:1,revOk:1,vol:1,savedAt:1,savedBy:1,todaySummary:1,_profile:1};
 const _SECTIONS_FINES={dayMeals:1,inv:1};
 function _hashSection(s){var x=0;for(var i=0;i<s.length;i++){x=((x<<5)-x+s.charCodeAt(i))|0;}return x+':'+s.length;}
 function _empreintesSections(o){
@@ -3927,23 +4024,70 @@ function _volumeEtat(d){
   }catch(e){}
   return n;
 }
-function _empreinteEtat(){
-  try{
-    var p=JSON.stringify([S.inv,S.dayMeals,S.weights,S.customRecipes,
-                          S.aiRecipes,S.favs,S.shop,S.recipeDesserts,S.customDesserts]);
-    var x=0;
-    for(var i=0;i<p.length;i++){x=((x<<5)-x+p.charCodeAt(i))|0;}
-    return x+':'+p.length;
-  }catch(e){return null;}
-}
+/* Tout l'etat compte (audit du 02/01/2027 : mensurations, cibles, programme, « À ranger »… n'y etaient pas, leur changement
+   passait pour « rien a perdre » et disparaissait a la premiere ecriture d'un autre appareil). Hors de la comparaison : ce
+   qui se recalcule ou ne vaut pas une question (tri, bilan masque, noms appris, corbeille). */
+const _HORS_EMPREINTE={recTri:1,recTriDir:1,bilanVu:1,ingNames:1,deletedItems:1,shopSeeded:1,tutoVu:1};
+function _empreinteDe(sections,tout){return Object.keys(sections).filter(function(k){return tout||!_HORS_EMPREINTE[k];}).sort().map(function(k){return k+'='+sections[k];}).join('|');}
+function _empreinteEtat(tout){try{return _empreinteDe(_empreintesSections(_etatPourEnvoi(0)),tout);}catch(e){return null;}}
 // Envoi jamais confirme (hors ligne, refus) : retenu ici ET sur l'appareil, pour
 // qu'aucun rechargement ne remplace en silence une saisie qui n'a pas atteint le
 // cloud. Avant de la remplacer, elle est mise de cote dans le filet (Reglages >
 // sauvegardes > « Revenir a cet etat »). — audit du 11/10/2026
 var _nonEnvoye=false,MOTIF_AUTRE_APPAREIL='version de cet appareil';
-function _nonEnvoyeLocal(){try{return localStorage.getItem(ACTIVE_PROFILE+'_nonEnvoye')==='1';}catch(e){return false;}}
-function _marquerNonEnvoye(v){_nonEnvoye=!!v;try{if(v)localStorage.setItem(ACTIVE_PROFILE+'_nonEnvoye','1');else localStorage.removeItem(ACTIVE_PROFILE+'_nonEnvoye');}catch(e){}}
-function _modifsLocalesEnAttente(){return _nonEnvoye||(_empreinteRef!=null&&_empreinteEtat()!==_empreinteRef);}
+/* Le drapeau garde la version du cloud (son savedAt) dont part la saisie : si le cloud la porte toujours au retour,
+   personne n'a ecrit entre-temps et rien n'est a demander. Deux versions possibles, « base|envoi » : un envoi coupe en
+   route a pu arriver quand meme. « 1 » = version inconnue. */
+var _baseCloud='',_baseEnvoi='',_toutRef=null,_rechAvant=null,_localPlein=false,_pleinDit=false;
+function _nonEnvoyeLocal(){try{return !!localStorage.getItem(ACTIVE_PROFILE+'_nonEnvoye');}catch(e){return false;}}
+function _baseLocale(){var v='';try{v=localStorage.getItem(ACTIVE_PROFILE+'_nonEnvoye')||'';}catch(e){}return v==='1'?'':v;}
+function _memeBase(savedAt,bases){return !!savedAt&&String(bases||'').split('|').indexOf(String(savedAt))>=0;}
+function _bases(){return [_baseCloud,_baseEnvoi].filter(Boolean).join('|');}
+function _marquerNonEnvoye(v){_nonEnvoye=!!v;try{if(v)localStorage.setItem(ACTIVE_PROFILE+'_nonEnvoye',_bases()||'1');else localStorage.removeItem(ACTIVE_PROFILE+'_nonEnvoye');}catch(e){}}
+/* Copie sur l'appareil AVANT tout echange avec le cloud (audit du 02/01/2027) : elle n'etait ecrite qu'apres deux ou trois
+   allers-retours, donc un repas note puis l'appli fermee aussitot, ou un reseau muet, perdait la saisie sans un mot. */
+function _garderIci(force){
+  if((!_loaded&&_rechAvant===null)||_schemaTropRecent)return;
+  if(!force&&!_nonEnvoye&&_toutRef!==null&&_empreinteEtat(true)===_toutRef)return;   /* rien de neuf */
+  _marquerNonEnvoye(_modifsLocalesEnAttente());
+  _ecrireIci(JSON.stringify(_assainirCles(_etatPourEnvoi(_stateRev+1))));
+}
+/* stockage du telephone plein : la copie des photos de recettes (rechargeable depuis le cloud) cede la place */
+function _ecrireIci(texte){
+  try{localStorage.setItem(ACTIVE_PROFILE+'_st',texte);_localPlein=false;return true;}catch(e){}
+  try{if(!Object.keys(_photosAtt||{}).length){localStorage.removeItem(ACTIVE_PROFILE+'_photos');localStorage.setItem(ACTIVE_PROFILE+'_st',texte);_localPlein=false;return true;}}catch(e){}
+  _localPlein=true;return false;
+}
+/* envoi rate : nouvel essai tout seul, de plus en plus espace (20 s, 40 s… 5 min au plus) */
+var _essaiT=null,_essaiN=0;
+function _reessayerPlusTard(ms){
+  if(_essaiT||typeof setTimeout!=='function')return;
+  _essaiT=setTimeout(function(){_essaiT=null;if(document.hidden)return;if(_loaded)saveState();_burnRenvoyer();},ms||Math.min(300000,20000*Math.pow(2,Math.min(4,_essaiN++))));
+  if(_essaiT&&_essaiT.unref)_essaiT.unref();   /* hors navigateur (tests) : ne retient pas le programme */
+}
+function _envoiRate(msg){
+  _marquerNonEnvoye(_modifsLocalesEnAttente());
+  _syncStatus='offline';_lastSyncErr=msg;_noterErreur('synchro',msg);_majBadgesSync();_reessayerPlusTard();
+  if(_localPlein&&!_pleinDit){_pleinDit=true;_alerte('Ta saisie n’est pas encore à l’abri\n\nLe stockage de ce téléphone est plein et le cloud ne répond pas : ce que tu viens de noter n’est gardé nulle part. Laisse l’appli ouverte jusqu’au retour du réseau.');}
+}
+/* la revision du cloud a avance, mais son contenu est celui qu'on connait : une reservation restee sans suite, pas une ecriture */
+async function _cloudInchange(){
+  if(!_bases())return false;
+  try{var c=new AbortController(),t=setTimeout(function(){c.abort();},4500);
+    var r=await fetch(await fbUrl(ACTIVE_PROFILE+'/state/savedAt'),{signal:c.signal});clearTimeout(t);
+    return !!r.ok&&_memeBase(await r.json(),_bases());}catch(e){return false;}
+}
+/* _empreinteRef et _toutRef = contenu que le cloud a confirme (null = inconnu) */
+function _modifsLocalesEnAttente(){return _empreinteRef===null?(_nonEnvoye||_toutRef===null):_empreinteEtat()!==_empreinteRef;}
+/* etat courant copie dans le filet ; true si le cloud l'a pris */
+async function _poserFilet(motif){
+  try{
+    var r=await fetch(await fbUrl(ACTIVE_PROFILE+'/filet'),{method:'PUT',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({at:new Date().toISOString(),remplacePar:motif,state:JSON.stringify(_assainirCles(_etatPourEnvoi(_stateRev)))})});
+    if(r&&r.ok){_nettoyageFait=true;return true;}
+  }catch(e){}
+  return false;
+}
 async function _mettreDeCoteLocal(texte){
   try{
     if(!texte||texte.length<200)return false;
@@ -3953,15 +4097,25 @@ async function _mettreDeCoteLocal(texte){
   }catch(e){}
   return false;
 }
+var _rechDeCote=false;
 async function _reloadFromServer(silencieux){
   var _deCote=false;
   if(_loaded&&_modifsLocalesEnAttente()){
+    _garderIci(true);
     try{_deCote=await _mettreDeCoteLocal(JSON.stringify(_assainirCles(_etatPourEnvoi(_stateRev))));}catch(e){}
-    if(_deCote)_marquerNonEnvoye(false);
+    if(!_deCote){   /* sans filet, on ne remplace rien */
+      _syncStatus='conflict';_majBadgesSync();
+      _infoToast('Rechargement remis \u00e0 plus tard','Le r\u00e9seau ne permet pas de mettre ta saisie de c\u00f4t\u00e9 : rien n\u2019est remplac\u00e9 pour l\u2019instant.');
+      return;
+    }
   }
+  _rechAvant=_empreinteEtat();_rechDeCote=false;   /* une saisie faite pendant le chargement sera vue, et mise de cote aussi */
   _loaded=false;
-  await loadState();
+  var _lu=false;
+  try{_lu=await loadState();}finally{_rechAvant=null;}
   render();
+  if(!_lu)return;                                  /* le cloud n'a pas repondu : l'ecran garde ce qu'il avait */
+  _deCote=_deCote||_rechDeCote;
   if(_deCote)_infoToast('\ud83d\udd04 Version d\u2019un autre appareil charg\u00e9e','Elle \u00e9tait plus r\u00e9cente. Ce que tu avais saisi ici est mis de c\u00f4t\u00e9 : R\u00e9glages \u203a Voir les sauvegardes \u203a \u00ab Revenir \u00e0 cet \u00e9tat \u00bb pour le reprendre.');
   else if(!silencieux)_infoToast('\ud83d\udd04 Donn\u00e9es recharg\u00e9es','Elles avaient \u00e9t\u00e9 modifi\u00e9es depuis un autre appareil.');
 }
@@ -3991,9 +4145,14 @@ async function _checkFresherOnResume(){
   const rr=await _remoteRev();
   if(rr!==null&&rr>_stateRev){
     /* une saisie d'ici attend encore le cloud : on demande, on ne remplace pas en silence */
-    if(_modifsLocalesEnAttente()){await _onSaveConflict();return;}
-    await _reloadFromServer(false);
+    var _z=await _reservation(rr);
+    if(_z==='libre')_stateRev=rr;
+    else if(_z==='attend'){_reessayerPlusTard(6000);return;}
+    else if(_modifsLocalesEnAttente()){await _onSaveConflict();return;}
+    else{await _reloadFromServer(false);return;}
   }
+  if(rr!==null&&_toutRef!==null&&_empreinteEtat(true)!==_toutRef)saveState();   /* un envoi rate attend encore */
+  _burnRafraichir();
 }
 // ─── Fenetres de dialogue ───────────────────────────────────────────────────
 // Sur iPhone, en PWA, alert/confirm ouvrent une boite systeme grise qui affiche
@@ -4188,6 +4347,7 @@ let _saveChain=Promise.resolve(),_saveQueued=false;
 function saveState(){
   try{_nettoyerPlats();}catch(e){}   /* plats maison finis : masques puis retires */
   try{_majPleins();}catch(e){}       /* stock apres rachat : reference du « presque fini » */
+  _garderIci();                      /* sur l'appareil tout de suite, le cloud ensuite */
   if(_saveQueued)return _saveChain;   // un enregistrement attend deja : il prendra l'etat le plus recent
   _saveQueued=true;
   var go=function(){_saveQueued=false;return _saveStateNow();};
@@ -4229,21 +4389,41 @@ function _etatPourEnvoi(_newRev){
     rev:_newRev,
     vol:_volumeEtat(S),
     savedAt:new Date().toISOString(),
-    savedBy:_sessionId
+    savedBy:_sessionId,
+    revOk:_newRev   /* ecrit avec le contenu, pas a la reservation : rev > revOk = contenu pas encore arrive */
   };
 }
 async function _saveStateNow(){
   if(!_loaded)return;
   if(_schemaTropRecent)return;   /* etat d'une version plus recente : on n'ecrase rien */ // jamais sauvegarder l'état par défaut pendant le chargement initial
   // Quelqu'un a-t-il écrit depuis notre chargement ? Si oui, on n'écrase pas.
-  const _rr=await _remoteRev();
-  if(_rr!==null&&_rr>_stateRev){
+  let _rr=await _remoteRev();
+  if(!_loaded)return;                                  /* un rechargement a commence entre-temps */
+  /* Revision illisible (coupure, 503) : on n'ecrit pas a l'aveugle par-dessus un autre appareil, on garde ici et on reessaie */
+  if(_rr===null){if(_empreinteEtat(true)!==_toutRef)_envoiRate('Écriture — '+_revErr);else{_syncStatus='offline';_lastSyncErr='Écriture — '+_revErr;_majBadgesSync();}return;}
+  /* plus rien en ligne alors que ce compte y etait : supprime depuis un autre appareil ? On ne le recree pas sans demander */
+  if(_rr===0&&_stateRev>0){
+    if(_conflictBusy)return;_conflictBusy=true;
+    var _rem=await _confirmer('Tes données ne sont plus en ligne\n\nCe compte a peut-être été supprimé depuis un autre appareil. Ce téléphone en garde une copie.',{ok:'La renvoyer en ligne',annuler:'Ne rien envoyer'});
+    _conflictBusy=false;
+    if(!_rem){_marquerNonEnvoye(true);_syncStatus='offline';_lastSyncErr='Données absentes du cloud, rien n’est envoyé';_majBadgesSync();return;}
+    _stateRev=0;_envoye=null;
+  }
+  if(_rr>_stateRev){
+    var _z=await _reservation(_rr);
+    if(_z==='libre')_stateRev=_rr;
+    else if(_z==='attend'){_syncStatus='offline';_lastSyncErr='Un autre appareil est en train d’enregistrer : envoi dans quelques secondes';_majBadgesSync();_reessayerPlusTard(6000);return;}
+  }
+  if(_rr>_stateRev){
     // L'autre appareil a ecrit. Si rien n'a bouge de notre cote, on prend sa
     // version sans rien demander : aucune donnee locale n'est en jeu.
     var _emp=_empreinteEtat();
-    if(_emp&&_empreinteRef&&_emp===_empreinteRef&&!_nonEnvoye){await _reloadFromServer(true);return;}   /* rien d'ici en attente */
+    if(_emp&&_empreinteRef&&_emp===_empreinteRef){_marquerNonEnvoye(false);await _reloadFromServer(true);return;}   /* rien d'ici en attente */
     await _onSaveConflict();return;
   }
+  /* rien a envoyer : la revision ne bouge pas (avant, chaque passage en arriere-plan l'augmentait, et l'autre appareil
+     croyait a une modification) */
+  if(_toutRef!==null&&_empreinteEtat(true)===_toutRef){_marquerNonEnvoye(false);_syncStatus='ok';_essaiN=0;_majBadgesSync();return;}
   // Dernier rempart : meme si les revisions concordent, on ne remplace pas un
   // etat nettement plus fourni sans le dire. C'est ce qui manquait quand un
   // poste reste hors ligne cinq jours a ecrase le travail fait ailleurs.
@@ -4268,22 +4448,36 @@ async function _saveStateNow(){
       }
     }
   }
-  const _newRev=(_rr===null?_stateRev:_rr)+1;
-  var payload=JSON.stringify(_etatPourEnvoi(_newRev));
+  const _newRev=_rr+1;
   /* Une seule cle invalide fait refuser tout l'etat par Firebase (HTTP 400) */
   /* reservation AVANT l'empreinte : en cas de conflit, la relance doit voir les changements locaux */
   // Reservation de la revision : echoue (412) si un autre appareil a ecrit entre-temps
   if(_revEtag&&_rr!==null){
     try{
-      const rc=await fetch(await fbUrl(ACTIVE_PROFILE+'/state/rev'),{method:'PUT',headers:{'Content-Type':'application/json','if-match':_revEtag},body:JSON.stringify(_newRev)});
-      if(rc.ok)_stateRev=_newRev;   /* revision reservee : c'est desormais la notre, meme si l'envoi echoue */
+      const _rvc=new AbortController(),_rvt=setTimeout(function(){_rvc.abort();},8000);
+      const rc=await fetch(await fbUrl(ACTIVE_PROFILE+'/state/rev'),{method:'PUT',headers:{'Content-Type':'application/json','if-match':_revEtag},body:JSON.stringify(_newRev),signal:_rvc.signal});
+      clearTimeout(_rvt);
+      _resaKo=0;
+      if(rc.ok)_stateRev=_resaMoi=_newRev;   /* revision reservee : c'est desormais la notre, meme si l'envoi echoue */
+      else if(rc.status!==412){_revEtag=null;_envoiRate('Écriture refusée — HTTP '+rc.status);return;}
       if(rc.status===412){_revEtag=null;if(!_saveStateNow._relance){_saveStateNow._relance=true;try{await _saveStateNow();}finally{_saveStateNow._relance=false;}}return;}
-    }catch(e){if(_ETAG_OK!==false&&e&&e.name==='TypeError'){_ETAG_OK=false;_noterErreur('synchro','reservation de revision refusee par le navigateur : ecriture sans reservation');}}
+    }catch(e){
+      /* coupure, ou en-tete refuse par le navigateur (CORS) ? Une lecture simple le dit : sans reponse, c'est le reseau */
+      _revEtag=null;
+      var _lisible=false;if(e&&e.name==='TypeError'){const _av=_ETAG_OK;_ETAG_OK=false;const _r2=await _remoteRev();_lisible=_r2!==null;_ETAG_OK=_av;
+        if(_lisible&&(_r2!==_rr||++_resaKo<2)){_marquerNonEnvoye(_modifsLocalesEnAttente());_reessayerPlusTard(3000);return;}   /* micro-coupure : on reessaie ; deux fois de suite = refus du navigateur */
+        if(_lisible)_ETAG_OK=false;}
+      if(!_lisible){_envoiRate('Écriture — '+((e&&e.name)||'Erreur')+': '+((e&&e.message)||''));return;}
+      _noterErreur('synchro','reservation de revision refusee par le navigateur : ecriture sans reservation');
+    }
     _revEtag=null;
   }
+  /* contenu et empreinte pris au meme instant : une saisie faite juste apres n'est pas crue envoyee (audit du 02/01/2027) */
+  var payload=JSON.stringify(_etatPourEnvoi(_newRev));
   try{payload=JSON.stringify(_assainirCles(JSON.parse(payload)));}catch(e){}
-  try{localStorage.setItem(ACTIVE_PROFILE+'_st',payload);}catch(e){}
-  _empreinteRef=_empreinteEtat();
+  _ecrireIci(payload);
+  const _eImp=_empreinteEtat(),_eTout=_empreinteEtat(true);   /* ce que le cloud contiendra s'il confirme */
+  try{_baseEnvoi=JSON.parse(payload).savedAt||'';}catch(e){}if(_nonEnvoye)_marquerNonEnvoye(true);
   var _obj=null,_emp=null,_meth='PUT',_corps=payload;
   try{_obj=JSON.parse(payload);_emp=_empreintesSections(_obj);if(_envoye){_meth='PATCH';_corps=JSON.stringify(_patchEtat(_obj,_emp,_envoye));}}catch(e){_meth='PUT';_corps=payload;}
   try{
@@ -4295,13 +4489,13 @@ async function _saveStateNow(){
       signal:_sc.signal
     });
     clearTimeout(_stid);
-    if(r.ok){_stateRev=_newRev;_envoye=_emp;}
-    _marquerNonEnvoye(!r.ok);
+    if(r.ok){_stateRev=_newRev;_envoye=_emp;_baseCloud=_baseEnvoi;_baseEnvoi='';_empreinteRef=_eImp;_toutRef=_eTout;_essaiN=0;_marquerNonEnvoye(_modifsLocalesEnAttente());}
+    else{_garderIci(true);_reessayerPlusTard();}
     _syncStatus=r.ok?'ok':'offline';
     _lastSyncErr=r.ok?'':('Écriture refusée — HTTP '+r.status+' '+r.statusText
       +(r.status===400?" (donnée non enregistrable : un nom contient sans doute un caractère interdit comme / ou .)":''));
     if(!r.ok)_noterErreur('synchro',_lastSyncErr);
-  }catch(e){_marquerNonEnvoye(true);_syncStatus='offline';_lastSyncErr='Écriture — '+e.name+': '+e.message;_noterErreur('synchro',_lastSyncErr);}
+  }catch(e){_garderIci(true);_envoiRate('Écriture — '+e.name+': '+e.message);}
   _majBadgesSync();
 }
 
@@ -5712,60 +5906,81 @@ async function _chargerEtat(dem){
       const d=await _course(r.json(),dem);
       _etapeChargement(3);
       if(_etatReconnu(d)){
-        // Une sauvegarde locale peut n'avoir jamais atteint le serveur (coupure
-        // reseau). Sa revision est alors superieure a celle du serveur : c'est
-        // elle qui fait foi, et on la renvoie.
-        var _loc=null;
-        try{_loc=JSON.parse(localStorage.getItem(ACTIVE_PROFILE+'_st')||'null');}catch(e){}
         const _dRev=(typeof d.rev==='number')?d.rev:0;
-        const _lRev=(_loc&&typeof _loc.rev==='number')?_loc.rev:-1;
-        // La revision n'est pas un ordre total entre appareils : un poste reste
-        // longtemps hors ligne peut afficher un compteur eleve avec un contenu
-        // perime. On exige donc que le local soit AUSSI plus recent dans le
-        // temps, et qu'il ne soit pas nettement plus pauvre que le serveur.
-        var _plusRecent=(_loc&&_loc.savedAt&&d.savedAt)?(_loc.savedAt>d.savedAt):false;
-        var _volLoc=_volumeEtat(_loc),_volDist=_volumeEtat(d);
-        var _pasAppauvri=(_volLoc>=_volDist*0.75);
-        if(_etatReconnu(_loc)&&_lRev>_dRev&&_plusRecent&&_pasAppauvri){
-          _applyState(_loc);
-          _nonEnvoye=true;   /* a renvoyer : le flag tombe quand le cloud confirme */
-          _stateRev=_dRev;                 // la revision du serveur reste la reference
-          _loaded=true;
-          _syncStatus='ok';
-          try{const rb2=await _course(fetch(await _course(fbUrl(ACTIVE_PROFILE+'/burn'),dem),{signal:dem.ctrl.signal}),dem);if(rb2.ok){_burnData=_burnSur(await _course(rb2.json(),dem));}}catch(e){}
-          setTimeout(function(){saveState();},1500);
-          _infoToast('Saisie hors ligne récupérée','Des modifications faites sans réseau n\'avaient pas été envoyées. Elles ont été restaurées et sont en cours d\'enregistrement.');
-          setTimeout(function(){autoBackup();},4000);
-          return;
-        }
-        /* le dernier envoi d'ici n'a jamais ete confirme et le cloud a ete ecrit depuis :
-           sa version s'affiche, celle d'ici est mise de cote (rien ne se perd en silence) */
         var _deCote=false;
-        if(_etatReconnu(_loc)&&_nonEnvoyeLocal()){_deCote=await _mettreDeCoteLocal(JSON.stringify(_loc));if(_deCote)_marquerNonEnvoye(false);}
+        if(_rechAvant!==null){
+          /* rechargement en cours de session : ce qui a ete saisi pendant l'attente est mis de cote aussi, sinon rien n'est remplace */
+          var _vu=_rechAvant,_e2=_empreinteEtat();
+          while(_e2!==_vu){
+            if(!(await _mettreDeCoteLocal(JSON.stringify(_assainirCles(_etatPourEnvoi(_stateRev)))))){_loaded=true;_garderIci(true);_syncStatus='conflict';return false;}
+            _rechDeCote=true;_vu=_e2;_e2=_empreinteEtat();
+          }
+        }else{
+          /* Une saisie d'ici peut n'avoir jamais atteint le cloud (reseau coupe, appli fermee trop vite). Si le cloud porte toujours
+             la version dont elle part (_memeBase), elle fait foi et repart. Sans cette marque (copie d'une ancienne version de
+             l'appli), on garde l'ancienne regle : revision superieure, plus recente, pas nettement plus pauvre. */
+          var _loc=null;
+          try{_loc=JSON.parse(localStorage.getItem(ACTIVE_PROFILE+'_st')||'null');}catch(e){}
+          const _lRev=(_loc&&typeof _loc.rev==='number')?_loc.rev:-1,_att=_nonEnvoyeLocal(),_base=_baseLocale();
+          var _plusRecent=(_loc&&_loc.savedAt&&d.savedAt)?(_loc.savedAt>d.savedAt):false;
+          var _volLoc=_volumeEtat(_loc),_volDist=_volumeEtat(d);
+          var _pasAppauvri=(_volLoc>=_volDist*0.75);
+          if(_etatReconnu(_loc)&&((_att&&_memeBase(d.savedAt,_base))||(!(_att&&_base)&&_lRev>_dRev&&_plusRecent&&_pasAppauvri))){
+            _applyState(_loc);
+            _nonEnvoye=true;_baseCloud=d.savedAt||'';_baseEnvoi='';if(_lRev===_dRev)_resaMoi=_dRev;_empreinteRef=_toutRef=null;   /* a renvoyer : le drapeau tombe quand le cloud confirme */
+            _stateRev=_revContenu(d);        // la revision du serveur reste la reference
+            _loaded=true;
+            _syncStatus='ok';
+            await _burnCharger(dem);
+            if(!_photosChargees)chargerPhotos();
+            setTimeout(function(){saveState();},1500);
+            _infoToast('Saisie récupérée','Des modifications faites ici n\'avaient pas encore atteint le cloud. Elles sont là, et partent maintenant.');
+            setTimeout(function(){autoBackup();},4000);
+            return true;
+          }
+          /* le dernier envoi d'ici n'a jamais ete confirme et le cloud a ete ecrit depuis :
+             sa version s'affiche, celle d'ici est mise de cote (rien ne se perd en silence) */
+          if(_etatReconnu(_loc)&&_att){
+            _deCote=await _mettreDeCoteLocal(JSON.stringify(_loc));
+            if(!_deCote){   /* pas de filet : on garde celle d'ici a l'ecran, la question sera posee au prochain enregistrement */
+              _applyState(_loc);_nonEnvoye=true;_baseCloud=_base;_baseEnvoi='';_empreinteRef=_toutRef=null;_stateRev=Math.max(0,Math.min(_lRev,_dRev)-1);
+              _loaded=true;_lastSyncErr='Écriture — TypeError: version de cet appareil non mise de côté';_syncStatus='offline';
+              await _burnCharger(dem);if(!_photosChargees)chargerPhotos();_reessayerPlusTard();
+              return true;
+            }
+          }
+        }
         _applyState(d);
-        _stateRev=_dRev;
+        _stateRev=_revContenu(d);_baseCloud=d.savedAt||'';_baseEnvoi='';
         _loaded=true;
-        _empreinteRef=_empreinteEtat();
+        _empreinteRef=_empreinteEtat();_toutRef=_empreinteEtat(true);
+        _marquerNonEnvoye(false);
         if(_deCote)_infoToast('\ud83d\udd04 Version d\u2019un autre appareil charg\u00e9e','Des modifications faites ici n\u2019avaient pas pu \u00eatre envoy\u00e9es, et le cloud a chang\u00e9 depuis. Elles sont mises de c\u00f4t\u00e9 : R\u00e9glages \u203a Voir les sauvegardes \u203a \u00ab Revenir \u00e0 cet \u00e9tat \u00bb pour les reprendre.');
-        try{localStorage.setItem(ACTIVE_PROFILE+'_st',JSON.stringify(d));}catch(e){}
+        _ecrireIci(JSON.stringify(d));
         _syncStatus='ok';
-        try{const rb=await _course(fetch(await _course(fbUrl(ACTIVE_PROFILE+'/burn'),dem),{signal:dem.ctrl.signal}),dem);if(rb.ok){_burnData=_burnSur(await _course(rb.json(),dem));}}catch(e){}
-        if(_etatCorrige){_etatCorrige=false;saveState();}
+        await _burnCharger(dem);
+        if(!_photosChargees)chargerPhotos();   /* photos de recettes : elles n'etaient lues que hors ligne (audit du 02/01/2027) */
+        if(_etatCorrige){_etatCorrige=false;_toutRef=null;saveState();}   /* corrections du chargement : a envoyer */
         setTimeout(function(){autoBackup();},4000);   // sauvegarde du jour, sans retarder l'affichage
-        return;
+        return true;
       }
+      /* compte cree mais profil jamais enregistre (appli fermee pendant l'inscription) : on reprend les questions */
+      if(d===null&&_rechAvant===null&&sessionActive()&&!localStorage.getItem(ACTIVE_PROFILE+'_st')&&_reprendreInscription())return false;
     }else{_lastSyncErr='Lecture — HTTP '+r.status;_noterErreur('synchro',_lastSyncErr);}   /* refus du cloud : avant, ni message ni journal */
   }catch(e){_lastSyncErr='Lecture — '+e.name+': '+e.message;_noterErreur('synchro',_lastSyncErr);}
+  if(_rechAvant!==null){_loaded=true;_garderIci();_syncStatus='offline';_majBadgesSync();return false;}   /* rechargement rate : l'ecran reste tel quel */
   try{
     const d=JSON.parse(localStorage.getItem(ACTIVE_PROFILE+'_st')||'null');   /* plus de repli sur frigo_state (appli d'avant les comptes) */
     _applyState(d);
     _stateRev=(d&&typeof d.rev==='number')?d.rev:0;   // sinon on repartait de zero
-    /* dernier envoi jamais confirme : cette revision n'est pas celle du cloud, on repart de la precedente */
-    if(d&&_nonEnvoyeLocal()){_nonEnvoye=true;if(_stateRev>0)_stateRev--;}
     _loaded=true;
+    _empreinteRef=_empreinteEtat();_toutRef=_empreinteEtat(true);
+    /* dernier envoi jamais confirme : cette revision n'est pas celle du cloud, on repart de la precedente */
+    if(d&&_nonEnvoyeLocal()){_nonEnvoye=true;_baseCloud=_baseLocale();_empreinteRef=_toutRef=null;if(_stateRev>0)_stateRev--;}
+    else _baseCloud=(d&&d.savedAt)||'';
+    _burnLocal();
     if(!_photosChargees)chargerPhotos();
-    _empreinteRef=_empreinteEtat();
-    if(_etatCorrige){_etatCorrige=false;saveState();}
+    if(_etatCorrige){_etatCorrige=false;_toutRef=null;saveState();}
   }catch(e){}
   _syncStatus='offline';
 }
@@ -5780,7 +5995,7 @@ window.addEventListener('focus',()=>{
   if(_wasHidden){_wasHidden=false;_checkFresherOnResume();}
 });
 setInterval(function(){try{if(!_loaded)return;if(_refreshToday())render();}catch(e){}},60000);
-window.addEventListener('online',()=>{if(_loaded)saveState();});
+window.addEventListener('online',()=>{_essaiN=0;if(_loaded){saveState();_burnRafraichir();if(!_photosChargees||Object.keys(_photosAtt).length)chargerPhotos();}});
 window.addEventListener('offline',()=>{_syncStatus='offline';_majBadgesSync();});
 window.addEventListener('online',function(){_liensVerifies=false;try{verifierLiens();}catch(e){}});
 
@@ -5853,7 +6068,7 @@ function _neutre(v,prof){
   if(typeof v==='string')return v.replace(/</g,'\u2039').replace(/>/g,'\u203a').replace(/"/g,'\u201d');
   if(!v||typeof v!=='object'||prof>12)return v;
   if(Array.isArray(v))return v.map(function(x){return _neutre(x,prof+1);});
-  var o={};Object.keys(v).forEach(function(k){o[k]=(_CHAMPS_ID[k]&&typeof v[k]==='string')?_idSur(v[k]):_neutre(v[k],prof+1);});
+  var o={};Object.keys(v).forEach(function(k){o[k]=(_CHAMPS_ID[k]&&v[k]!==null&&v[k]!==undefined&&typeof v[k]!=='number'&&typeof v[k]!=='boolean')?_idSur(v[k]):_neutre(v[k],prof+1);});
   return o;
 }
 // Texte tape par l'utilisateur (nom d'article, de repas, de course…) : neutralise des
@@ -8778,6 +8993,8 @@ async function exportBackup(){
     var r1=await fetch(await fbUrl(ACTIVE_PROFILE+'/progres')),r2=await fetch(await fbUrl(ACTIVE_PROFILE+'/progresMini'));
     if(r1.ok&&r2.ok){progres=_progresSurs(await r1.json());progresMini=_progresSurs(await r2.json());}
   }catch(e){}
+  if(!_photosChargees)await chargerPhotos();
+  if(!_photosChargees)_alerte('Export sans tes photos de recettes\\n\\nElles n’ont pas pu être lues (réseau). Le reste est bien dans le fichier.');
   var obj={_format:2,_exportedAt:new Date().toISOString(),_profile:ACTIVE_PROFILE,
            state:st,burn:_burnData||{},photos:PHOTOS||{}};
   if(progres&&Object.keys(progres).length){obj.progres=progres;obj.progresMini=progresMini;}
@@ -8818,11 +9035,8 @@ function importBackup(){
 }
 async function _restaurerSauvegarde(sv){
   // Filet : l'etat courant est copie avant d'etre remplace
-  try{
-    var cur=localStorage.getItem(ACTIVE_PROFILE+'_st');
-    if(cur)await fetch(await fbUrl(ACTIVE_PROFILE+'/filet'),{method:'PUT',headers:{'Content-Type':'application/json'},
-      body:JSON.stringify({at:new Date().toISOString(),remplacePar:'import de sauvegarde',state:cur})});
-  }catch(e){}
+  var _filet=await _poserFilet('import de sauvegarde');
+  if(!_filet&&!(await _confirmer('Ton état actuel ne peut pas être mis de côté\\n\\nLe cloud ne répond pas : si tu continues, ce que l’appli contient maintenant sera remplacé sans retour possible.',{ok:'Restaurer quand même',danger:true})))return;
   // Le fichier a ete choisi explicitement : il vaut pour le profil ouvert,
   // meme s'il a ete exporte sous un autre (ancien profil, autre compte).
   // Sans ce reetiquetage, _applyState l'ignorait en silence.
@@ -8830,15 +9044,21 @@ async function _restaurerSauvegarde(sv){
   delete _st.groqKey;delete _st.geminiKey;
   _applyState(_st);                 // passe par la neutralisation des entrees
   if(sv.burn){
-    _burnData=_burnSur(sv.burn);
-    Object.keys(_burnData).forEach(function(d){try{_burnSave(d);}catch(e){}});
+    var _bi=_burnSur(sv.burn);
+    Object.keys(_bi).forEach(function(d){_burnData[d]=_bi[d];_burnAtt[d]=1;});
+    _burnGarder();
+    try{   /* un seul envoi ; les jours restent en attente s'il echoue */
+      var _rb=await fetch(await fbUrl(ACTIVE_PROFILE+'/burn'),{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify(_bi)});
+      if(_rb.ok)Object.keys(_bi).forEach(function(d){_burnRef[d]=_burnCopie(_bi[d]);delete _burnAtt[d];});else _reessayerPlusTard();
+    }catch(e){_reessayerPlusTard();}
+    _burnGarder();
   }
-  if(sv.photos){
+  if(sv.photos&&Object.keys(sv.photos).length){
+    /* ajout, jamais d'effacement (comme les photos de progression) : avant, un fichier sans photo vidait celles du cloud */
     _photosGen++;           /* tout chargement en cours devient perime */
-    PHOTOS=sv.photos;
-    _photosChargees=true;
-    try{localStorage.setItem(ACTIVE_PROFILE+'_photos',JSON.stringify(PHOTOS));}catch(e){}
-    try{await fetch(await fbUrl(ACTIVE_PROFILE+'/photos'),{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify(PHOTOS)});}catch(e){}
+    Object.keys(sv.photos).forEach(function(k){PHOTOS[k]=sv.photos[k];_photosAtt[k]=1;});
+    _photosGarder();
+    for(var _kp in sv.photos)await _envoyerPhoto(_kp);
   }
   if(sv.progres&&sv.progresMini){
     // Ajout, jamais d'effacement : les photos deja en ligne restent
@@ -8853,7 +9073,7 @@ async function _restaurerSauvegarde(sv){
   }
   try{await saveState();}catch(e){}
   render();
-  _infoToast('Sauvegarde restaurée','L\'état précédent reste récupérable depuis les Réglages.');
+  _infoToast('Sauvegarde restaurée',_filet?'L\'état précédent reste récupérable depuis les Réglages.':'L\'état précédent n\'a pas pu être mis de côté.');
 }
 
 function exportWeightCSV(){
@@ -9154,7 +9374,7 @@ function openEditMeal(day,idx){
   if(detailed)_emBase={kcal:0,prot:0,gluc:0,lip:0};
   else{var b=m.macros||r||{};_emBase={kcal:Math.round(b.kcal||0),prot:Math.round(b.prot||0),gluc:Math.round(b.gluc||0),lip:Math.round(b.lip||0)};}
   _emOrig=_emRows.map(function(x){return{id:x.id,n:x.n||x.name,oq:x.qty};});_emConvert=false;
-  _editMeal={day:day,idx:idx,orig:t,detailed:detailed,dess:getDessertMacros(m.dessert,m.customDessert,m.dm)};
+  _editMeal={day:day,idx:idx,ref:m,orig:t,detailed:detailed,dess:getDessertMacros(m.dessert,m.customDessert,m.dm)};
   document.getElementById('em-name').value=m.name||(r&&r.name)||'Repas';
   document.getElementById('em-kcal').value=t.kcal;
   document.getElementById('em-prot').value=t.prot;
@@ -9295,7 +9515,10 @@ function _emApplyStockDelta(orig,rows,meal){
 function closeEditMeal(){document.getElementById('editmeal-overlay').style.display='none';_editMeal=null;_emRows=[];_emOrig=[];_emBase=null;_emConvert=false;}
 function saveEditMeal(){
   if(!_editMeal)return;
-  var list=S.dayMeals[_editMeal.day];var m=list&&list[_editMeal.idx];if(!m){closeEditMeal();return;}
+  /* le repas lui-meme, pas sa place dans la liste : apres un rechargement (autre appareil), c'etait un autre repas qui etait
+     modifie (audit du 02/01/2027) */
+  var list=S.dayMeals[_editMeal.day],m=list&&_editMeal.ref&&list.indexOf(_editMeal.ref)>=0?_editMeal.ref:null;
+  if(!m){closeEditMeal();render();_alerte('Ce repas a changé entre-temps\n\nTes données ont été rechargées depuis un autre appareil. Rouvre le repas pour le modifier.');return;}
   if(!moment(_emMoment)){_alerte(MSG_MOMENT_REQUIS);return;}   /* avant toute modification */
   var nm=_saisie('em-name');
   if(nm)m.name=nm;
@@ -9979,10 +10202,13 @@ function _majPastilleStock(){
 }
 // ─── 💾 Sauvegardes automatiques ────────────────────────────────────────────
 const BACKUP_KEEP=14;
-async function autoBackup(){
+async function autoBackup(force){
   try{
     var d=getToday();
     if(S.lastBackup===d)return;                       // une seule par jour
+    /* deja faite a une ouverture precedente (lastBackup ne survit pas a une relance : elle etait refaite a chaque
+       ouverture, et un mauvais etat pouvait remplacer la bonne) */
+    if(!force&&(await listBackups()).indexOf(d)>=0){S.lastBackup=d;return;}
     var snap=localStorage.getItem(ACTIVE_PROFILE+'_st');
     if(!snap||snap.length<200)return;                 // rien de consistant a sauver
     var url=await fbUrl(ACTIVE_PROFILE+'/backups/'+d);
@@ -10006,7 +10232,7 @@ async function autoBackup(){
 }
 async function forceBackup(){
   S.lastBackup=null;
-  await autoBackup();
+  await autoBackup(true);
   await renderBackupList();
   _alerte('\u2713 Sauvegarde effectu\u00e9e.');
 }
@@ -10028,14 +10254,7 @@ async function restoreBackup(day){
     if(!b||!b.state)throw new Error('sauvegarde vide');
     var st=JSON.parse(b.state);
     // Filet : l'etat courant est mis de cote avant d'etre remplace.
-    try{
-      var snapAvant=localStorage.getItem(ACTIVE_PROFILE+'_st');
-      if(snapAvant&&snapAvant.length>200){
-        var uf=await fbUrl(ACTIVE_PROFILE+'/filet');
-        await fetch(uf,{method:'PUT',headers:{'Content-Type':'application/json'},
-          body:JSON.stringify({at:new Date().toISOString(),remplacePar:day,state:snapAvant})});
-      }
-    }catch(e){}
+    if(!(await _poserFilet(day)))throw new Error('ton état actuel n’a pas pu être mis de côté (réseau), rien n’est changé');
     _applyState(st);
     S.lastBackup=null;
     saveState();closeSettings();render();
@@ -10049,6 +10268,7 @@ function _libFilet(fj){
   if(x===MOTIF_AUTRE_APPAREIL)return 'Saisie de cet appareil mise de côté, remplacée par la version d’un autre appareil'+q;
   if(/^\d{4}-\d\d-\d\d$/.test(x))return 'État mis de côté avant la restauration de la sauvegarde du '+x+q;
   if(x==='import de sauvegarde')return 'État mis de côté avant l’import d’une sauvegarde'+q;
+  if(/^retour à un état/.test(x))return 'État mis de côté avant « Revenir à cet état »'+q;
   if(x==='écrasement volontaire')return 'État du cloud mis de côté avant « Envoyer quand même »'+q;
   if(/^rangement des donn/.test(x))return 'État mis de côté avant le rangement des données'+q;
   return 'État mis de côté'+(x?' : '+_neutre(x):'')+q;
@@ -10059,8 +10279,10 @@ async function annulerRestauration(){
     var r=await fetch(await fbUrl(ACTIVE_PROFILE+'/filet'));
     if(!r.ok)throw new Error('lecture impossible');
     var b=await r.json();
-    if(!b||!b.state)throw new Error('rien a restaurer');
-    _applyState(JSON.parse(b.state));
+    if(!b||!b.state)throw new Error('rien à restaurer');
+    var _av=JSON.parse(b.state);
+    if(!(await _poserFilet('retour à un état mis de côté')))throw new Error('ton état actuel n’a pas pu être mis de côté (réseau), rien n’est changé');   /* promis dans la question */
+    _applyState(_av);
     S.lastBackup=null;
     saveState();closeSettings();render();
     _alerte('\u2713 État précédent rétabli.');
@@ -11552,7 +11774,7 @@ function _momentDefaut(jour){
 }
 // Les photos vivent dans leur propre noeud : les joindre a l'etat ferait
 // repartir des centaines de kilo-octets a chaque enregistrement.
-var PHOTOS={},_photosChargees=false,_photosGen=0;   // _photosGen : invalide un chargement devenu perime
+var PHOTOS={},_photosChargees=false,_photosAtt={},_photosGen=0;   // _photosGen : invalide un chargement devenu perime
 // Liens vers des images libres, verifies au demarrage. Un lien casse est
 // ecarte jusqu'a la prochaine verification : on ne montre jamais une image
 // morte, on retombe sur la vignette.
@@ -11634,20 +11856,41 @@ function _photosSures(o){
   });
   return out;
 }
+/* _photosAtt : photos ajoutees (1) ou retirees (0) ici et pas encore confirmees par le cloud ; elles priment au chargement
+   et repartent (audit du 02/01/2027 : une photo ajoutee hors ligne etait promise au cloud, puis effacee). */
+function _photosGarder(){
+  try{localStorage.setItem(ACTIVE_PROFILE+'_photos',JSON.stringify(PHOTOS));}catch(e){}
+  try{if(Object.keys(_photosAtt).length)localStorage.setItem(ACTIVE_PROFILE+'_photosAtt',JSON.stringify(_photosAtt));else localStorage.removeItem(ACTIVE_PROFILE+'_photosAtt');}catch(e){}
+}
 async function chargerPhotos(){
   var gen=_photosGen;
   try{
     var c=localStorage.getItem(ACTIVE_PROFILE+'_photos');
-    if(c)PHOTOS=_photosSures(JSON.parse(c)||{});
+    if(c&&!Object.keys(PHOTOS).length)PHOTOS=_photosSures(JSON.parse(c)||{});
+    var at=JSON.parse(localStorage.getItem(ACTIVE_PROFILE+'_photosAtt')||'null');
+    if(at&&typeof at==='object')Object.keys(at).forEach(function(k){if(!(k in _photosAtt))_photosAtt[k]=at[k]?1:0;});
   }catch(e){}
   try{
     var r=await fetch(await fbUrl(ACTIVE_PROFILE+'/photos'));
-    if(r.ok&&gen===_photosGen){var d=await r.json();if(gen===_photosGen&&d&&typeof d==='object'){PHOTOS=_photosSures(d);
-      try{localStorage.setItem(ACTIVE_PROFILE+'_photos',JSON.stringify(d));}catch(e){}}}
+    if(r.ok&&gen===_photosGen){var d=await r.json();
+      if(gen===_photosGen){
+        var l=_photosSures(d&&typeof d==='object'?d:{});
+        Object.keys(_photosAtt).forEach(function(k){if(!_photosAtt[k])delete l[k];else if(PHOTOS[k])l[k]=PHOTOS[k];else delete _photosAtt[k];});
+        PHOTOS=l;_photosChargees=true;_photosGarder();
+        Object.keys(_photosAtt).forEach(function(k){_envoyerPhoto(k);});
+      }}
   }catch(e){}
-  _photosChargees=true;
   render();
   try{verifierLiens();}catch(e){}
+}
+async function _envoyerPhoto(k){
+  var v=_photosAtt[k]?PHOTOS[k]||null:null;if(!(k in _photosAtt))return true;
+  try{
+    var r=await fetch(await fbUrl(ACTIVE_PROFILE+'/photos/'+k),{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify(v)});
+    if(!r.ok)return false;
+    if((_photosAtt[k]?PHOTOS[k]||null:null)===v){delete _photosAtt[k];_photosGarder();}
+    return true;
+  }catch(e){return false;}
 }
 /* Recette supprimee ou remplacee : sa photo part avec elle (10/11/2026, valide par Liam). Avant, elle restait pour
    toujours dans le cloud et dans la copie locale (une seule cle localStorage pour toutes les photos, ~5 Mo sur iPhone). */
@@ -11655,13 +11898,9 @@ function _oublierPhotoRecette(id){try{if(id&&PHOTOS[_cleFB(id)])_enregistrerPhot
 async function _enregistrerPhoto(id,dataUrl){
   var k=_cleFB(id);
   if(dataUrl)PHOTOS[k]=dataUrl; else delete PHOTOS[k];
-  try{localStorage.setItem(ACTIVE_PROFILE+'_photos',JSON.stringify(PHOTOS));}catch(e){}
+  _photosAtt[k]=dataUrl?1:0;_photosGarder();
   render();
-  try{
-    await fetch(await fbUrl(ACTIVE_PROFILE+'/photos/'+k),{
-      method:'PUT',headers:{'Content-Type':'application/json'},
-      body:JSON.stringify(dataUrl||null)});
-  }catch(e){_infoToast('Photo enregistrée ici','Elle partira sur le cloud au retour du réseau.');}
+  if(!(await _envoyerPhoto(k))&&dataUrl)_infoToast('Photo enregistrée ici','Elle partira sur le cloud au retour du réseau.');
 }
 // Redimensionne avant stockage : une photo de telephone pese plusieurs Mo,
 // on n'a besoin que d'une vignette.
@@ -12190,8 +12429,8 @@ function deconnexion(){
   return _confirmer('Se déconnecter de cet appareil ?\n\nTes données restent dans ton compte. Celles gardées sur cet appareil sont effacées.',{ok:'Se déconnecter'}).then(async function(ok){
     if(!ok)return;
     /* derniere chance d'envoyer : la copie locale va etre effacee */
-    if(_loaded&&!_schemaTropRecent){try{await saveState();}catch(e){}}
-    if(_nonEnvoye&&!(await _confirmer('Des modifications ne sont pas encore enregistrées en ligne\n\nSi tu te déconnectes maintenant, elles seront perdues. Retrouve du réseau, attends quelques secondes, puis réessaie.',{ok:'Me déconnecter quand même',annuler:'Annuler',danger:true})))return;
+    if(_loaded&&!_schemaTropRecent){try{await saveState();_burnRenvoyer();await _burnChaine;}catch(e){}}
+    if((_nonEnvoye||_modifsLocalesEnAttente()||Object.keys(_burnAtt).length||Object.keys(_photosAtt).length)&&!(await _confirmer('Des modifications ne sont pas encore enregistrées en ligne\n\nSi tu te déconnectes maintenant, elles seront perdues. Retrouve du réseau, attends quelques secondes, puis réessaie.',{ok:'Me déconnecter quand même',annuler:'Annuler',danger:true})))return;
     _deconnecter();
   });
 }
@@ -12277,7 +12516,7 @@ async function supprimerCompte(mdp){
 function _effacerDonneesLocales(uid){
   try{
     var prof=[uid?('users/'+uid):ACTIVE_PROFILE,PROFIL_HERITE];
-    prof.forEach(function(p){['_st','_photos','_nonEnvoye','_aAnalyser'].forEach(function(s){localStorage.removeItem(p+s);});});
+    prof.forEach(function(p){['_st','_photos','_photosAtt','_burn','_nonEnvoye','_clesAtt','_aAnalyser'].forEach(function(s){localStorage.removeItem(p+s);});});
     ['frigo_state','fb_rtok','dz_journal','dz_pesee_plus_tard','dz_bas_vu','dz_oeufs'].forEach(function(k){localStorage.removeItem(k);});
   }catch(e){}
 }
@@ -12555,6 +12794,14 @@ function _chargerChoix(p){
 // ── Ecran de connexion (01/01/2027, maquette validee par Liam) ──
 // En haut la scene : le meme etal que l'onglet Jour (Etal.porte), donc les memes ciels, saisons et fetes ; la camera
 // descend d'ecran en ecran. En bas le panneau, seul redessine par renderAuth : la scene et la frappe ne sautent pas.
+/* Compte cree, profil jamais enregistre (appli fermee entre les deux) : on rouvre les questions au lieu d'un compte vide a 2 000 kcal */
+function _reprendreInscription(){
+  var s=sessionActive();if(!s||!s.uid)return false;
+  _ins={etape:1,login:s.login||'',mdp:'',mdp2:'',p:{},groq:'',gemini:'',uid:s.uid};_chargerChoix(_ins.p);
+  afficherEcranConnexion('inscription');
+  _auth.dit={h:'coucou',t:'Ton compte est créé.\\nOn finit ton profil ?'};renderAuth();
+  return true;
+}
 function afficherEcranConnexion(mode){
   _fermerChargement(true);   /* session expirée pendant le chargement : l'écran de connexion passe devant */
   _auth.mode=mode||'accueil';_poOublier();_poVu='';
@@ -12893,7 +13140,10 @@ async function finaliserInscription(){
   if(!_ciblesValides(p.cibles))p.cibles=calculerCibles(p)||CIBLES_PAR_DEFAUT;
   _poOublier();_auth.occupe=true;renderAuth();
   try{
-    if(!_ins.uid)_ins.uid=await creerCompte(_ins.login,_ins.mdp);   /* nouvel essai apres une coupure : le compte existe deja, on ne recree que le profil */
+    var _avant=(sessionActive()||{}).uid||'';
+    if(!_ins.uid)_ins.uid=await creerCompte(_ins.login,_ins.mdp);
+    if(_avant&&_avant!==_ins.uid)_effacerDonneesLocales(_avant);   /* session expiree d'un autre compte : ses donnees quittent l'appareil */
+      /* nouvel essai apres une coupure : le compte existe deja, on ne recree que le profil */
     var profil=_neutre(Object.assign({},p,{login:_loginNorm(_ins.login),creeLe:new Date().toISOString()}));
     await _initNouveauProfil('users/'+_ins.uid,profil);
     /* les cles d'un compte precedent ne doivent pas suivre le nouveau */
